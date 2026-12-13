@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { ArrowUp, Check, Coins } from 'lucide-react'
 import { yen } from '../job/lotusRules.js'
 import { byId, categories, furniture } from './homeRules.js'
+import { TravelCabinet } from '../travel/Decoration.jsx'
+import { stressConfig } from '../stress/stressConfig.js'
 
 export default function FurnitureShop({ home, money, mode, onChange, onRoom }) {
   const [category, setCategory] = useState('all')
@@ -31,9 +33,11 @@ export default function FurnitureShop({ home, money, mode, onChange, onRoom }) {
     {mode === 'edit' && <p>Nhấn vào đồ trong phòng để cất hoặc thay thế. Chọn món trong tủ để đặt lại.</p>}
     <div className="room-categories" role="group" aria-label="Danh mục nội thất">
       <button type="button" aria-pressed={category === 'all'} onClick={() => setCategory('all')}>Tất cả</button>
+      {!shopping && <button type="button" aria-pressed={category === 'travel'} onClick={() => setCategory('travel')}>Du lịch</button>}
       {Object.entries(categories).map(([id, name]) =>
         <button key={id} type="button" aria-pressed={category === id} onClick={() => setCategory(id)}>{name}</button>)}
     </div>
+    {category === 'travel' ? <TravelCabinet /> : <>
     <div className="room-filters">
       <select aria-label="Trạng thái sở hữu" value={ownership} onChange={(event) => setOwnership(event.target.value)}>
         <option value="all">Mọi trạng thái</option>
@@ -64,6 +68,8 @@ export default function FurnitureShop({ home, money, mode, onChange, onRoom }) {
           <small data-active={active}>{active && <Check size={14} />}{active ? 'Đang dùng' : owned ? 'Đã sở hữu' : 'Chưa sở hữu'}</small>
           <h3>{item.name}</h3>
           <p>{item.description}</p>
+          {stressConfig.rest[item.id] && <small>−{stressConfig.rest[item.id]} Stress khi nghỉ</small>}
+          {stressConfig.entertainment[item.id] && <small>{stressConfig.entertainment[item.id].label} · −{stressConfig.entertainment[item.id].recovery} Stress</small>}
           {current && !active && <small>Thay {current.name.toLowerCase()}</small>}
           <strong>{item.price ? yen(item.price) : 'Mặc định'}</strong>
           <button type="button" className={active ? '' : 'room-primary'} disabled={!owned && shortfall > 0}
@@ -73,5 +79,6 @@ export default function FurnitureShop({ home, money, mode, onChange, onRoom }) {
         </div>
       </li>
     })}</ul>
+    </>}
   </section>
 }

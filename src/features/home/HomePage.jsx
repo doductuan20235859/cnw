@@ -8,9 +8,13 @@ import { yen } from '../job/lotusRules.js'
 import { cooldown, furniture, levels, restPower } from './homeRules.js'
 import RoomScene from './RoomScene.jsx'
 import FurnitureShop from './FurnitureShop.jsx'
+import RoomRecovery, { Entertainment } from '../stress/RoomRecovery.jsx'
+import { stressConfig } from '../stress/stressConfig.js'
+import { restRelief } from '../stress/stressRules.js'
 import './home.css'
 
 function RestButton({ lastRest, power, health, onRest }) {
+  const stress = useGameStore(s => s.stress)
   const [now, setNow] = useState(Date.now)
   const remaining = Math.max(0, Math.ceil(((lastRest ?? 0) + cooldown - now) / 1000))
   const waiting = remaining > 0
@@ -22,9 +26,9 @@ function RestButton({ lastRest, power, health, onRest }) {
   const time = [Math.floor(remaining / 60), remaining % 60].map((n) => String(n).padStart(2, '0')).join(':')
   let label = 'Nghỉ ngơi'
   if (!power) label = 'Cần đặt giường'
-  else if (health >= 100) label = 'Đã đầy sức'
+  else if (health >= 100 && !stress) label = 'Đã đầy sức'
   if (waiting) label = 'Nghỉ sau ' + time
-  return <button type="button" className="room-primary" disabled={waiting || !power || health >= 100}
+  return <button type="button" className="room-primary" disabled={waiting || !power || (health >= 100 && !stress)}
     onClick={() => { setNow(Date.now()); onRest() }}><BedDouble size={17} /> {label}</button>
 }
 
@@ -37,6 +41,7 @@ function RoomDialog({ item, home, player, farm, editing, onChange, onClose }) {
   const dialog = useRef(null)
   const [channel, setChannel] = useState(0)
   const study = useGameStore((state) => state.study)
+  const stress = useGameStore(s => s.stress)
   const avatar = avatars.find(({ id }) => player.avatarId === id)
   const { id, slot } = item
   useEffect(() => {
@@ -58,10 +63,11 @@ function RoomDialog({ item, home, player, farm, editing, onChange, onClose }) {
       {character ? <>
         <img className="room-pixel" src={avatar.image} width="80" height="80" alt="" />
         <strong>{player.name} · {player.age} tuổi</strong>
-        <p>Sức khỏe {farm.health}/100 · {yen(farm.money)} · Tiếng Nhật {japanesePoints(study)} điểm</p>
+        <p>Sức khỏe {farm.health}/100 · {yen(farm.money)} · Tiếng Nhật {japanesePoints(study)} điểm · Stress {stress}/100</p>
       </> : <>
         {(!screen || editing) && <img src={item.image} alt="" />}
         <p>{item.description}</p>
+        {!editing && stressConfig.entertainment[id] && <Entertainment id={id} onDone={onClose} />}
         {learning && !editing && <strong>{japanesePoints(study)}/92 chữ thành thạo · {Object.keys(study.completed).length}/20 bài đã qua</strong>}
         {(learning || slot === 'computer') && !editing && <Link to="/game/study"><BookOpen size={17} /> Học tiếng Nhật</Link>}
         {screen && !editing && <>
@@ -145,7 +151,7 @@ export default function HomePage({ player }) {
       <div className="room-stats">
         <div><span>Nội thất đã mua</span><strong>{count} món</strong></div>
         <div><span>Tổng giá trị</span><strong>{yen(home.value)}</strong></div>
-        <div><span>Mỗi lần nghỉ</span><strong><HeartPulse size={16} /> +{power} sức khỏe</strong></div>
+        <div><span>Mỗi lần nghỉ</span><strong><HeartPulse size={16} /> +{power} HP</strong><small>−{restRelief(home)} Stress</small></div>
       </div>
       <div className="room-progress">
         <progress aria-label="Tiến độ nâng cấp phòng" max={next?.count ?? count} value={count} />
@@ -158,6 +164,7 @@ export default function HomePage({ player }) {
       <button type="button" aria-pressed={mode === 'edit'} onClick={() => openPanel(mode === 'edit' ? 'shop' : 'edit')}><Armchair size={17} /> {mode === 'edit' ? 'Xong' : 'Trang trí phòng'}</button>
       <button type="button" aria-pressed={mode === 'owned'} onClick={() => openPanel('owned')}><Boxes size={17} /> Tủ đồ ({home.owned.length})</button>
     </div>
+    <RoomRecovery />
     <div ref={catalog} className="room-catalog-wrap">
       <FurnitureShop key={mode} mode={mode} home={home} money={farm.money} onChange={arrange}
         onRoom={showRoom} />

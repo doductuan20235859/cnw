@@ -2,15 +2,16 @@
 
 Người chơi vào vai một lao động Việt Nam tại Nhật Bản, kiếm tiền bằng nghề đào củ sen. Học tiếng Nhật giúp tăng tiền công. Người chơi cân đối sinh hoạt, đầu tư dụng cụ và phòng trọ, trả khoản nợ xuất khẩu lao động rồi gửi tiền về giúp gia đình tại Việt Nam.
 
-## 1. Ba chỉ số nhân vật
+## 1. Bốn chỉ số nhân vật
 
 | Chỉ số | Ý nghĩa | Thay đổi khi |
 | --- | --- | --- |
 | **Sức khỏe** | Thể trạng của nhân vật, tối đa 100 | Giảm sau mỗi lượt đào. Tăng khi mua đồ ăn hoặc nghỉ tại phòng trọ. |
-| **Tiền bạc** | Số tiền đang có, tính bằng yên Nhật | Tăng khi nhận tiền công. Giảm khi mua thực phẩm, dụng cụ, nội thất, trả nợ hoặc gửi tiền về nhà. |
+| **Tiền bạc** | Số tiền đang có, tính bằng yên Nhật | Tăng khi nhận tiền công. Giảm khi mua thực phẩm, dụng cụ, nội thất, đi du lịch, trả nợ hoặc gửi tiền về nhà. |
 | **Tiếng Nhật** | Số chữ Kana cơ bản đã thành thạo, tối đa 92 điểm | Mỗi chữ mới được xác nhận thành thạo qua bài kiểm tra cuối bài đóng góp 1 điểm. Trình độ cao hơn cho mức tiền công cao hơn. |
+| **Stress** | Mức căng thẳng từ 0 đến 100, càng thấp càng tốt | Tăng khi làm việc, chịu áp lực nợ hoặc học nhiều. Giảm khi nghỉ ngơi, giải trí, ăn một số món, đạt mốc tài chính hoặc hoàn thành chuyến đi hợp lệ. Xem mục 10. |
 
-## 2. Năm mục chơi
+## 2. Sáu mục chơi
 
 ### Công việc — Đào củ sen
 
@@ -23,7 +24,7 @@ Người chơi vào vai một lao động Việt Nam tại Nhật Bản, kiếm 
 
 - Mỗi món có tên, giá và lượng sức khỏe hồi phục. **Món có giá cao hơn hồi nhiều sức khỏe hơn.**
 - Người chơi chọn món và thanh toán bằng tiền đang có. Nếu thiếu tiền, giao diện báo lý do và giao dịch dừng tại bước kiểm tra.
-- Chợ có 12 món xếp theo giá tăng dần, từ bánh quy giá 100 ¥ hồi 2 sức khỏe đến gà quay giá 2.000 ¥ hồi 80 sức khỏe. Mua món ăn sẽ hồi sức ngay, tối đa 100. Khi đã đầy sức khỏe, nút mua sẽ khóa.
+- Chợ có 15 món xếp theo giá tăng dần, từ bánh quy giá 100 ¥ hồi 2 sức khỏe đến gà quay giá 2.000 ¥ hồi 80 sức khỏe. Mua là ăn ngay. Khi đầy sức khỏe, chỉ có thể mua món giúp giảm Stress nếu vẫn còn căng thẳng.
 - Khi đặt tủ lạnh trong phòng, các món ăn hồi thêm 10% sức khỏe, làm tròn đến điểm gần nhất. Thẻ món ăn hiển thị lượng hồi phục đã tính thưởng.
 
 ### Tiếng Nhật — Học để tăng tiền công
@@ -43,6 +44,11 @@ Người chơi vào vai một lao động Việt Nam tại Nhật Bản, kiếm 
 - Theo dõi khoản nợ ban đầu 500.000 ¥, chủ động trả từng phần để mở khóa gửi tiền về gia đình.
 - Xem tin nhắn, sự thay đổi của ngôi nhà tại Việt Nam và lịch sử thu chi. Xem chi tiết ở [mục 8](#8-module-ngân-hàng).
 
+### Du lịch — Khám phá Nhật Bản
+
+- Mua vé bằng tiền tích lũy, tự chọn lịch trình và tương tác trong khung cảnh. Mỗi chuyến có 6 điểm thời gian.
+- Đóng dấu hộ chiếu, lưu ảnh, gửi bưu thiếp và trang trí phòng trọ. Xem chi tiết ở [mục 9](#9-module-du-lịch-nhật-bản).
+
 ## 3. Vòng lặp chơi
 
 1. **Đào củ sen** để kiếm tiền. Sức khỏe giảm sau mỗi lượt đào hoàn thành.
@@ -52,7 +58,7 @@ Người chơi vào vai một lao động Việt Nam tại Nhật Bản, kiếm 
 5. **Trả nợ và gửi tiền về nhà.** Sau khi trả hết nợ, tích lũy 2.000.000 ¥ tiền gửi để đạt thành tựu **Hành trình đổi đời**.
 6. **Quay lại làm việc.** Lượt đào mới dùng mức tiền công theo trình độ tiếng Nhật vừa đạt.
 
-Người chơi tự chọn thứ tự vào năm mục. Cả năm màn hình đều hiển thị sức khỏe, tiền và điểm tiếng Nhật của cùng một nhân vật.
+Người chơi có thể dành một phần thu nhập để đi du lịch ngay cả khi còn nợ. Sáu mục dùng chung sức khỏe, tiền, điểm tiếng Nhật và Stress của cùng một nhân vật.
 
 ## 4. Hướng triển khai trong project
 
@@ -61,12 +67,14 @@ Người chơi tự chọn thứ tự vào năm mục. Cả năm màn hình đ�
 | **Trạng thái chung** | Zustand quản lý `farm.health`, `farm.money`, tiến trình học `study` và phòng trọ `home` trong `src/stores/gameStore.js`. Hàm `japanesePoints(study)` đếm số chữ đã thành thạo. |
 | **Luật chơi** | `lotusRules.js` xử lý đào sen, dụng cụ và thực phẩm. `studyProgress.js` chấm bài và mở khóa bài học. `homeRules.js` xử lý nội thất, nghỉ ngơi và phần thưởng từ tủ lạnh. |
 | **Ngân hàng** | `src/features/bank/` quản lý luật trả nợ, gửi tiền, các mốc và lịch sử. Mọi giao dịch dùng chung số dư `farm.money`. |
-| **Giao diện** | `src/pages/LotusPreview.jsx` hiển thị nhân vật và điều hướng giữa Công việc, Đi chợ, Tiếng Nhật, Phòng trọ và Ngân hàng. |
-| **Bản lưu** | Zustand lưu `farm`, `study`, `home` và `bank` trong `localStorage` với khóa `xkld-simulator-demo`. Bản lưu cũ được bổ sung dữ liệu mặc định cho các mục còn thiếu. |
+| **Du lịch** | `src/features/travel/` quản lý điểm đến, lịch trình, hoạt động, ảnh, đồ lưu niệm và nhật ký. |
+| **Giao diện** | `src/pages/LotusPreview.jsx` hiển thị nhân vật và điều hướng giữa sáu mục chơi. |
+| **Stress** | `src/features/stress/` quản lý cấu hình, các mức hiệu suất, ngưỡng quá tải và quy tắc thay đổi Stress. |
+| **Bản lưu** | Zustand lưu `farm`, `study`, `home`, `bank`, `travel`, `stress` và `stressState` trong `localStorage` với khóa `xkld-simulator-demo`. Bản lưu cũ được bổ sung dữ liệu mặc định cho các mục còn thiếu. |
 
 ### Thông số khởi đầu
 
-- Nhân vật bắt đầu với 80/100 sức khỏe, 4.500 ¥ và 0 điểm tiếng Nhật. Ban đầu, nhân vật đào bằng tay.
+- Nhân vật bắt đầu với 80/100 sức khỏe, 4.500 ¥, 0 điểm tiếng Nhật và 20/100 Stress. Ban đầu, nhân vật đào bằng tay.
 - Khoản nợ ban đầu là 500.000 ¥. Tổng tiền đã trả và tổng tiền gửi về gia đình đều bắt đầu từ 0 ¥.
 - Phòng trọ bắt đầu ở cấp 1 với đệm ngủ cũ đã đặt sẵn. Người chơi có thể nghỉ ngay để hồi 10 sức khỏe.
 
@@ -76,7 +84,7 @@ Người chơi tự chọn thứ tự vào năm mục. Cả năm màn hình đ�
 - Mua thực phẩm trừ đúng giá. Món giá cao hơn hồi nhiều sức hơn. Khi thiếu tiền, giao diện hiển thị lý do.
 - Vượt qua bài kiểm tra cuối bài làm tăng điểm đúng theo số chữ mới thành thạo. Làm lại bài đã hoàn thành giữ nguyên điểm. Khi trình độ tăng, lượt đào tiếp theo nhận tiền công theo công thức của game.
 - Mua nội thất trừ tiền đúng một lần. Thay hoặc cất đồ giữ nguyên quyền sở hữu, tổng giá trị và cấp phòng.
-- Tải lại trang giữ nguyên cách bố trí và thời gian chờ nghỉ. Cả năm màn hình cùng hiển thị các chỉ số đã cập nhật.
+- Tải lại trang giữ nguyên cách bố trí và thời gian chờ nghỉ. Cả sáu màn hình cùng hiển thị các chỉ số đã cập nhật.
 - Kiểm tra khóa gửi tiền khi còn nợ, xác nhận giao dịch một lần, số dư sau giao dịch và các mốc khi tải lại trang.
 
 ## 5. Module học tiếng Nhật
@@ -173,7 +181,7 @@ Người chơi bấm Space hoặc **Đào** để chốt lực. Nhân vật cúi
 | Vàng | Epic | 2% | 5,0 |
 | Huyền thoại | Legendary | 1% | 10,0 |
 
-Tiền công cơ bản bằng **500 + 10 × số chữ Kana đã thành thạo**. Tiền nhận bằng tiền cơ bản nhân hệ số loại củ và hệ số chất lượng, làm tròn đến yên. Ví dụ, 20 điểm tiếng Nhật, củ lớn và lượt hoàn hảo cho 700 × 1,5 × 1,5 = **1.575 ¥**.
+Tiền công cơ bản bằng **500 + 10 × số chữ Kana đã thành thạo**. Tiền nhận bằng tiền cơ bản nhân hệ số loại củ, hệ số chất lượng và hệ số Stress lúc bắt đầu lượt, làm tròn một lần đến yên. Ví dụ, 20 điểm tiếng Nhật, củ lớn, lượt hoàn hảo và Stress 30 cho 700 × 1,5 × 1,5 × 1 = **1.575 ¥**.
 
 | Lực khi đào bằng tay | Chất lượng | Hệ số |
 | --- | --- | ---: |
@@ -207,7 +215,7 @@ Di chuột hoặc dùng phím Tab để xem tên và hành động của từng 
 | Vật dụng | Hành động trong phòng |
 | --- | --- |
 | Giường hoặc đệm | Nghỉ ngơi và hồi sức nếu đủ điều kiện. |
-| Gương trên cánh tủ | Xem tên, tuổi, ảnh đại diện và ba chỉ số nhân vật. |
+| Gương trên cánh tủ | Xem tên, tuổi, ảnh đại diện và bốn chỉ số nhân vật. |
 | Tủ đồ | Xem tất cả nội thất đã sở hữu, kể cả đệm mặc định. |
 | Bàn ăn hoặc tủ lạnh | Mở mục Đi chợ. |
 | Bàn gấp hoặc giá sách | Xem số chữ đã thành thạo trên 92, số bài đã qua trên 20 và chọn vào học. |
@@ -231,7 +239,7 @@ Mỗi món có vị trí cố định. Các nhóm dùng chung một vị trí g�
 
 ### 7.3. Nghỉ ngơi và hồi sức
 
-Nhấn **Nghỉ ngơi** hoặc chọn trực tiếp giường hay đệm. Muốn nghỉ, người chơi cần đặt chỗ ngủ, có sức khỏe dưới 100 và đã hết thời gian chờ. Cất chỗ ngủ duy nhất sẽ tạm khóa nghỉ ngơi cho đến khi đặt lại giường hoặc đệm.
+Nhấn **Nghỉ ngơi** hoặc chọn trực tiếp giường hay đệm. Người chơi cần đặt chỗ ngủ, hết thời gian chờ và còn thiếu sức khỏe hoặc có Stress. Nếu đã cất chỗ ngủ, có thể đặt lại đệm mặc định miễn phí từ tủ đồ.
 
 **Sức khỏe hồi mỗi lần nghỉ = mức hồi của giường hoặc đệm + mức thưởng của thiết bị làm mát.** Sức khỏe sau khi nghỉ tối đa 100. Ví dụ, giường đơn và điều hòa cho 25 + 10 = 35 điểm. Nếu nhân vật đang có 80 sức khỏe, lần nghỉ đó hồi thực tế 20 điểm.
 
@@ -283,7 +291,7 @@ Người chơi vẫn cần vượt qua bài kiểm tra cuối bài để nhận 
 | Tivi nhỏ | 15.000 ¥ | Xem và chuyển kênh phong cảnh. |
 | Tivi màn hình lớn | 50.000 ¥ | Thay tivi nhỏ bằng màn hình rộng. |
 | Sofa | 30.000 ¥ | Thêm chỗ ngồi ở góc giải trí. |
-| Máy chơi game | 45.000 ¥ | Trang trí cạnh tivi. Trò chơi trên máy chưa khả dụng. |
+| Máy chơi game | 45.000 ¥ | Đặt cạnh tivi và chọn chơi game để thư giãn. |
 | Bộ máy tính gaming | 150.000 ¥ | Thay máy tính thường để học hoặc xem phong cảnh. |
 
 #### Trang trí
@@ -369,7 +377,7 @@ Mục **Gia đình** lưu lời nhắn khi bắt đầu hành trình, khi trả 
 
 ### 8.4. Lịch sử, thống kê và bản lưu
 
-- Lọc giao dịch theo tiền công, thực phẩm, dụng cụ, nội thất, trả nợ, gửi tiền và tiền thưởng nếu có. Mỗi dòng ghi thời điểm, loại, số tiền có dấu, số dư sau giao dịch và nội dung. Đổi đồ đã sở hữu và nghỉ miễn phí không phát sinh dòng thu chi.
+- Lọc giao dịch theo tiền công, thực phẩm, dụng cụ, nội thất, du lịch, trả nợ, gửi tiền và tiền thưởng nếu có. Mỗi dòng ghi thời điểm, loại, số tiền có dấu, số dư sau giao dịch và nội dung. Đổi đồ đã sở hữu và nghỉ miễn phí không phát sinh dòng thu chi.
 - Tổng quan và lịch sử hiển thị thu nhập, chi tiêu, tiền đã trả, nợ còn lại, tổng đã gửi, số dư và giá trị dụng cụ, nội thất. Tổng chi bao gồm cả tiền trả nợ và gửi về nhà.
 - Trạng thái `bank` lưu nợ ban đầu, dư nợ, tổng đã trả, tổng đã gửi, giao dịch, mốc và tin nhắn đã mở khóa. Khoản nợ được khởi tạo một lần. Tải lại trang, sửa thông tin nhân vật hoặc quay lại Ngân hàng đều giữ tiến trình.
 - Bản lưu có từ trước khi thêm Ngân hàng giữ số dư, thu nhập, đồ đạc và tiến trình học. Tổng chi cũ được suy ra từ tiền khởi điểm cộng thu nhập rồi trừ số dư. Lịch sử chi tiết bắt đầu từ khi có Ngân hàng.
@@ -377,3 +385,100 @@ Mục **Gia đình** lưu lời nhắn khi bắt đầu hành trình, khi trả 
 ### 8.5. Thành tựu Hành trình đổi đời
 
 Khi trả hết nợ và gửi về gia đình ít nhất **2.000.000 ¥**, người chơi mở màn hình tổng kết gồm ngôi nhà tại Việt Nam, tổng thu nhập, số củ sen đã đào, số chữ Kana đã thành thạo, dụng cụ sở hữu, cấp phòng trọ và tổng tiền đã gửi. Sau đó người chơi có thể tiếp tục chơi tự do.
+
+## 9. Module Du lịch Nhật Bản
+
+### 9.1. Bản đồ và lịch trình
+
+Vào **Du lịch** tại `/game/travel`. Chọn một điểm trên bản đồ hoặc trong danh sách để xem phong cảnh, hoạt động, nhiệm vụ và quà. Giá dưới đây là giá giả định trong game.
+
+| Điểm đến | Vé | Trải nghiệm | Giai đoạn |
+| --- | ---: | --- | --- |
+| Núi Phú Sĩ · 富士山 | 15.000 ¥ | Săn ảnh đỉnh núi và bóng núi trên hồ Kawaguchiko | Mở đầu |
+| Kyoto · 京都 | 25.000 ¥ | Phố cổ, cổng Torii và Karuta | Mở đầu |
+| Osaka · 大阪 | 25.000 ¥ | Phố Dotonbori và làm Takoyaki | Mở đầu |
+| Tokyo · 東京 | 20.000 ¥ | Shibuya, gắp thú và ảnh đêm | Mở rộng |
+| Nara · 奈良 | 22.000 ¥ | Công viên hươu và bánh senbei | Mở rộng |
+| Hiroshima · 広島 | 40.000 ¥ | Miyajima và văn hóa địa phương | Mở rộng |
+| Hokkaido · 北海道 | 60.000 ¥ | Nặn người tuyết và lễ hội tuyết | Mở rộng |
+| Okinawa · 沖縄 | 80.000 ¥ | Bãi biển, vỏ sò và hoàng hôn | Mở rộng |
+
+Chỉ các điểm đã mở mới có nút lập lịch trình. Chọn hoạt động trong giới hạn **6 TP** để xem dự toán và số dư. TP chỉ dùng cho chuyến hiện tại. Đủ tiền vé là có thể khởi hành. Khi xác nhận, game trừ tiền vé một lần và phát cảnh tàu chạy có thể bỏ qua. Tới nơi, người chơi có thể đổi thứ tự hoặc chọn hoạt động khác bằng cách nhấn vào cảnh.
+
+| Điểm đến | Hoạt động 2 TP | Hoạt động 1 TP |
+| --- | --- | --- |
+| Phú Sĩ | Chụp đỉnh núi, chụp bóng núi, tìm đồ ven hồ | Ăn 1.000 ¥, mua quà 2.000 ¥ |
+| Kyoto | Khám phá Fushimi Inari, tìm đồ phố cổ, chụp cổng Torii, Karuta 500 ¥ | Ăn 1.500 ¥, mua quà 2.000 ¥ |
+| Osaka | Làm Takoyaki 500 ¥, khám phá phố ẩm thực, chụp Dotonbori | Ăn 1.500 ¥, mua quà 2.000 ¥ |
+
+Hoạt động không ghi giá được miễn phí. Khi bắt đầu, game kiểm tra địa điểm, TP và tiền, rồi trừ chi phí cùng TP một lần. Lịch sử Ngân hàng ghi các khoản chi dưới loại **Du lịch**. Có thể kết thúc sớm, các khoản đã trả không được hoàn lại. Chuyến đi và lượt chơi đang mở được lưu để khi tải lại có thể chơi lại lượt đã trả phí. Mỗi thời điểm chỉ có một chuyến đang diễn ra.
+
+### 9.2. Chơi tại điểm đến
+
+- **Tìm vật phẩm ẩn.** Nhấn vào vật trong tranh. Dễ có 5 vật và không giới hạn giờ, bình thường có 8 vật trong 90 giây, khó có 12 vật trong 60 giây. Hai gợi ý chỉ làm sáng khu vực cần tìm. Tìm được 60% nhận 1 sao, đủ bộ nhận 2 sao, đủ bộ với tối đa 2 lần sai và không dùng gợi ý nhận 3 sao. Chọn sai không mất sức khỏe.
+- **Săn ảnh.** Kéo khung ngắm, chỉnh zoom và chờ ánh sáng thích hợp. Tối đa 3 lần chụp rồi chọn ảnh giữ lại. Điểm gồm độ bao phủ chủ thể (40), bố cục (25), zoom (15), ánh sáng (10) và thời điểm (10). Từ 50, 70 và 85 điểm lần lượt đạt 1, 2 và 3 sao. Lưu thông số khung, thời điểm và điều kiện để tái tạo ảnh. Cùng nhiệm vụ và điều kiện thì giữ ảnh tốt hơn.
+- **Takoyaki.** Đổ bột, thêm bạch tuộc, canh lật và lấy bánh khỏi 6 ô độc lập, thêm sốt và topping. Bánh sống, cháy, bình thường, ngon và hoàn hảo được 0, 10, 50, 80 và 100 điểm. Trung bình từ 80 hoàn thành nhiệm vụ, 85 mở món hoàn hảo, 90 nhận huy hiệu Đầu bếp Osaka.
+- **Văn hóa và ẩm thực.** Tương tác với người địa phương, đọc Kana và chọn đúng thẻ hoặc món. Có gợi ý Romaji cho người mới. Du lịch không tăng điểm tiếng Nhật hoặc sinh tiền.
+
+### 9.3. Nhiệm vụ và kỷ niệm
+
+Mỗi nơi có bốn nhiệm vụ, mỗi nhiệm vụ chiếm 25% và chỉ cấp thưởng một lần. Có thể quay lại nhiều chuyến. Đạt 100% nhận danh hiệu và quà riêng.
+
+- **Phú Sĩ** cần ảnh đỉnh núi từ 2 sao, ảnh phản chiếu, tìm đủ 5 vật và sở hữu mô hình núi.
+- **Kyoto** cần tìm đủ 8 vật, ảnh Torii từ 2 sao, qua thử thách văn hóa và sưu tầm quà truyền thống.
+- **Osaka** cần Takoyaki từ 80 điểm, ảnh Dotonbori, 3 món địa phương và mô hình Takoyaki.
+
+Tem hộ chiếu chỉ cấp khi hoàn thành hoạt động khám phá hợp lệ. Mua vé rồi về ngay không có tem. Hộ chiếu tính trên các điểm đã mở. Xem ngày đầu, số lần ghé, ảnh đẹp nhất, bộ sưu tập và nhiệm vụ tại **Nhật ký**. Lọc ảnh theo nơi, sao và mùa, đánh dấu yêu thích hoặc treo ảnh. Vào **Phòng trọ → Trang trí phòng → Du lịch** để đặt hoặc cất quà. Kỷ niệm không thể bán và không làm tăng cấp phòng.
+
+Hết TP sau hoạt động cuối hoặc chủ động về sẽ mở tổng kết chi phí, hoạt động, nhiệm vụ mới, ảnh, đồ lưu niệm, tem, thành tựu và tiến độ. Phần thưởng được ghi ngay khi đạt. Xem lại tổng kết không cấp lại quà. Có thể gửi bưu thiếp về gia đình và đọc phản hồi trong nhật ký ngay cả khi còn nợ. Bưu thiếp không thay đổi tiền gửi hay điều kiện mở khóa chuyển tiền.
+
+### 9.4. Sự kiện và hướng mở rộng
+
+Các sự kiện hiện có gồm mưa, cửa hàng giảm 20%, hoa anh đào và mây tan. Hai sự kiện sau chỉ xuất hiện ở Phú Sĩ. Giảm giá chỉ xuất hiện khi còn quà để mua. Ảnh chụp trong thời tiết đặc biệt được lưu riêng. Mỗi hoạt động chơi một lần mỗi chuyến. Chỉ mua quà không đủ để đóng tem. Để hoàn thành nhiệm vụ ảnh, cần chọn ảnh đạt ít nhất 1 sao hoặc mức cao hơn ghi tại nhiệm vụ.
+
+Mỗi chuyến có 40% cơ hội gặp tối đa một sự kiện phù hợp với điểm đến. Lưu sự kiện cùng chuyến để tải lại không đổi kết quả. Dùng mùa và thời tiết theo cảnh trước khi có lịch bốn mùa. Khi mở thêm điểm đến, bổ sung mini-game và các thành tựu tương ứng. Tại Hiroshima, tôn trọng lịch sử địa phương, không dùng biến cố đau thương làm thử thách. Khi chuyển sang lưu tài khoản trực tuyến, máy chủ cần kiểm tra giao dịch và phần thưởng.
+
+## 10. Hệ thống Stress
+
+Stress bắt đầu ở **20/100**. Mỗi hành động hợp lệ cập nhật điểm trong khoảng 0–100. Thời gian thực chỉ dùng để đếm chờ. Đứng yên, chuyển màn hình, tải lại trang hoặc thoát game đều không làm tăng Stress. Di chuột hoặc chạm vào thanh Stress để xem hiệu suất và gợi ý phục hồi.
+
+### 10.1. Hiệu suất lao động
+
+| Stress | Trạng thái | Tiền công | Tốc độ căn lực | HP tốn thêm |
+| ---: | --- | ---: | ---: | ---: |
+| 0–20 | Thoải mái | ×1,05 | ×1,00 | 0 |
+| 21–40 | Bình thường | ×1,00 | ×1,00 | 0 |
+| 41–60 | Căng thẳng nhẹ | ×0,95 | ×1,10 | 0 |
+| 61–80 | Căng thẳng cao | ×0,85 | ×1,20 | 2 |
+| 81–99 | Kiệt sức tinh thần | ×0,70 | ×1,35 | 3 |
+| 100 | Quá tải | Khóa đào | — | — |
+
+Dùng Stress đầu lượt cho cả tiền công, tốc độ và chi phí sức khỏe. Vùng lực do dụng cụ và xác suất loại củ giữ nguyên. Đủ 100 điểm sẽ khóa lao động cho đến khi Stress **dưới 80**, kể cả sau khi tải lại trang. Các hoạt động khác vẫn mở, nhân vật giữ nguyên tiền, tài sản và tiến trình.
+
+### 10.2. Làm việc, khoản nợ và học tập
+
+- Chỉ đếm lượt đào đã hoàn thành. Lượt 1–5 tăng 1 điểm mỗi lượt, lượt 6–10 tăng 2, lượt 11–20 tăng 3, từ lượt 21 tăng 4. Cộng 1 nếu củ gãy, cộng 2 nếu sức khỏe đầu lượt dưới 20. Ví dụ, lượt thứ 12 bị gãy khi còn 19 HP tăng 6 điểm trước khi tính áp lực nợ.
+- Mỗi 10 lượt đào, xét dư nợ chia cho nợ ban đầu. Trên 75% tăng 5, trên 50% đến 75% tăng 4, trên 25% đến 50% tăng 3, trên 0% đến 25% tăng 1. Nợ ban đầu bằng 0 hoặc đã tất toán thì không tăng. Bộ đếm này độc lập và không bị xóa khi nghỉ.
+- Ba bài tiếng Nhật mới đầu tiên sau khi nghỉ không gây căng thẳng. Từ bài thứ tư, mỗi bài mới vượt qua kiểm tra cuối bài tăng 1. Mở bài, luyện chữ tự do, trả lời sai hoặc thi lại bài đã đạt không tính.
+- Nghỉ ngơi thành công, nghỉ khẩn cấp hoàn tất và kết thúc chuyến đi có khám phá sẽ đặt lại chuỗi đào và học. Ăn, gọi điện, dùng thiết bị, đổi dụng cụ hoặc chuyển mục không đặt lại chuỗi.
+
+### 10.3. Giảm Stress
+
+| Hoạt động | Điểm giảm | Điều kiện |
+| --- | --- | --- |
+| Nghỉ tại phòng | Đệm cũ 5, đệm cao cấp 7, giường đơn 10, đôi 15, cao cấp 20 | Dùng chung lượt hồi HP, chờ 10 phút |
+| Nội thất hỗ trợ | Quạt 1 hoặc điều hòa 3, sofa 3, cây cảnh 2 | Cộng khi nghỉ với đồ đang đặt, quạt và điều hòa không cộng dồn |
+| Giải trí | Radio 3, tivi nhỏ 5, tivi lớn 8, bể cá 4, máy chơi game 10, máy tính gaming 15 | Chọn thiết bị sở hữu và đang đặt, tất cả dùng chung thời gian chờ 5 phút |
+| Gọi về gia đình | 10 | Miễn phí tại phòng trọ, chờ 10 phút, không yêu cầu thiết bị hoặc hết nợ |
+| Ăn tại chợ | Trà xanh, cà phê 2, đồ ngọt và bento 3, ramen 5, bò bít tết và gà quay 7 | Trừ tiền, hồi sức và giảm Stress một lần khi ăn. Món khác chỉ hồi sức |
+| Trả nợ | 25% giảm 5, 50% giảm 10, 75% giảm 15, 100% giảm 30 | Mỗi mốc chỉ nhận một lần |
+| Gửi về nhà | 50.000 ¥ và 150.000 ¥ giảm 5 mỗi mốc, 300.000 ¥ và 600.000 ¥ giảm 10 mỗi mốc, 1.000.000 ¥ giảm 20, 2.000.000 ¥ giảm 30 | Tính trên tổng đã gửi, chỉ sau khi hết nợ |
+| Du lịch | Phú Sĩ 35, Kyoto 30, Osaka 25 | Chuyến đã trả vé và hoàn thành ít nhất một hoạt động khám phá. Mua quà đơn thuần không tính |
+
+Giao dịch vượt nhiều mốc nhận tổng điểm giảm của các mốc mới. Chia nhỏ giao dịch không tạo thêm phần thưởng. Du lịch chỉ giảm một lần khi kết thúc chuyến, thêm 5 điểm nếu lần đầu khám phá 100% địa điểm. Tổng kết ghi Stress lúc khởi hành, mức giảm thực tế và điểm sau chuyến. Các tuyến chưa mở có mức cấu hình sẵn gồm Tokyo 20, Nara và Hiroshima 30, Hokkaido 40, Okinawa 45.
+
+### 10.4. Phục hồi khẩn cấp và bản lưu
+
+Khi thiếu HP để đào hoặc đang quá tải, có thể vào **Phòng trọ → Nghỉ khẩn cấp** miễn phí. Chờ 30 giây rồi xác nhận hoàn tất. Sức khỏe được nâng lên tối thiểu 20 HP. Nếu đang quá tải, Stress hạ xuống tối đa 75. Thao tác này không cấp tiền hoặc đồ và không cần giường. Nhân vật hết cả tiền và sức khỏe vẫn có đường quay lại làm việc.
+
+Bản lưu giữ điểm, trạng thái khóa, ba bộ đếm, các mốc đã xử lý, thời điểm gọi điện, dùng thiết bị và thời hạn nghỉ khẩn cấp. Bản lưu cũ giữ nguyên dữ liệu, bắt đầu với 20 Stress và các bộ đếm mới bằng 0. Mốc tài chính cũ được đánh dấu đã xử lý. Không cộng hồi tố cho chuyến đi đã kết thúc. Sự kiện Stress ngẫu nhiên là phần mở rộng sau.

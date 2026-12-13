@@ -90,6 +90,7 @@ function Receipt({ receipt, bank, farm, home, onClose, onFamily }) {
     {paidOff && <p>{completionMessage}</p>}
     {amount && <strong>{type === 'debt' ? 'Đã trả nợ ' : 'Đã gửi về gia đình '}{yen(amount)}</strong>}
     {titles.length > 0 && <p>Chúc mừng bạn đã đạt {titles.join(' · ')}!</p>}
+    {receipt.stressRelief > 0 && <strong>−{receipt.stressRelief} Stress từ các mốc vừa đạt</strong>}
     {messages.map((id) => <blockquote key={id}>{letters[id]}</blockquote>)}
     {finished && <JourneySummary bank={bank} farm={farm} home={home} />}
     <button className="bank-primary" onClick={paidOff ? onFamily : onClose}>

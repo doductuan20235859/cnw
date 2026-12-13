@@ -1,0 +1,89 @@
+.jp{container-type:inline-size;display:grid;gap:16px;grid-template-columns:minmax(0,1fr);font-size:.93rem;--paper:#fffdf6;--leaf:#305640;--border:#dadcc8;--red:#ac4936}
+.jp h1{font-size:clamp(1.7rem,4vw,2.6rem);letter-spacing:-.055em}
+.jp h2{font-size:1.12rem}
+.jp small{display:block;color:#606d5e;font-weight:500;line-height:1.4}
+.jp p{margin:0}
+.jp button,.jp select,.jp a.jp-primary{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:9px 14px;border-radius:10px;font-size:.87rem;line-height:1.4;background:var(--paper);border:1px solid var(--border);color:var(--leaf);font-weight:650;transition:box-shadow .16s,background .16s,transform .16s}
+.jp button:hover:not(:disabled),.jp a:hover{box-shadow:0 3px 0 #22442532;transform:translateY(-1px)}
+.jp button:disabled{cursor:default;opacity:.63}
+.jp button[aria-pressed=true]{background:#e0ebd5;border-color:#658455}
+.jp button.jp-primary,.jp a.jp-primary,.jp nav button[aria-pressed=true]{background:var(--leaf);color:white;border-color:var(--leaf)}
+.jp nav button{flex:1}
+.jp summary,.jp label,.jp input{cursor:pointer;accent-color:var(--leaf)}
+.jp input[type=range]{max-width:100%;vertical-align:middle}
+.jp-row,.jp-wrap,.jp-line,.jp-talk{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.jp-row,.jp-line{justify-content:space-between}
+.jp-wrap>span{display:inline-flex;align-items:center;gap:5px;font-size:.85rem}
+.jp strong{color:#795324}
+.jp-line{border-top:1px dashed var(--border);padding-top:11px}
+.jp-line strong{white-space:nowrap;font-size:.86rem}
+.jp-line>div,.jp-line>span,.jp-talk>div{flex:1;min-width:135px}
+.jp-panel,.jp-notice{border:1px solid var(--border);border-radius:15px;background:var(--paper);padding:clamp(13px,2.3cqi,21px);min-width:0}
+.jp-panel{display:grid;gap:12px;grid-template-columns:minmax(0,1fr);align-content:start}
+.jp-notice{background:#e6f0d8;color:var(--leaf);font-weight:650}
+.jp-panel>summary{font-weight:700}
+.jp-panel[open]>summary{margin-bottom:15px}
+.jp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,182px),1fr));gap:9px}
+.jp-grid>button{justify-content:flex-start;text-align:left;padding:11px;gap:10px}
+.jp-places{grid-template-columns:repeat(4,minmax(0,1fr))}
+.jp-places>button{padding-inline:8px;gap:6px;font-size:.8rem}
+.jp-places small{font-size:.74rem}
+.jp-atlas{display:grid;grid-template-columns:1.35fr 1fr;gap:12px}
+.jp-map{position:relative;align-self:center;border-radius:15px;border:2px solid #91bfc0;background:linear-gradient(150deg,#cee9e0,#94cfdf);box-shadow:inset 0 0 0 5px #f7fff54d}
+.jp-map>svg{display:block}
+.jp-cartouche{position:absolute;top:9%;left:7%;display:grid;gap:5px;justify-items:center;font-weight:700;color:#25555a;font-size:clamp(.78rem,2cqi,1rem)}
+.jp-cartouche b{border:2px solid var(--red);background:#fff8dd;color:var(--red);transform:rotate(-6deg);font-size:1.35em;padding:0 5px}
+.jp button.jp-pin,.jp button.jp-hot{position:absolute;translate:-50% -50%;border:2px solid white;min-height:0;width:clamp(29px,5.4cqi,39px);aspect-ratio:1;border-radius:50%;padding:0;box-shadow:0 3px 0 #344c47a6}
+.jp button.jp-pin{width:clamp(24px,4.4cqi,34px);background:#f6f7e8}
+.jp-pin svg+svg{position:absolute;right:-6px;top:-7px;color:white;background:var(--leaf);border-radius:50%}
+.jp button.jp-pin[aria-pressed=true],.jp button.jp-hot[aria-pressed=true]{z-index:2;background:#ffda7d;border-color:#ba502c}
+.jp-pin span{position:absolute;bottom:110%;border-radius:5px;padding:3px 7px;white-space:nowrap;font-size:.72rem;background:#244336;color:white;pointer-events:none}
+.jp-pin[data-id=hokkaido] span,.jp-pin[data-id=osaka] span,.jp-pin[data-id=nara] span{top:110%;bottom:auto}
+.jp-pin[data-id=okinawa] span{left:0}
+.jp-preview{gap:9px;padding:13px;align-self:center}
+.jp-preview p{font-size:.88rem}
+.jp-preview .jp-scene{border-radius:9px}
+.jp-ticket{border-top:3px dashed #d0ad6f;background:#fff9e6}
+.jp-explore,.jp-view,.jp-search,.jp>.jp-scene{overflow:hidden;border-radius:12px;position:relative}
+.jp-tp{display:flex;align-items:center;gap:4px}
+.jp-tp i{background:#558665;width:11px;height:18px;border-radius:3px}
+.jp-tp i[data-used=true]{background:#d9dbc8}
+.jp-train{position:absolute;display:flex;gap:5px;padding:10px 46px 12px 10px;background:#f2f9ff;border-radius:5px 50px 5px 5px;border-bottom:8px solid #225486;box-shadow:0 6px 0 #363d55;bottom:12%;animation:jp-rail 2.8s linear forwards}
+.jp-train i{background:#32547a;width:38px;height:17px;border-radius:3px}
+@keyframes jp-rail{from{left:-300px}to{left:110%}}
+.jp-search{cursor:crosshair}
+.jp-search button.jp-object{position:absolute;translate:-50% -50%;display:block;min-height:0;min-width:20px;aspect-ratio:1;padding:0;border:0;background:none;opacity:1;cursor:crosshair;filter:drop-shadow(1px 2px 1px #22171470)}
+.jp button.jp-object:hover:not(:disabled){box-shadow:none;transform:none}
+.jp-object[data-found=true]{box-shadow:0 0 10px 5px #ffed76;background:#ffe792b5!important;pointer-events:none}
+.jp-object[data-hint=true]::after{content:"";position:absolute;inset:-70%;border:3px dashed white;border-radius:50%;box-shadow:0 0 16px 8px #ffda44}
+.jp span[data-done=true]{color:#547645;text-decoration:line-through;opacity:.7}
+.jp-hint{animation:jp-flash .4s}
+@keyframes jp-flash{from{color:var(--red)}}
+.jp-view{touch-action:none;user-select:none;cursor:move}
+.jp-focus{position:absolute;translate:-50% -50%;aspect-ratio:1.99;border:2px solid white;display:grid;place-items:center;box-shadow:0 0 0 100vw #051a2e99;background:linear-gradient(90deg,transparent 32.8%,#fff8 33%,transparent 33.6%,transparent 66%,#fff8 66.6%,transparent 67%),linear-gradient(transparent 32.8%,#fff8 33%,transparent 33.6%,transparent 66%,#fff8 66.6%,transparent 67%)}
+.jp-focus i{color:white;font-size:24px;font-style:normal;text-shadow:0 1px 3px black}
+.jp-shots,.jp-pan{display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.jp-shots button{display:grid;gap:6px;padding:7px;font-size:.83rem;justify-content:stretch;overflow-wrap:anywhere}
+.jp-pan{background:#383542;padding:12px;border-radius:14px;border-bottom:7px solid #201823}
+.jp-pan button{min-width:0;padding:8px 2px;display:grid;background:#514e5f;color:#ffedca;border:1px solid #696877;justify-items:center;gap:4px}
+.jp-pan button[data-ready=true]{border-color:#ffe89a;box-shadow:inset 0 0 0 2px #ffe89a}
+.jp-pan button:disabled{opacity:1}
+.jp-pan small{color:#fff}
+.jp-pan-hole,.jp-pan-hole i{border-radius:50%;display:grid;place-items:center;aspect-ratio:1}
+.jp-pan-hole{width:clamp(48px,14cqi,100px);background:#221f2b;box-shadow:0 2px 1px #867d82}
+.jp-pan-hole i{width:90%;font-weight:900;color:#b43323;font-size:clamp(15px,3cqi,24px)}
+.jp-pan-hole i[data-heat=raw]{background:#ffe9ae}
+.jp-pan-hole i[data-heat=gold]{background:radial-gradient(circle at 35% 30%,#ffe199,#d77520 58%,#692e16 90%)}
+.jp-pan-hole i[data-heat=burn]{background:radial-gradient(#76452e,#181217 80%)}
+.jp-pass,.jp-post{background:repeating-linear-gradient(#fffaf0 0 27px,#f3efdf 27px 28px)}
+.jp-seal{display:grid;justify-items:center;border:3px double var(--red);color:var(--red);border-radius:50%;width:81px;padding:6px;transform:rotate(-11deg);font-weight:700}
+.jp-seal[data-stamped=false],.jp-panel[data-owned=false]>svg{opacity:.4;filter:grayscale(1)}
+.jp-best{max-width:185px}
+.jp-album{grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr))}
+.jp-album [data-large=true]{grid-column:1/-1}
+.jp button.jp-polaroid{padding:6px;background:white;box-shadow:0 3px 9px #4d362522;cursor:zoom-in}
+.jp-post>.jp-scene{width:min(100%,360px);border:6px solid white;box-shadow:0 3px 9px #4d362522}
+@container(max-width:655px){.jp-atlas{grid-template-columns:1fr}.jp-map{max-width:540px;width:100%;margin:auto}.jp-places{grid-template-columns:repeat(2,minmax(0,1fr))}.jp-preview{grid-template-columns:1fr 1fr}.jp-preview>.jp-scene{grid-row:span 4;align-self:center}}
+@container(min-width:656px){.jp-atlas{background:#c5e3df;border:1px solid #a8cbc8;padding:12px;border-radius:18px}.jp-map{border:0;box-shadow:none;background:transparent}.jp-preview{box-shadow:0 4px 0 #72948d3b}.jp-pin[data-id=hokkaido] span{right:0}}
+@container(max-width:480px){.jp-preview{grid-template-columns:1fr}.jp-preview>.jp-scene{grid-row:auto}.jp-line>span{min-width:100%}.jp-pan{gap:5px;padding:6px}.jp-pan button,.jp-shots button{font-size:.75rem}.jp-places>button{font-size:.74rem}.jp-places small{font-size:.69rem}.jp-shots{gap:4px}.jp button.jp-hot{width:26px}.jp-panel{padding:10px}.jp-row{gap:7px}}
+@media(prefers-reduced-motion:reduce){.jp *{animation:none!important;transition:none!important}}

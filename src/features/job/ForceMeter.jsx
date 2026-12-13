@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { fieldRules, qualities, qualityAt } from './lotusRules.js'
 
-export default function ForceMeter({ tool, onStop, onCancel }) {
+export default function ForceMeter({ tool, speed, onStop, onCancel }) {
   const pointer = useRef(null)
   const value = useRef(0)
   const locked = useRef(false)
@@ -11,7 +11,7 @@ export default function ForceMeter({ tool, onStop, onCancel }) {
     const start = performance.now()
     function animate(now) {
       if (locked.current) return
-      const phase = (Math.max(0, now - start) / fieldRules.sweepMs) % 2
+      const phase = (Math.max(0, now - start) * speed / fieldRules.sweepMs) % 2
       value.current = Math.round((phase <= 1 ? phase : 2 - phase) * 100)
       pointer.current.style.left = value.current + '%'
       frame = requestAnimationFrame(animate)
@@ -19,7 +19,7 @@ export default function ForceMeter({ tool, onStop, onCancel }) {
     button.current.focus({ preventScroll: true })
     frame = requestAnimationFrame(animate)
     return () => cancelAnimationFrame(frame)
-  }, [])
+  }, [speed])
 
   function stop() {
     if (locked.current) return

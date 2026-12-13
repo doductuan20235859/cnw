@@ -1,5 +1,5 @@
-import { ArrowRight, BookOpen, Coins, HeartPulse, House, Landmark, Languages, MapPin, Shovel, ShoppingBasket, Sprout, X } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { ArrowRight, BookOpen, Coins, HeartPulse, House, Landmark, Languages, Map, MapPin, Shovel, ShoppingBasket, Sprout, X } from 'lucide-react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { BrowserRouter, Link, NavLink, Navigate, Outlet, Route, Routes, useNavigate } from 'react-router-dom'
 import { avatars } from '../data/characters.js'
 import LotusWork from '../features/job/LotusWork.jsx'
@@ -7,11 +7,14 @@ import HomePage from '../features/home/HomePage.jsx'
 import BankPage from '../features/bank/BankPage.jsx'
 import { letters } from '../features/bank/bankRules.js'
 import { foodHealth } from '../features/home/homeRules.js'
-import { foods, yen } from '../features/job/lotusRules.js'
+import { canConsume, foods, yen } from '../features/job/lotusRules.js'
+import { StressMeter, StressNotice } from '../features/stress/StressMeter.jsx'
 import StudyCenter from '../features/study/StudyCenter.jsx'
 import { japanesePoints } from '../features/study/studyProgress.js'
 import { useGameStore } from '../stores/gameStore.js'
 import './lotus-preview.css'
+
+const TravelPage = lazy(() => import('../features/travel/TravelPage.jsx'))
 
 const links = [
   { path: '/game/job', title: 'Công việc', detail: 'Đào củ sen', icon: Shovel },
@@ -19,6 +22,7 @@ const links = [
   { path: '/game/study', title: 'Tiếng Nhật', detail: 'Học từ vựng', icon: BookOpen },
   { path: '/game/home', title: 'Phòng trọ', detail: 'Nghỉ ngơi và trang trí', icon: House },
   { path: '/game/bank', title: 'Ngân hàng', detail: 'Trả nợ và gửi tiền', icon: Landmark },
+  { path: '/game/travel', title: 'Du lịch', detail: 'Khám phá Nhật Bản', icon: Map },
 ]
 
 function PlayerPanel({ player, onDismiss }) {
@@ -46,6 +50,7 @@ function PlayerPanel({ player, onDismiss }) {
           <span className="lotus-stat-icon"><Languages size={20} /></span>
           <div><span>Tiếng Nhật</span><strong>{japanese} <small>điểm</small></strong></div>
         </div>
+        <StressMeter />
       </div>
       {onDismiss && <div className="bank-welcome">
         <button type="button" aria-label="Đóng tin nhắn" onClick={onDismiss}><X size={16} /></button>
@@ -63,6 +68,7 @@ function PageTitle({ title, description }) {
 const marketFoods = foods.map((food, id) => ({ ...food, id })).sort((a, b) => a.price - b.price)
 
 function MarketPreview() {
+  const stress = useGameStore((state) => state.stress)
   const farm = useGameStore((state) => state.farm)
   const home = useGameStore((state) => state.home)
   const buy = useGameStore((state) => state.buyLotusFood)
@@ -71,20 +77,22 @@ function MarketPreview() {
     <>
       <PageTitle title="Đi chợ" description={home.equipped.fridge ? 'Tủ lạnh đang dùng giúp đồ ăn hồi thêm 10% sức khỏe. Số điểm bên dưới đã tính thưởng.' : 'Mua đồ ăn để hồi sức. Món có giá cao hơn sẽ hồi nhiều sức khỏe hơn.'} />
       <ul className="lotus-market" aria-label="Các món có thể mua">
-        {marketFoods.map(({ id, name, image, price, health }) => (
+        {marketFoods.map(({ id, name, image, price, health, stressRecovery }) => (
           <li className="lotus-card lotus-food" key={name}>
             <div className="lotus-food-art">
               <img src={'/assets/' + image} alt="" />
-              {notice?.id === id && <span role="status">Đã hồi {notice.gained} sức khỏe</span>}
+              {notice?.id === id && <span role="status">+{notice.gained} HP{notice.recovered > 0 && ' · −'+notice.recovered+' Stress'}</span>}
             </div>
             <div className="lotus-food-body">
               <h2>{name}</h2>
-              <p><HeartPulse size={16} /> +{foodHealth(health, home)} sức khỏe</p>
+              <p><HeartPulse size={16} /> +{foodHealth(health, home)} sức khỏe
+                {stressRecovery && <><br/><span className="stress-food">−{stressRecovery} Stress</span></>}
+              </p>
               <strong>{yen(price)}</strong>
-              <button className="lotus-button lotus-start" disabled={farm.health >= 100 || farm.money < price} onClick={() => {
-                buy(id)
-                setNotice({ id, gained: Math.min(foodHealth(health, home), 100 - farm.health) })
-              }}><ShoppingBasket size={16} /> {farm.health >= 100 ? 'Đã đầy sức khỏe' : farm.money < price ? 'Thiếu tiền' : 'Mua'}</button>
+              <button className="lotus-button lotus-start" disabled={!canConsume(foods[id], farm.health, stress) || farm.money < price} onClick={() => {
+                const result = buy(id)
+                if (result) setNotice({ id, ...result })
+              }}><ShoppingBasket size={16} /> {!canConsume(foods[id], farm.health, stress) ? 'Đã đầy sức khỏe' : farm.money < price ? 'Thiếu tiền' : 'Mua'}</button>
             </div>
           </li>
         ))}
@@ -206,6 +214,7 @@ function GamePreview({ player, onDismiss }) {
               <Outlet />
             </main>
             <PlayerPanel player={player} onDismiss={onDismiss} />
+            <StressNotice />
           </div>
         </div>
       </div>
@@ -240,6 +249,7 @@ export default function LotusPreview() {
           <Route path="study/*" element={<StudyCenter />} />
           <Route path="home" element={<HomePage player={player} />} />
           <Route path="bank" element={<BankPage />} />
+          <Route path="travel" element={<Suspense fallback={<p>Đang mở bản đồ…</p>}><TravelPage /></Suspense>} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

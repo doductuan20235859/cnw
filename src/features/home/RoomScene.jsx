@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { BedDouble, Shirt, UserRound } from 'lucide-react'
 import { byId } from './homeRules.js'
+import { RoomMemories } from '../travel/Decoration.jsx'
+import { stressConfig } from '../stress/stressConfig.js'
 
 // Percentages of the room image: horizontal center, baseline, width, height, layer.
 const positions = {
@@ -35,13 +37,13 @@ const actions = {
 
 export default function RoomScene({ home, editing, onInteract, sleeping }) {
   const [hint, setHint] = useState('')
-  const placed = Object.values(home.equipped).map((id) => byId[id])
+  const placed = Object.entries(home.equipped).filter(([slot]) => !slot.startsWith('travel-')).map(([,id]) => byId[id])
   return <div className="room-scene" role="group" aria-label="Không gian phòng trọ">
     {[...fixtures, ...placed].map((item) => {
       const { id, slot, name } = item
       const [x, baseline, width, height, layer] = positions[id] ?? positions[slot]
       const isLight = Object.hasOwn(home.lights, id)
-      let action = item.action ?? actions[id] ?? actions[slot] ?? 'Xem công dụng'
+      let action = item.action ?? stressConfig.entertainment[id]?.label ?? actions[id] ?? actions[slot] ?? 'Xem công dụng'
       if (isLight) action = home.lights[id] ? 'Tắt đèn' : 'Bật đèn'
       if (editing && slot) action = 'Thay đổi hoặc cất'
       const label = name + ' · ' + action
@@ -68,6 +70,7 @@ export default function RoomScene({ home, editing, onInteract, sleeping }) {
         {id === 'lamp' && !home.equipped.desk && <span className="room-stand" />}
       </button>
     })}
+    <RoomMemories equipped={home.equipped} editing={editing} />
     {hint && <span className="room-hint">{hint}</span>}
   </div>
 }

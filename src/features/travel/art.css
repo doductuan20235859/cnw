@@ -1,0 +1,15 @@
+.jp-scene,.jp-photo{position:relative;aspect-ratio:2;overflow:hidden;width:100%;isolation:isolate;background:#bce6eb}
+.jp-land,.jp-photo>div{position:absolute;pointer-events:none}
+.jp-land{inset:0;background:url(/assets/travel/japan.png) no-repeat;background-size:100% 302%;image-rendering:pixelated;z-index:-2}
+.jp-scene[data-weather=rain]::before,.jp-scene[data-weather=flowers]::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(115deg,transparent 47%,#f5ffff99 48% 49%,transparent 50%) 0 0/29px 45px,#33448042;animation:jp-weather .55s linear infinite}
+.jp-scene[data-weather=flowers]::before{background:radial-gradient(ellipse 4px 2px at 55% 65%,#ffebfc 35%,#ffaccd 85%,transparent 100%) 0 0/61px 88px;animation-duration:3s}
+.jp-photo .jp-scene::before{animation:none}
+@keyframes jp-weather{to{background-position:-29px 45px}}
+@media(prefers-reduced-motion:reduce){.jp-scene::before{animation:none!important}}
+.room-page .room-scene button.jp-decor{position:absolute;z-index:8;display:block;border-radius:0;min-height:0;padding:0;opacity:1;background:none;border:none;cursor:pointer}
+.room-page .room-scene button.jp-decor:disabled{pointer-events:none;opacity:1}
+.room-page .room-scene button.jp-decor-wall{left:21%;top:17%;width:6.2%;height:5.5%;background:#fff3d4;border:1px solid #643e28;box-shadow:0 2px 2px #48201866}
+.room-page .room-scene button.jp-decor-shelf{left:21.3%;top:23%;width:5.7%;height:9%;border-bottom:3px solid #905333}
+.room-page .room-scene button.jp-decor-hook{left:20.7%;top:0;width:5%;height:8%}
+.jp-decor svg{display:block}
+.jp-scene[data-weather=clear]::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at 75% 9%,#ffffcd 0 2%,#fffeb488 3%,transparent 18%)}

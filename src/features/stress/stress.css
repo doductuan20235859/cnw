@@ -1,0 +1,41 @@
+.stress-meter { position: relative; grid-column: 1/-1; border-top: 1px solid var(--lotus-line); padding-top: 12px; }
+.stress-meter button {
+  display: grid; width: 100%; gap: 10px; grid-template-columns: auto 1fr minmax(0, 43%); align-items: center;
+  color: inherit; text-align: left; border: 0; cursor: help; background: transparent; padding: 0;
+}
+.stress-meter .lotus-stat-icon { background: color-mix(in srgb, var(--stress-color) 14%, white); color: var(--stress-color); }
+.stress-label { color: var(--lotus-muted); font-size: .78rem; }
+.stress-label strong { display: block; font-size: 1rem; line-height: 1.2; color: var(--lotus-ink); white-space: nowrap; }
+.stress-label small { color: var(--lotus-muted); font-weight: 500; }
+.stress-state { font-weight: 650; text-align: right; font-size: .76rem; line-height: 1.35; }
+.stress-track { grid-column: 1/-1; height: 8px; border-radius: 8px; overflow: hidden; background: #eae5d8; }
+.stress-track i { display: block; background: var(--stress-color); height: 100%; transition: width .35s,background .35s; }
+#stress-tip { display: none; font-size: .79rem; gap: 6px; background: #f1eee2; border-radius: 9px; padding: 10px; margin-top: 8px; }
+.stress-meter[data-open=true] #stress-tip, .stress-meter button:focus-visible + #stress-tip { display: grid; }
+@media (hover:hover) { .stress-meter:hover #stress-tip { display: grid; } }
+.stress-notice {
+  position: fixed; top: 14px; right: 16px; z-index: 20; color: white; background: #24513c;
+  display: flex; gap: 10px; align-items: center; padding: 10px 14px; width: max-content; max-width: min(330px,92vw);
+  box-shadow: 0 4px 16px #231c1321; pointer-events: none; border-radius: 12px; font-size: .86rem;
+  animation: stress-in .22s ease-out;
+}
+.stress-notice[data-rising=true] { background: #8b402e; }
+.stress-notice span { display: block; font-size: .78rem; }
+@keyframes stress-in { from { opacity: 0; transform: translateY(-8px); } }
+@media (prefers-reduced-motion: reduce) { .stress-notice, .stress-track i { animation: none; transition: none; } }
+@media (max-width:690px) {
+  .stress-meter { padding-top: 7px; }
+  .stress-meter button { grid-template-columns: auto auto 1fr auto; gap: 7px; }
+  .stress-label strong { display: inline; margin-left: 4px; font-size: .85rem; }
+  .stress-track { grid-column: 3; grid-row: 1; }
+  .stress-state { max-width: 110px; font-size: .7rem; }
+}
+.lotus-food-body .stress-food { color: var(--lotus-forest); font-weight: 650; font-size: .79rem; }
+.stress-warning { padding: 13px; border-radius: 10px; margin: 12px 0 0; background: #faeae0; }
+.lotus-app .stress-warning { color: #803722; }
+.room-page .stress-room { padding: 15px; display: grid; gap: 10px; }
+.stress-room .room-row > div { flex: 1 1 160px; }
+.stress-room p, .stress-room small { margin: 3px 0 0; font-size: .82rem; }
+.stress-room h2 { font-size: 1rem; }
+.stress-room .emergency { padding-top: 12px; border-top: 1px dashed var(--lotus-line); }
+.stress-room blockquote { margin: 0; border-left: 3px solid var(--lotus-fern); padding: 6px 12px; font-size: .87rem; background: var(--lotus-sage); }

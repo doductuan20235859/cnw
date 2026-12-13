@@ -4,6 +4,7 @@ import { Link, Navigate, Route, Routes, useNavigate, useParams } from 'react-rou
 import { useGameStore } from '../../stores/gameStore.js'
 import { alphabets, letters, lessonById, lessonsByAlphabet } from './data/kana.js'
 import { isUnlocked, japanesePoints } from './studyProgress.js'
+import { stressConfig } from '../stress/stressConfig.js'
 import { Flashcards, Matching, Progress, Quiz } from './components/Practice.jsx'
 import Writing from './components/Writing.jsx'
 import { useJapaneseAudio } from './hooks/useJapaneseAudio.js'
@@ -27,11 +28,14 @@ function Heading({ title, description, back }) {
 
 function Center() {
   const study = useGameStore((state) => state.study)
+  const lessonsSinceRest = useGameStore(s => s.stressState.consecutiveStudyCount)
   const recent = lessonById[study.recent]
   return <>
     <Heading title="Trung tâm tiếng Nhật" description="Học từng hàng chữ, luyện ghi nhớ rồi làm bài kiểm tra để xác nhận thành thạo." />
     <section className="lotus-card kana-card kana-center-progress">
-      <div><h2>Tiến trình Kana</h2><Progress value={japanesePoints(study)} max={92} label="Chữ đã thành thạo" /></div>
+      <div><h2>Tiến trình Kana</h2><Progress value={japanesePoints(study)} max={92} label="Chữ đã thành thạo" />
+        <small>{lessonsSinceRest} bài mới từ lần nghỉ gần nhất. Từ bài thứ {stressConfig.freeLessons + 1}, mỗi bài mới đạt tăng {stressConfig.studyCost} Stress.</small>
+      </div>
       {recent && <Link className="kana-button kana-primary" to={base + '/' + recent.letters[0].alphabet + '/lesson/' + recent.number}>Tiếp tục bài gần nhất <ArrowRight size={16} /></Link>}
     </section>
     <div className="kana-scripts">

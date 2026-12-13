@@ -131,11 +131,12 @@
   .lotus-welcome { grid-template-columns: 1fr; }
   .lotus-app { grid-template-columns: minmax(0, 1fr); }
   .lotus-sidebar { padding: 13px 13px 9px; }
-  .lotus-sidebar nav { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin-top: 12px; }
+  .lotus-sidebar nav { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; margin-top: 12px; }
   .lotus-sidebar nav a { justify-content: center; gap: 5px; padding: 6px 2px; font-size: .81rem; text-align: center; }
   .lotus-sidebar nav svg { width: 16px; }
   .lotus-sidebar nav a { flex-direction: column; font-size: clamp(.69rem, 3vw, .81rem); }
   .lotus-sidebar nav small { display: none; }
+  @media (max-width: 550px) { .lotus-sidebar nav { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   .lotus-topline { padding-bottom: 10px; font-size: .73rem; }
   .lotus-grid { margin-top: 20px; }
   .lotus-content { padding: 15px 14px 30px; }

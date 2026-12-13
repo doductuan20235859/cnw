@@ -1,0 +1,10 @@
+# Phong cảnh du lịch
+
+Ảnh [japan.png](../../../public/assets/travel/japan.png) được tạo bằng công cụ ImageGen tích hợp. Ba cảnh rộng 1.024 px xếp từ trên xuống lần lượt là Phú Sĩ, Kyoto và Osaka. Khi thay ảnh, kiểm tra lại tọa độ chủ thể trong `destinations.js`, tọa độ vật ẩn trong `games.js` và khung ảnh đã lưu. Các vật phẩm và bản đồ được vẽ bằng SVG ngay trong dự án.
+
+## Prompt tạo ảnh
+
+Make a single vertical game background sprite atlas in portrait format 1024x1536. It MUST consist of EXACTLY THREE stacked full-width horizontal panoramas each occupying exactly 1/3 of image height, 2:1 landscape ratio each, perfectly edge-to-edge with NO gutters or borders. Three gorgeous original Japanese slice of life travel adventure backgrounds in matching authentic detailed high-contrast retro 16-bit PIXEL ART style with hand-crafted visible pixel clusters and rich colorful palette. Memorable environmental storytelling. No user interface, no labels, no captions, no overlays, no speech bubbles or frames.
+TOP 1/3: fresh clear morning Mount Fuji seen across Lake Kawaguchiko, centered iconic snowcapped blue mountain against turquoise sky, peak toward upper center and distinct FULL upside down REFLECTION of its snow cap in calm water centered toward bottom. Pink cherry blossoms and grasses framing left side, wooden jetty and little rowboat at right edge.
+MIDDLE 1/3: a charming Kyoto old Japanese street in warm autumn light leading to a prominent red torii gate FULLY visible near center, vermilion gate pillars, stone steps, wooden souvenir shops and paper lanterns on either side, some tiny figures, glowing maple leaves, soft sunbeams and a view of the distant pagoda.
+BOTTOM 1/3: Osaka Dotonbori at night. Brilliant neon signs, hot pink, cyan, vermilion yellow and indigo, busy food shops lining a canal, iconic LARGE red mechanical CRAB sign above the storefront slightly right of center as a clear focus subject, round glowing paper lanterns, curved bridge, lovely shimmering reflections, takoyaki cart in foreground, tiny people. No real brands, no recognizable characters. Each of the 3 panoramas exactly SAME HEIGHT.

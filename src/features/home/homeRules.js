@@ -1,3 +1,5 @@
+import { stressConfig } from '../stress/stressConfig.js'
+
 export const categories = {
   sleep: 'Giường và đệm', study: 'Học tập', appliances: 'Thiết bị gia dụng',
   entertainment: 'Giải trí', decor: 'Trang trí',
@@ -25,7 +27,7 @@ const items = [
   { id: 'smalltv', name: 'Tivi nhỏ', price: 15000, category: 'entertainment', slot: 'tv', description: 'Xem phong cảnh Nhật Bản.' },
   { id: 'tv', name: 'Tivi màn hình lớn', price: 50000, category: 'entertainment', description: 'Xem phong cảnh trên màn hình rộng.' },
   { id: 'sofa', name: 'Sofa', price: 30000, category: 'entertainment', description: 'Thêm chỗ ngồi ở góc giải trí.' },
-  { id: 'console', name: 'Máy chơi game', price: 45000, category: 'entertainment', description: 'Trang trí cạnh tivi. Chưa có trò chơi trên máy.' },
+  { id: 'console', name: 'Máy chơi game', price: 45000, category: 'entertainment', description: 'Chơi game thư giãn ở góc tivi.' },
   { id: 'gaming', name: 'Bộ máy tính gaming', price: 150000, category: 'entertainment', slot: 'computer', description: 'Thay máy tính thường để học hoặc xem phong cảnh.' },
   { id: 'plant', name: 'Cây cảnh nhỏ', price: 1000, category: 'decor', description: 'Đặt một chậu cây xanh cạnh giường.' },
   { id: 'flowers', name: 'Chậu hoa', price: 2000, category: 'decor', description: 'Đặt hoa bên cửa sổ.' },
@@ -51,7 +53,7 @@ export const levels = [
   { count: 15, name: 'Cuộc sống thoải mái' },
   { count: 25, name: 'Ngôi nhà mơ ước' },
 ]
-export const cooldown = 10 * 60 * 1000
+export const cooldown = stressConfig.cooldown.rest
 export const initialHome = {
   owned: ['futon'], equipped: { bed: 'futon' }, lights: { light: true, lamp: true },
   level: 1, value: 0, lastRest: null,
@@ -90,10 +92,10 @@ export function changeFurniture(home, farm, id, action) {
   return { home: { ...home, equipped } }
 }
 
-export function restAtHome(home, farm, now) {
+export function restAtHome(home, farm, now, stress = 0) {
   const power = restPower(home)
   if (!power) return { error: 'Hãy đặt giường hoặc đệm để nghỉ.' }
-  if (farm.health >= 100) return { error: 'Sức khỏe đã đầy.' }
+  if (farm.health >= 100 && !stress) return { error: 'Đã đầy sức khỏe và không còn Stress.' }
   if (home.lastRest !== null && now < home.lastRest + cooldown) return { error: 'Chưa đến lượt nghỉ tiếp theo.' }
   return {
     farm: { ...farm, health: Math.min(100, farm.health + power) },
