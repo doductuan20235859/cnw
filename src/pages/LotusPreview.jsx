@@ -2,7 +2,9 @@ import { ArrowRight, BookOpen, Coins, HeartPulse, House, Landmark, Languages, Ma
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { BrowserRouter, Link, NavLink, Navigate, Outlet, Route, Routes, useNavigate } from 'react-router-dom'
 import { avatars } from '../data/characters.js'
-import LotusWork from '../features/job/LotusWork.jsx'
+import Work from '../features/journey/Work.jsx'
+import { Schedule, PlayArea } from '../features/journey/Journey.jsx'
+import { reserve } from '../features/journey/rules.js'
 import HomePage from '../features/home/HomePage.jsx'
 import BankPage from '../features/bank/BankPage.jsx'
 import { letters } from '../features/bank/bankRules.js'
@@ -17,7 +19,7 @@ import './lotus-preview.css'
 const TravelPage = lazy(() => import('../features/travel/TravelPage.jsx'))
 
 const links = [
-  { path: '/game/job', title: 'Công việc', detail: 'Đào củ sen', icon: Shovel },
+  { path: '/game/job', title: 'Công việc', detail: 'Bảng việc làm', icon: Shovel },
   { path: '/game/shop', title: 'Đi chợ', detail: 'Mua thực phẩm', icon: ShoppingBasket },
   { path: '/game/study', title: 'Tiếng Nhật', detail: 'Học từ vựng', icon: BookOpen },
   { path: '/game/home', title: 'Phòng trọ', detail: 'Nghỉ ngơi và trang trí', icon: House },
@@ -68,6 +70,7 @@ function PageTitle({ title, description }) {
 const marketFoods = foods.map((food, id) => ({ ...food, id })).sort((a, b) => a.price - b.price)
 
 function MarketPreview() {
+  const rent = useGameStore(reserve)
   const stress = useGameStore((state) => state.stress)
   const farm = useGameStore((state) => state.farm)
   const home = useGameStore((state) => state.home)
@@ -88,7 +91,7 @@ function MarketPreview() {
               <p><HeartPulse size={16} /> +{foodHealth(health, home)} sức khỏe
                 {stressRecovery && <><br/><span className="stress-food">−{stressRecovery} Stress</span></>}
               </p>
-              <strong>{yen(price)}</strong>
+              <strong>{yen(price)}</strong>{!!rent && <small>Sau trọ {yen(farm.money-price-rent)}</small>}
               <button className="lotus-button lotus-start" disabled={!canConsume(foods[id], farm.health, stress) || farm.money < price} onClick={() => {
                 const result = buy(id)
                 if (result) setNotice({ id, ...result })
@@ -119,16 +122,21 @@ function IntroLayout() {
   )
 }
 
-function Welcome({ player }) {
+function Welcome({ player, onSave }) {
+  const { archives, resumeRun } = useGameStore()
   return (
     <main className="lotus-welcome">
       <div className="lotus-welcome-copy">
         <p className="lotus-welcome-location"><MapPin size={17} /> Nhật Bản</p>
-        <h1>Hành trình ở <span>ruộng sen</span></h1>
+        <h1>Hành trình tại <span>Nhật Bản</span></h1>
         <p>Tạo nhân vật, bắt đầu công việc đào củ sen và học tiếng Nhật để tăng thu nhập.</p>
         {player
           ? <div className="lotus-intro-actions"><Link className="lotus-button lotus-start" to="/game/job">Tiếp tục với {player.name} <ArrowRight size={19} /></Link><Link className="lotus-edit" to="/create-character">Chỉnh sửa nhân vật</Link></div>
           : <Link className="lotus-button lotus-start" to="/create-character">Bắt đầu hành trình <ArrowRight size={19} /></Link>}
+        {player && <div className="journey">
+          <Link to="/new">Tạo hành trình mới ở ô khác</Link>
+          {archives.map((item,i)=><button key={i} onClick={()=>onSave(resumeRun(i,player))}>Mở {item.player.name} · Tuần {item.run.week} · {item.run.ending?.reason || (item.run.challenge?'Thử thách':'Tự do')}</button>)}
+        </div>}
       </div>
       <img src="/assets/lotus-field.png" alt="Ruộng sen và người lao động thu hoạch củ sen tại Nhật Bản" />
     </main>
@@ -149,7 +157,7 @@ function readPlayer() {
   return null
 }
 
-function CharacterSetup({ player, onSave }) {
+function CharacterSetup({ player, onSave, previous }) {
   const navigate = useNavigate()
   const [error, setError] = useState('')
 
@@ -161,6 +169,7 @@ function CharacterSetup({ player, onSave }) {
       setError('Tên nhân vật cần ít nhất 2 ký tự.')
       return
     }
+    if (!player) useGameStore.getState().newRun(fields.get('mode')==='challenge',previous)
     onSave({ name, age: Number(fields.get('age')), avatarId: fields.get('avatar') })
     navigate('/game/job')
   }
@@ -172,6 +181,11 @@ function CharacterSetup({ player, onSave }) {
         <label>Tên nhân vật<input name="name" required minLength={2} maxLength={40} placeholder="Ví dụ Nguyễn Văn Nam" defaultValue={player?.name ?? ''} onChange={() => setError('')} /></label>
         {error && <p className="lotus-setup-error" role="alert">{error}</p>}
         <label>Tuổi<input name="age" type="number" min={18} max={65} step={1} required defaultValue={player?.age ?? ''} /></label>
+        {!player && <fieldset className="journey"><legend>Chế độ</legend>
+          <label><input type="radio" name="mode" value="free" defaultChecked/> Tự do · Không có hạn trả nợ</label>
+          <label><input type="radio" name="mode" value="challenge"/> Thử thách · 20 lượt/tuần, 2.000 ¥ tiền trọ</label>
+          <small>Trả 500.000 ¥ trước khi chốt tuần 50. Hết HP, quá tải hai lần trong tuần hoặc còn nợ trọ cũ sau lần thu tiếp theo đều kết thúc hành trình.</small>
+        </fieldset>}
         <fieldset>
           <legend>Ảnh đại diện</legend>
           <div className="lotus-avatars">
@@ -184,7 +198,7 @@ function CharacterSetup({ player, onSave }) {
         </fieldset>
         <div className="lotus-intro-actions">
           <Link className="lotus-edit" to={player ? '/game/job' : '/'}>Quay lại</Link>
-          <button className="lotus-button lotus-start" type="submit">{player ? 'Lưu và về ruộng sen' : 'Đến ruộng sen'} <ArrowRight size={19} /></button>
+          <button className="lotus-button lotus-start" type="submit">{player ? 'Lưu nhân vật' : 'Bắt đầu'} <ArrowRight size={19} /></button>
         </div>
       </form>
     </main>
@@ -209,9 +223,10 @@ function GamePreview({ player, onDismiss }) {
         </aside>
         <div className="lotus-content">
           <div className="lotus-topline"><span><MapPin size={17} /> Nhật Bản</span></div>
+          <Schedule/>
           <div className="lotus-grid">
             <main className="lotus-main">
-              <Outlet />
+              <PlayArea />
             </main>
             <PlayerPanel player={player} onDismiss={onDismiss} />
             <StressNotice />
@@ -239,12 +254,13 @@ export default function LotusPreview() {
     <BrowserRouter>
       <Routes>
         <Route element={<IntroLayout />}>
-          <Route index element={<Welcome player={player} />} />
+          <Route index element={<Welcome player={player} onSave={savePlayer} />} />
+          <Route path="new" element={<CharacterSetup previous={player} onSave={savePlayer} />} />
           <Route path="create-character" element={<CharacterSetup player={player} onSave={savePlayer} />} />
         </Route>
         <Route path="game" element={<GamePreview player={player} onDismiss={welcome ? () => setWelcome(false) : null} />}>
           <Route index element={<Navigate to="/game/job" replace />} />
-          <Route path="job" element={<LotusWork />} />
+          <Route path="job" element={<Work />} />
           <Route path="shop" element={<MarketPreview />} />
           <Route path="study/*" element={<StudyCenter />} />
           <Route path="home" element={<HomePage player={player} />} />

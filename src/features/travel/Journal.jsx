@@ -17,13 +17,14 @@ function Passport({ travel }) {
   return <>
     <h2>Hộ chiếu · {stamps(travel).length}/{available.length} tem</h2>
     {available.map(p => {
-      const { first, visits, done } = progress(travel, p)
+      const { first, visits, done, scores, sticker } = progress(travel, p)
       const photo = best(travel.album.filter(s => s.place === p.id))
       return <article className="jp-panel jp-pass" key={p.id}>
         <div className="jp-row">
           <div className="jp-seal" data-stamped={!!first}><Art icon={p.symbol} size={40}/>{p.jp}</div>
           <div><h2>{p.name} · {p.jp}</h2>
             <p>{first ? 'Nhận tem '+date(first) : 'Chưa nhận tem'} · {visits} chuyến</p>
+            {scores.special!=null && <p>{sticker} Kỷ lục trò đặc trưng · {scores.special}/100</p>}
             <b>{percent(travel,p)}% · {done.length}/{p.quests.length} nhiệm vụ</b>
           </div>
           {photo && <div className="jp-best"><Photo photo={photo}/><small>Ảnh đẹp nhất · {photo.score} điểm</small></div>}
@@ -83,6 +84,7 @@ function TripDetails({ trip }) {
     <small>{date(trip.started)} · Chuyến #{trip.id}</small>
     {trip.relief && <div className="jp-notice">
       Stress lúc khởi hành {trip.relief.before}/100 · Thư giãn −{trip.relief.recovered} · Sau chuyến {trip.relief.after}/100
+      {trip.stars>0 && <small>Thưởng trò đặc trưng −{trip.stars*2} Stress</small>}
       {trip.relief.bonus > 0 && <small>Đã tính thưởng lần đầu khám phá 100% địa điểm.</small>}
       {!trip.relief.eligible && <small>Cần hoàn thành ít nhất một hoạt động khám phá để giảm Stress.</small>}
     </div>}

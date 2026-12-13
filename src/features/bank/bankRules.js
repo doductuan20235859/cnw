@@ -6,6 +6,7 @@ export const bankConfig = {
 }
 
 export const transactionTypes = {
+  life: 'Sinh hoạt', rent: 'Tiền trọ', multi: 'Thưởng đa nghề',
   work: 'Tiền công', food: 'Thực phẩm', tool: 'Dụng cụ', furniture: 'Nội thất',
   debt: 'Trả nợ', family: 'Gửi về gia đình', travel: 'Du lịch', bonus: 'Tiền thưởng',
 }

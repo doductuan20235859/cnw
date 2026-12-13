@@ -1,0 +1,17 @@
+.sp-grid,.sp-shells{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;max-width:400px;width:100%;margin:auto}
+.jp .sp-grid button,.jp .sp-shells button{position:relative;aspect-ratio:1;min-width:0;padding:0;font-size:clamp(18px,6cqi,36px)}
+.sp-grid small{position:absolute;top:2px;left:5px;font-size:13px}
+.jp .sp-shells button[aria-pressed=true]{background:#ffbb49;opacity:1;transform:translateY(-5px)}
+.sp-lake,.sp-post,.sp-park,.sp-snow{height:220px;position:relative;border-radius:14px;background:linear-gradient(#badfed,#46aac2);overflow:hidden}
+.sp-lake span{position:absolute;translate:-50% -50%;font-size:clamp(17px,5cqi,31px)}
+.sp-row{display:flex;gap:10px;touch-action:none;user-select:none}
+.sp-row button{flex:1;touch-action:none}
+.sp-night{background:#2b1740;padding:55px 10px;overflow:hidden;border-radius:12px}
+.jp .sp-night button{position:relative;color:#ffe5f9;background:transparent;border:0}
+.sp-night i,.sp-night strong{position:absolute;border:3px solid white;border-radius:50%;width:58px;height:58px;line-height:50px;font-size:24px}
+.sp-night i{border-color:#ff60bc;box-shadow:0 0 14px #ff60bc;background:#fa6cc340}
+.sp-park{height:155px;background:linear-gradient(#ffebbb 55%,#aada8d 55%)}
+.jp .sp-park button{position:absolute;width:20%;top:30%;transition:left .72s ease-in-out;flex-direction:column;background:transparent;border:0;padding:0;font-size:clamp(16px,4cqi,30px);opacity:1}
+.sp-post span{position:absolute;text-align:center;width:33%;font-weight:bold;background:#ffffffb0;border-radius:12px;padding:5px 0;font-size:clamp(11px,3cqi,17px)}
+.sp-snow{display:flex;flex-direction:column-reverse;align-items:center;height:260px}
+.sp-snow div{border-radius:50%;background:white;box-shadow:inset -8px -5px 16px #bed1e9}

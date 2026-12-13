@@ -48,7 +48,12 @@ export function Quests({ place, travel }) {
   </section>
 }
 
+import { useGameStore } from '../../stores/gameStore.js'
+import { reserve, target } from '../journey/rules.js'
+
 function Planner({ place, balance, action, cancel, travel }) {
+  const s = useGameStore()
+  const short = s.run.challenge && s.run.left<2
   const [plan, setPlan] = useState([])
   const { tp, total } = estimate(place, plan)
   return <>
@@ -72,7 +77,9 @@ function Planner({ place, balance, action, cancel, travel }) {
       <div className="jp-row">Tổng dự kiến<b>{yen(total)}</b></div>
       <div className="jp-row">{balance < total ? 'Còn thiếu cho lịch trình' : 'Còn lại dự kiến'}<b>{yen(Math.abs(balance - total))}</b></div>
       <p>Vé và hoạt động đã bắt đầu không được hoàn tiền.</p>
-      <button className="jp-primary" disabled={balance < place.fare} onClick={() => action({ type: 'depart', place: place.id, plan })}>
+      {s.run.challenge && <p>Sau vé và tiền trọ {yen(balance-place.fare-reserve(s))}</p>}
+      {s.run.challenge && <p>2 lượt · Sau lịch trình, trọ và kế hoạch trả nợ {yen(balance-total-reserve(s)-target(s))}. {short && 'Không đủ lượt tuần này.'}</p>}
+      <button className="jp-primary" disabled={short || balance < place.fare} onClick={() => action({ type: 'depart', place: place.id, plan })}>
         <TrainFront size={17} /> {balance < place.fare ? 'Thiếu ' + yen(place.fare - balance) + ' tiền vé' : 'Xác nhận khởi hành · ' + yen(place.fare)}
       </button>
     </section>

@@ -85,14 +85,35 @@ export const places = [
     reply: 'Cả nhà chờ được ăn bánh con làm. Đi chơi vui rồi nhớ nghỉ sớm con nhé!',
   },
   ...[
-    ['tokyo', 'Tokyo', '東京', 20000, 76, 53, 'tower', 'Dạo Shibuya, chụp tháp Tokyo và gắp thú.'],
-    ['nara', 'Nara', '奈良', 22000, 51, 76, 'deer', 'Làm quen với hươu trong công viên và tìm bánh senbei.'],
+    ['tokyo', 'Tokyo', '東京', 20000, 76, 53, 'tower', 'Nối tuyến tàu qua Shibuya và chụp tháp Tokyo.'],
+    ['nara', 'Nara', '奈良', 22000, 51, 76, 'deer', 'Theo dấu đàn hươu trong công viên.'],
     ['hiroshima', 'Hiroshima', '広島', 40000, 23, 64, 'torii', 'Ngắm cổng Torii ven biển Miyajima và tìm hiểu văn hóa địa phương.'],
-    ['hokkaido', 'Hokkaido', '北海道', 60000, 81, 15, 'snow', 'Nặn người tuyết và ghé lễ hội mùa đông.'],
-    ['okinawa', 'Okinawa', '沖縄', 80000, 9, 88, 'shell', 'Sưu tầm vỏ sò và ngắm hoàng hôn bên biển.'],
+    ['hokkaido', 'Hokkaido', '北海道', 60000, 81, 15, 'snow', 'Nặn người tuyết giữa chiều đông.'],
+    ['okinawa', 'Okinawa', '沖縄', 80000, 9, 88, 'shell', 'Nghe âm thanh vỏ sò và ngắm hoàng hôn bên biển.'],
   ].map(([id, name, jp, fare, x, y, symbol, about]) => ({ id, name, jp, fare, marker: [x, y], symbol, about })),
 ]
 
+const specials = {
+  fuji:['Chèo thuyền trên hồ','🚣'], kyoto:['Dệt hoa văn','🧵'], osaka:['Đêm Dotonbori','🎵'],
+  tokyo:['Đổi tuyến ở Shibuya','🚆'], nara:['Theo dấu hươu','🦌'], hiroshima:['Bưu thiếp Miyajima','⛩️'],
+  hokkaido:['Lăn cầu tuyết','⛄'], okinawa:['Âm thanh vỏ sò','🐚'],
+}
+for (const p of places) {
+  if (!p.activities) Object.assign(p,{
+    scene:p.symbol, light:'Chiều tà', season:p.id==='hokkaido'?'Đông':'Hè',
+    title:'Nhà thám hiểm '+p.name, special:p.id+'-art',
+    activities:[photo('view','Chụp biểu tượng '+p.name,50,50,25,50,1),
+      photo('sun','Săn ảnh mặt trời',77,24,13,26,1.7),shop(85,80)],
+    quests:[quest('view','Ảnh biểu tượng từ 1 sao',1,'Dấu ấn '+p.name),
+      quest('sun','Ảnh mặt trời từ 2 sao',2,'Dấu ấn hoàng hôn'),
+      quest('gold','Ảnh biểu tượng 3 sao',3,'Góc máy vàng'),
+      quest('gift','Mua quà địa phương',1,'Kỷ vật')],
+    letter:'Con gửi về nhà một góc '+p.name+' lúc chiều tà.', reply:'Cả nhà đã nhận được bưu thiếp rồi con nhé!',
+  })
+  const [title,sticker] = specials[p.id]
+  p.sticker = sticker
+  p.activities.unshift(activity('special',title,'special',27,23))
+}
 export const destinations = Object.fromEntries(places.map(p => [p.id, p]))
 export const available = places.filter(p => p.activities)
 export const getActivity = (place, id) => place.activities.find(a => a.id === id)
@@ -103,6 +124,10 @@ export const stamps = travel => available.filter(p => progress(travel, p).first)
 export const date = time => new Date(time).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' })
 
 export const gifts = [
+  ...places.filter(p=>typeof p.scene==='string').flatMap(p=>[
+    [p.id+'-gift',p.id,'Mô hình '+p.name,p.symbol,'shelf','Mua tại '+p.name],
+    [p.special,p.id,'Tranh '+p.name,p.symbol,'wall','Khám phá trọn '+p.name],
+  ]),
   ['model', 'fuji', 'Mô hình Phú Sĩ', 'fuji', 'shelf', 'Mua tại quầy ven hồ'],
   ['card', 'fuji', 'Bưu thiếp đỉnh tuyết', 'card', 'wall', 'Ảnh đỉnh núi từ 2 sao'],
   ['landscape', 'fuji', 'Tranh bóng núi', 'lake', 'wall', 'Khám phá trọn Phú Sĩ'],

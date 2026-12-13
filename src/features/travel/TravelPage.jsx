@@ -3,6 +3,7 @@ import { BookOpen, Camera, Check, Coins, Map, MapPin, MessageCircle, Search, Sho
 import { useGameStore } from '../../stores/gameStore.js'
 import { yen } from '../job/lotusRules.js'
 import { destinations, events, getActivity, TP } from './destinations.js'
+import { reserve } from '../journey/rules.js'
 import { blocked, cost } from './travelRules.js'
 import { Scene } from './Artwork.jsx'
 import MapPage, { Quests } from './Map.jsx'
@@ -10,7 +11,8 @@ import Journal, { Summary } from './Journal.jsx'
 import Minigame from './Minigames.jsx'
 import './travel.css'
 
-const icons = { photo: Camera, find: Search, cook: Utensils, quiz: MessageCircle, meal: Utensils, shop: ShoppingBag }
+import Special from './Special.jsx'
+const icons = { special: Map, photo: Camera, find: Search, cook: Utensils, quiz: MessageCircle, meal: Utensils, shop: ShoppingBag }
 function Transit({ place, action, trip }) {
   useEffect(() => {
     const timer = setTimeout(() => action({ type: 'arrive', trip: trip.id }), 2800)
@@ -24,6 +26,7 @@ function Transit({ place, action, trip }) {
 }
 
 function Explore({ travel, action, balance }) {
+  const rent = useGameStore(reserve)
   const trip = travel.active
   const place = destinations[trip.place]
   const [selection, choose] = useState(null)
@@ -42,7 +45,7 @@ function Explore({ travel, action, balance }) {
     </div>
     {current ? <section className="jp-panel">
       <div className="jp-row"><h2>{current.name}</h2><small>Đã trừ {current.tp} TP · {yen(cost(trip,current))}</small></div>
-      <Minigame key={current.id} place={place} activity={current} weather={trip.weather} finish={result => dispatch('finish', result)}/>
+      {current.kind==='special' ? <Special trip={trip} finish={result=>dispatch('finish',result)}/> : <Minigame key={current.id} place={place} activity={current} weather={trip.weather} finish={result => dispatch('finish', result)}/>}
     </section> : <>
       {trip.event && <p className="jp-notice">{events[trip.event]}</p>}
       {trip.feedback && <div role="status" className="jp-notice">{trip.feedback}</div>}
@@ -55,6 +58,7 @@ function Explore({ travel, action, balance }) {
       </div>
       {selected ? <section className="jp-panel">
         <div className="jp-row"><b>{selected.name}</b><strong>{selected.tp} TP · {yen(cost(trip,selected))}</strong></div>
+        {!!rent && <small>Sau hoạt động và tiền trọ {yen(balance-cost(trip,selected)-rent)}</small>}
         <button className="jp-primary" disabled={!!blocked(travel,balance,selected)} onClick={() => dispatch('start')}>
           {blocked(travel,balance,selected) || 'Bắt đầu hoạt động'}</button>
       </section> : <p><MapPin size={16}/> Chạm vào cảnh hoặc chọn hoạt động bên dưới. Mỗi hoạt động chơi một lần trong chuyến.</p>}

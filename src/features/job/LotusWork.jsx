@@ -6,7 +6,9 @@ import { japanesePoints } from '../study/studyProgress.js'
 import ForceMeter from './ForceMeter.jsx'
 import HarvestScene from './HarvestScene.jsx'
 import { basePay, qualities, roots, tools, yen } from './lotusRules.js'
-import { formatFactor, workStatus } from '../stress/stressRules.js'
+import Risk from '../journey/Risk.jsx'
+import { quote, reserve, target } from '../journey/rules.js'
+import { formatFactor } from '../stress/stressRules.js'
 import { overloadMessage, stressConfig } from '../stress/stressConfig.js'
 import './lotus-work.css'
 
@@ -68,6 +70,7 @@ function HarvestResult({ result, onContinue, canWork }) {
       <div><dt>Tiền công cơ bản</dt><dd>{yen(result.base)}</dd></div>
       <div><dt>Hệ số loại củ</dt><dd>×{root.factor}</dd></div>
       <div><dt>Hệ số chất lượng</dt><dd>×{q.factor}</dd></div>
+      {result.rush && <div><dt>Ca gấp</dt><dd>×1,25</dd></div>}
       <div><dt>Hệ số Stress đầu lượt</dt><dd>{formatFactor(result.stressMultiplier)}</dd></div>
     </dl>
     <div className="farm-actions"><strong className="farm-payout">+{yen(result.reward)}</strong>
@@ -77,6 +80,7 @@ function HarvestResult({ result, onContinue, canWork }) {
 }
 
 function ToolShop({ farm, extraHp }) {
+  const s = useGameStore()
   const equip = useGameStore((state) => state.equipLotusTool)
   return <section className="lotus-card farm-panel"><h2>Dụng cụ lao động</h2><ul className="farm-tools">
     {tools.map((tool, id) => {
@@ -84,6 +88,7 @@ function ToolShop({ farm, extraHp }) {
       const equipped = farm.equipped === id
       return <li key={tool.name}>
         <Shovel size={20} /><div><strong>{tool.name}</strong><small>{tool.hp + extraHp} sức khỏe/lượt · Vùng hoàn hảo {50 - tool.radius}–{50 + tool.radius}</small></div>
+        {!owned && s.run.challenge && <small>Sau trọ {yen(farm.money-tool.price-reserve(s))} · Còn sau kế hoạch nợ {yen(farm.money-tool.price-reserve(s)-target(s))}</small>}
         <button disabled={equipped || (!owned && farm.money < tool.price)} onClick={() => equip(id)}>
           {equipped ? 'Đang trang bị' : owned ? 'Trang bị' : 'Mua · ' + yen(tool.price)}
         </button>
@@ -117,18 +122,25 @@ function Collection({ farm }) {
   </>
 }
 
-function HarvestRound({ farm, stress, status }) {
+function HarvestRound({ farm, stress, status, rush, q, seq }) {
   const points = useGameStore((state) => japanesePoints(state.study))
   const dig = useGameStore((state) => state.digLotus)
   const tool = tools[farm.equipped]
   const [phase, setPhase] = useState('approach')
   const [result, setResult] = useState(null)
+  const [pending,warn] = useState(null)
   const exhausted = !status.canWork
   const resting = exhausted && phase !== 'pull' && phase !== 'result'
   const scene = resting ? 'rest' : phase
 
-  function stop(force) {
-    const receipt = dig(force, stress)
+  function stop(force, confirmed = false) {
+    if (q.danger && !confirmed) {
+      warn(force)
+      setPhase('rest')
+      return
+    }
+    warn(null)
+    const receipt = dig(force, stress, rush, q.danger, seq)
     if (!receipt) {
       setPhase('rest')
       return
@@ -146,6 +158,7 @@ function HarvestRound({ farm, stress, status }) {
     <p className="farm-summary"><Shovel size={16} /> {result && 'Lượt kế tiếp · '}{tool.name} · {yen(basePay(points))} cơ bản
       {!status.locked && <> · {status.hp} sức khỏe/lượt · Công {formatFactor(status.pay)} · Tốc độ {formatFactor(status.speed)}</>}
     </p>
+    {pending!==null && <Risk quote={q} health={farm.health} stress={stress} cancel={()=>warn(null)} confirm={()=>stop(pending,true)}/>}
     <HarvestScene phase={scene} type={result?.type} onDone={finishScene} />
     {scene === 'ready' && <ForceMeter tool={tool} speed={status.speed} onStop={stop} onCancel={() => setPhase('rest')} />}
     {scene === 'result' && <HarvestResult result={result} canWork={status.canWork} onContinue={() => { setResult(null); setPhase('approach') }} />}
@@ -158,17 +171,20 @@ function HarvestRound({ farm, stress, status }) {
   </section>
 }
 
-export default function LotusWork() {
+export default function LotusWork({rush=false}) {
   const farm = useGameStore((state) => state.farm)
   const stress = useGameStore((state) => state.stress)
-  const stressState = useGameStore((state) => state.stressState)
-  const status = workStatus({ farm, stress, stressState }, tools[farm.equipped])
+  const s = useGameStore()
+  const q = quote(s,'lotus',rush)
+  const status = { ...q.status, hp:q.cost, canWork:!q.error, pay:q.status.pay*(rush?1.25:1) }
   const [section, setSection] = useState('Ruộng sen')
   return <div className="farm">
     <header className="farm-header"><small><MapPin size={15} /> Khu thu hoạch</small><h1>Ruộng sen</h1><p>Canh thanh lực rồi nhấn Đào để nhặt củ sen.</p></header>
     <nav className="farm-tabs" aria-label="Khu vực công việc">{['Ruộng sen', 'Dụng cụ', 'Bộ sưu tập'].map((title) =>
       <button key={title} aria-pressed={section === title} onClick={() => setSection(title)}>{title}</button>)}</nav>
     {section === 'Dụng cụ' ? <ToolShop farm={farm} extraHp={status.extraHp} /> : section === 'Bộ sưu tập' ? <Collection farm={farm} /> :
-      <><HarvestRound farm={farm} stress={stress} status={status} /><LotusGuide /></>}
+      <>{q.error && <b>{q.error} · Trở lại bảng việc làm để đổi ca.</b>}
+        <p>Stress {stress} → {q.low}–{q.risk} {q.danger && (farm.health===q.cost?' · Còn 0 HP sẽ thua!':' · Có thể quá tải lần hai!')}</p>
+        <HarvestRound rush={rush} q={q} seq={s.run.seq} farm={farm} stress={stress} status={status} /><LotusGuide /></>}
   </div>
 }

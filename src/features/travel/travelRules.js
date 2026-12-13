@@ -83,6 +83,7 @@ export function travelCommand({ travel, farm, home }, cmd, now = Date.now(), ran
     if (!action || blocked(travel, farm.money, action)) return
     const price = cost(trip, action)
     const active = { ...trip, current: action.id, tp: trip.tp - action.tp, fees: trip.fees + price,
+      ...(action.kind==='special' ? {seed:Math.floor(random()*2147483647)} : {}),
       used: [...trip.used, action.id], feedback: null }
     return pay({ ...travel, active }, farm, price, p.name + ' · ' + action.name)
   }

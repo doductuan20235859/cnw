@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, Check, X } from 'lucide-react'
 import { useGameStore } from '../../stores/gameStore.js'
 import { yen } from '../job/lotusRules.js'
+import { reserve } from '../journey/rules.js'
 import { bankConfig, paymentError } from './bankRules.js'
 
 export function BankDialog({ title, onClose, children }) {
@@ -23,11 +24,13 @@ export function BankDialog({ title, onClose, children }) {
 }
 
 function Preview({ bank, balance, amount, type }) {
+  const rent = useGameStore(reserve)
   const paying = type === 'debt'
   return <dl className="bank-preview">
     <div><dt>Số dư hiện tại</dt><dd>{yen(balance)}</dd></div>
     <div><dt>{paying ? 'Số tiền trả nợ' : 'Số tiền gửi'}</dt><dd>−{yen(amount)}</dd></div>
     <div><dt>Số dư sau giao dịch</dt><dd>{yen(balance - amount)}</dd></div>
+    {!!rent && <div><dt>Sau tiền trọ</dt><dd>{yen(balance-amount-rent)}</dd></div>}
     {paying ? <div><dt>Nợ còn lại sau khi trả</dt><dd>{yen(bank.debt - amount)}</dd></div>
       : <div><dt>Tổng gửi sau giao dịch</dt><dd>{yen(bank.sent + amount)}</dd></div>}
   </dl>

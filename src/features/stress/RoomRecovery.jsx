@@ -43,6 +43,7 @@ export default function RoomRecovery() {
   const [conversation, setConversation] = useState(null)
   const [finished, setFinished] = useState(false)
   const { lastFamilyCallAt, emergencyUntil } = stressState
+  const low = useGameStore(s => s.run.challenge && s.farm.health < 20)
   const { canWork, locked } = workStatus({ farm, stress, stressState }, tools[farm.equipped])
   const [now, refresh] = useNow(Math.max((lastFamilyCallAt ?? 0) + config.cooldown.call, emergencyUntil ?? 0))
   const callWait = remaining(lastFamilyCallAt, config.cooldown.call, now)
@@ -66,7 +67,7 @@ export default function RoomRecovery() {
       <p><b>Bạn</b> · {conversation[0]}</p>
       <p><b>Gia đình</b> · {conversation[1]}</p>
     </blockquote>}
-    {!canWork && <div className="room-row emergency">
+    {(!canWork || low) && <div className="room-row emergency">
       <div><h2>Nghỉ khẩn cấp</h2>
         <p>Miễn phí · {config.cooldown.emergency / 1000} giây · Hồi tối thiểu {config.emergencyHealth} HP{locked && ' và hạ Stress xuống '+config.emergencyStress}.</p>
       </div>

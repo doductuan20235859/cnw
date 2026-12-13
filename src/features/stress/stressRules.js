@@ -67,11 +67,13 @@ export function applyDebtStress(bank) {
   return config.debtPressure.find(([min]) => ratio > min)?.[1] ?? 0
 }
 
-export function afterHarvest(state, result) {
+export function afterHarvest(state, result, adjustment = 0, bonus = false) {
   const count = state.stressState.consecutiveWorkCount + 1
   const debtCount = (state.stressState.workCountForDebtPressure + 1) % config.debtInterval
   const base = config.work.find(([max]) => count <= max)[1]
-  const effects = [[base, 'Lượt đào thứ ' + count]]
+  const effects = [[base, 'Ca thứ ' + count]]
+  if (adjustment) effects.push([adjustment, 'Tính chất ca'])
+  if (bonus) effects.push([-3, 'Thưởng đa nghề'])
   if (result.quality === 'broken') effects.push([config.broken, 'Củ sen gãy'])
   if (state.farm.health < config.lowHealth) effects.push([config.lowHealthCost, 'Sức khỏe thấp'])
   if (!debtCount) effects.push([applyDebtStress(state.bank), 'Áp lực khoản nợ'])
@@ -132,7 +134,7 @@ export function relax(state, id, now) {
 
 export function emergencyRest(state, tool, now, complete) {
   const { locked, canWork } = workStatus(state, tool)
-  if (canWork) return
+  if (canWork && !(state.run?.challenge && state.farm.health < 20)) return
   const { emergencyUntil } = state.stressState
   if (!complete) {
     if (emergencyUntil != null) return
@@ -155,7 +157,7 @@ export function afterTravel(state, next, place) {
   if (!trip || trip.id !== previous.id || trip.relief || trip.fare !== place.fare) return {}
   const eligible = trip.completed.some(id => place.activities.some(a => a.id === id && a.kind !== 'shop'))
   const bonus = eligible && trip.badges.includes(place.title) ? config.exploredBonus : 0
-  const patch = eligible ? decreaseStress(state, config.travel[place.id] + bonus, 'Du lịch ' + place.name, resetWorkStreak()) : {}
+  const patch = eligible ? decreaseStress(state, config.travel[place.id] + bonus + (trip.stars ?? 0) * 2, 'Du lịch ' + place.name, resetWorkStreak()) : {}
   const after = patch.stress ?? state.stress
   const relief = { before: trip.stressAtDeparture ?? state.stress, recovered: state.stress - after, after, bonus, eligible }
   return { ...patch, travel: { ...next, history: [{ ...trip, relief }, ...history] } }

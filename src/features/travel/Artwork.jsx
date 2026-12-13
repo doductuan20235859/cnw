@@ -36,9 +36,22 @@ export function Art({ icon, size = 32 }) {
 // Each scene occupies one horizontal strip of the same atlas.
 export function Scene({ place, children, light = 1, weather }) {
   return <div className="jp-scene" data-weather={weather}>
-    <div className="jp-land" style={{ backgroundPosition: 'center ' + [0, 49.7, 100][place.scene] + '%', filter: 'brightness(' + light + ')' + (weather === 'clear' ? ' saturate(1.25)' : '') }} />
+    {typeof place.scene==='string' ? <Landscape icon={place.scene} light={light}/> : <div className="jp-land" style={{ backgroundPosition: 'center ' + [0, 49.7, 100][place.scene] + '%', filter: 'brightness(' + light + ')' + (weather === 'clear' ? ' saturate(1.25)' : '') }} />}
     {children}
   </div>
+}
+
+function Landscape({icon,light}) {
+  const [sky,ground] = { tower:['#ae89ca','#393766'], deer:['#fed69f','#8bb860'], torii:['#ffa48c','#4e99ad'], snow:['#91b2dc','#edfaff'],shell:['#ffe0ac','#30b9bf'] }[icon]
+  return <svg viewBox="0 0 200 100" style={{position:'absolute',inset:0,zIndex:-2,filter:'brightness('+light+')'}}>
+    <rect width="200" height="100" fill={sky}/><circle cx="154" cy="24" r="13" fill="#fff3bf"/>
+    <path d="M0 55L28 35 48 52 74 29 123 64 159 42 177 54 200 31V100H0Z" fill="#534d76" opacity=".45"/>
+    {icon==='tower' && Array.from({length:20},(_,i)=><g key={i} transform={'translate('+10*i+' '+(32+(i*13)%28)+')'}>
+      <rect width="9" height="38" fill="#514579"/><path stroke="#ffda92" strokeDasharray="2 3" d="M2 3v30M6 3v30"/></g>)}
+    <rect y="65" width="200" height="35" fill={ground}/>
+    {Array.from({length:20},(_,i)=><path key={i} stroke="#fff" opacity=".48" d={'M'+(i*43%197)+' '+(68+i*7%30)+'h10'}/>)}
+    <g transform="translate(75 25)"><Art icon={icon} size={50}/></g>
+  </svg>
 }
 
 export function Photo({ photo }) {
