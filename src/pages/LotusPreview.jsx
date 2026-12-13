@@ -1,0 +1,248 @@
+import { ArrowRight, BookOpen, Coins, HeartPulse, House, Landmark, Languages, MapPin, Shovel, ShoppingBasket, Sprout, X } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { BrowserRouter, Link, NavLink, Navigate, Outlet, Route, Routes, useNavigate } from 'react-router-dom'
+import { avatars } from '../data/characters.js'
+import LotusWork from '../features/job/LotusWork.jsx'
+import HomePage from '../features/home/HomePage.jsx'
+import BankPage from '../features/bank/BankPage.jsx'
+import { letters } from '../features/bank/bankRules.js'
+import { foodHealth } from '../features/home/homeRules.js'
+import { foods, yen } from '../features/job/lotusRules.js'
+import StudyCenter from '../features/study/StudyCenter.jsx'
+import { japanesePoints } from '../features/study/studyProgress.js'
+import { useGameStore } from '../stores/gameStore.js'
+import './lotus-preview.css'
+
+const links = [
+  { path: '/game/job', title: 'Công việc', detail: 'Đào củ sen', icon: Shovel },
+  { path: '/game/shop', title: 'Đi chợ', detail: 'Mua thực phẩm', icon: ShoppingBasket },
+  { path: '/game/study', title: 'Tiếng Nhật', detail: 'Học từ vựng', icon: BookOpen },
+  { path: '/game/home', title: 'Phòng trọ', detail: 'Nghỉ ngơi và trang trí', icon: House },
+  { path: '/game/bank', title: 'Ngân hàng', detail: 'Trả nợ và gửi tiền', icon: Landmark },
+]
+
+function PlayerPanel({ player, onDismiss }) {
+  const avatar = avatars.find(({ id }) => id === player.avatarId)
+  const farm = useGameStore((state) => state.farm)
+  const japanese = useGameStore((state) => japanesePoints(state.study))
+  return (
+    <aside className="lotus-player lotus-card" aria-label="Chỉ số nhân vật">
+      <div className="lotus-player-title"><h2>Nhân vật</h2><Link to="/create-character">Chỉnh sửa</Link></div>
+      <div className="lotus-avatar-row">
+        <img src={avatar.image} width="58" height="58" alt="" />
+        <div><strong>{player.name}</strong><span>{player.age} tuổi · Lao động tại Nhật Bản</span></div>
+      </div>
+      <div className="lotus-stat-list">
+        <div className="lotus-stat lotus-stat--health">
+          <span className="lotus-stat-icon"><HeartPulse size={20} /></span>
+          <div><span>Sức khỏe</span><strong>{farm.health} <small>/ 100</small></strong></div>
+        </div>
+        <progress aria-label="Sức khỏe" value={farm.health} max={100} />
+        <div className="lotus-stat lotus-stat--money">
+          <span className="lotus-stat-icon"><Coins size={20} /></span>
+          <div><span>Tiền bạc</span><strong>{yen(farm.money)}</strong></div>
+        </div>
+        <div className="lotus-stat lotus-stat--language">
+          <span className="lotus-stat-icon"><Languages size={20} /></span>
+          <div><span>Tiếng Nhật</span><strong>{japanese} <small>điểm</small></strong></div>
+        </div>
+      </div>
+      {onDismiss && <div className="bank-welcome">
+        <button type="button" aria-label="Đóng tin nhắn" onClick={onDismiss}><X size={16} /></button>
+        <strong>Tin nhắn từ gia đình</strong>
+        <p>{letters.welcome}</p>
+      </div>}
+    </aside>
+  )
+}
+
+function PageTitle({ title, description }) {
+  return <header className="lotus-page-title"><h1>{title}</h1><p>{description}</p></header>
+}
+
+const marketFoods = foods.map((food, id) => ({ ...food, id })).sort((a, b) => a.price - b.price)
+
+function MarketPreview() {
+  const farm = useGameStore((state) => state.farm)
+  const home = useGameStore((state) => state.home)
+  const buy = useGameStore((state) => state.buyLotusFood)
+  const [notice, setNotice] = useState(null)
+  return (
+    <>
+      <PageTitle title="Đi chợ" description={home.equipped.fridge ? 'Tủ lạnh đang dùng giúp đồ ăn hồi thêm 10% sức khỏe. Số điểm bên dưới đã tính thưởng.' : 'Mua đồ ăn để hồi sức. Món có giá cao hơn sẽ hồi nhiều sức khỏe hơn.'} />
+      <ul className="lotus-market" aria-label="Các món có thể mua">
+        {marketFoods.map(({ id, name, image, price, health }) => (
+          <li className="lotus-card lotus-food" key={name}>
+            <div className="lotus-food-art">
+              <img src={'/assets/' + image} alt="" />
+              {notice?.id === id && <span role="status">Đã hồi {notice.gained} sức khỏe</span>}
+            </div>
+            <div className="lotus-food-body">
+              <h2>{name}</h2>
+              <p><HeartPulse size={16} /> +{foodHealth(health, home)} sức khỏe</p>
+              <strong>{yen(price)}</strong>
+              <button className="lotus-button lotus-start" disabled={farm.health >= 100 || farm.money < price} onClick={() => {
+                buy(id)
+                setNotice({ id, gained: Math.min(foodHealth(health, home), 100 - farm.health) })
+              }}><ShoppingBasket size={16} /> {farm.health >= 100 ? 'Đã đầy sức khỏe' : farm.money < price ? 'Thiếu tiền' : 'Mua'}</button>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </>
+  )
+}
+
+function Brand() {
+  return (
+    <Link to="/" className="lotus-brand">
+      <span><Sprout size={25} /></span>
+      <div><strong>XKLĐ Simulator</strong><small>Hành trình tại Nhật Bản</small></div>
+    </Link>
+  )
+}
+
+function IntroLayout() {
+  return (
+    <div className="lotus-app lotus-intro">
+      <header className="lotus-intro-header"><div><Brand /></div></header>
+      <Outlet />
+    </div>
+  )
+}
+
+function Welcome({ player }) {
+  return (
+    <main className="lotus-welcome">
+      <div className="lotus-welcome-copy">
+        <p className="lotus-welcome-location"><MapPin size={17} /> Nhật Bản</p>
+        <h1>Hành trình ở <span>ruộng sen</span></h1>
+        <p>Tạo nhân vật, bắt đầu công việc đào củ sen và học tiếng Nhật để tăng thu nhập.</p>
+        {player
+          ? <div className="lotus-intro-actions"><Link className="lotus-button lotus-start" to="/game/job">Tiếp tục với {player.name} <ArrowRight size={19} /></Link><Link className="lotus-edit" to="/create-character">Chỉnh sửa nhân vật</Link></div>
+          : <Link className="lotus-button lotus-start" to="/create-character">Bắt đầu hành trình <ArrowRight size={19} /></Link>}
+      </div>
+      <img src="/assets/lotus-field.png" alt="Ruộng sen và người lao động thu hoạch củ sen tại Nhật Bản" />
+    </main>
+  )
+}
+
+const profileKey = 'xkld-lotus-player'
+
+function readPlayer() {
+  try {
+    const player = JSON.parse(localStorage.getItem(profileKey))
+    if (player && typeof player.name === 'string' && player.name.trim().length >= 2
+      && Number.isInteger(player.age) && player.age >= 18 && player.age <= 65
+      && avatars.some(({ id }) => id === player.avatarId)) return player
+  } catch {
+    // A missing or unreadable profile starts at the intro.
+  }
+  return null
+}
+
+function CharacterSetup({ player, onSave }) {
+  const navigate = useNavigate()
+  const [error, setError] = useState('')
+
+  function submit(event) {
+    event.preventDefault()
+    const fields = new FormData(event.currentTarget)
+    const name = String(fields.get('name')).trim()
+    if (name.length < 2) {
+      setError('Tên nhân vật cần ít nhất 2 ký tự.')
+      return
+    }
+    onSave({ name, age: Number(fields.get('age')), avatarId: fields.get('avatar') })
+    navigate('/game/job')
+  }
+
+  return (
+    <main className="lotus-setup">
+      <PageTitle title={player ? 'Chỉnh sửa nhân vật' : 'Tạo nhân vật'} description="Nhập thông tin cơ bản để bắt đầu công việc tại Nhật Bản." />
+      <form className="lotus-card lotus-setup-form" onSubmit={submit}>
+        <label>Tên nhân vật<input name="name" required minLength={2} maxLength={40} placeholder="Ví dụ Nguyễn Văn Nam" defaultValue={player?.name ?? ''} onChange={() => setError('')} /></label>
+        {error && <p className="lotus-setup-error" role="alert">{error}</p>}
+        <label>Tuổi<input name="age" type="number" min={18} max={65} step={1} required defaultValue={player?.age ?? ''} /></label>
+        <fieldset>
+          <legend>Ảnh đại diện</legend>
+          <div className="lotus-avatars">
+            {avatars.map((avatar) => <label key={avatar.id}>
+              <input name="avatar" value={avatar.id} type="radio" required defaultChecked={avatar.id === (player?.avatarId ?? avatars[0].id)} />
+              <img src={avatar.image} alt="" width="55" height="55" />
+              <span>{avatar.name}</span>
+            </label>)}
+          </div>
+        </fieldset>
+        <div className="lotus-intro-actions">
+          <Link className="lotus-edit" to={player ? '/game/job' : '/'}>Quay lại</Link>
+          <button className="lotus-button lotus-start" type="submit">{player ? 'Lưu và về ruộng sen' : 'Đến ruộng sen'} <ArrowRight size={19} /></button>
+        </div>
+      </form>
+    </main>
+  )
+}
+
+function GamePreview({ player, onDismiss }) {
+  const initializeBank = useGameStore((state) => state.initializeBank)
+  const bankReady = useGameStore((state) => Boolean(state.bank))
+  useEffect(() => { if (player) initializeBank() }, [player, initializeBank])
+  if (!player) return <Navigate to="/create-character" replace />
+  if (!bankReady) return null
+  return (
+      <div className="lotus-app">
+        <aside className="lotus-sidebar">
+          <Brand />
+          <nav aria-label="Các mục chơi">
+            {links.map(({ path, title, detail, icon: Icon }) => (
+              <NavLink key={path} to={path} end><Icon size={21} /><span><strong>{title}</strong><small>{detail}</small></span></NavLink>
+            ))}
+          </nav>
+        </aside>
+        <div className="lotus-content">
+          <div className="lotus-topline"><span><MapPin size={17} /> Nhật Bản</span></div>
+          <div className="lotus-grid">
+            <main className="lotus-main">
+              <Outlet />
+            </main>
+            <PlayerPanel player={player} onDismiss={onDismiss} />
+          </div>
+        </div>
+      </div>
+  )
+}
+
+export default function LotusPreview() {
+  const [player, setPlayer] = useState(readPlayer)
+  const [welcome, setWelcome] = useState(false)
+
+  function savePlayer(profile) {
+    if (!player) setWelcome(true)
+    setPlayer(profile)
+    try {
+      localStorage.setItem(profileKey, JSON.stringify(profile))
+    } catch {
+      // Continue with the profile from this tab when storage is unavailable.
+    }
+  }
+
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route element={<IntroLayout />}>
+          <Route index element={<Welcome player={player} />} />
+          <Route path="create-character" element={<CharacterSetup player={player} onSave={savePlayer} />} />
+        </Route>
+        <Route path="game" element={<GamePreview player={player} onDismiss={welcome ? () => setWelcome(false) : null} />}>
+          <Route index element={<Navigate to="/game/job" replace />} />
+          <Route path="job" element={<LotusWork />} />
+          <Route path="shop" element={<MarketPreview />} />
+          <Route path="study/*" element={<StudyCenter />} />
+          <Route path="home" element={<HomePage player={player} />} />
+          <Route path="bank" element={<BankPage />} />
+        </Route>
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </BrowserRouter>
+  )
+}

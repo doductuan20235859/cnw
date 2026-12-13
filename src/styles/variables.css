@@ -1,0 +1,27 @@
+@font-face {
+  font-family: "Be Vietnam Pro";
+  src: local("Be Vietnam Pro");
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+  --color-background: #111827;
+  --color-panel: #1f2937;
+  --color-primary: #60a5fa;
+  --color-success: #34d399;
+  --color-warning: #fbbf24;
+  --color-danger: #f87171;
+  --color-text: #f9fafb;
+  --color-text-secondary: #9ca3af;
+  --border-radius: 12px;
+  --font-family: "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif;
+  --color-border: #334159;
+  --color-shell: #151e2e;
+  --color-input: #141e2f;
+  --color-ink: #101a2a;
+  --color-purple: #c4b5fd;
+  --color-pink: #f9a8d4;
+  --color-hero-wash: #13263a;
+  --shadow: 0 20px 45px #090e1870;
+}

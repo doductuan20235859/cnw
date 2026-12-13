@@ -1,0 +1,74 @@
+.bank-page { container-type: inline-size; }
+.bank-page h1 { font-size: clamp(2rem, 4vw, 3.25rem); }
+.bank-stack { display: grid; gap: 14px; min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.bank-page p, .bank-page dl, .bank-welcome p { margin: 0; }
+.bank-page p { font-size: .9rem; }
+.bank-panel { padding: clamp(14px, 2vw, 22px); }
+.bank-row, .bank-tabs, .bank-picks { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.bank-row { justify-content: space-between; font-size: .86rem; }
+.bank-tabs { display: grid; grid-template-columns: 1fr .85fr .9fr 1.35fr; }
+.bank-page button, .bank-page select, .bank-page input[type=text] {
+  display: inline-flex; justify-content: center; align-items: center; gap: 6px;
+  color: var(--lotus-ink); background: var(--lotus-paper); border: 1px solid var(--lotus-line);
+  font-weight: 650; font-size: .85rem; cursor: pointer; border-radius: 9px; padding: 8px 11px; min-height: 41px;
+}
+.bank-tabs button { padding-inline: 5px; height: 100%; }
+.bank-page button:enabled:hover { border-color: var(--lotus-fern); }
+.bank-page button.bank-primary, .bank-tabs button[aria-pressed=true] { background: var(--lotus-forest); color: #fffdf6; }
+.bank-page button:disabled { cursor: default; opacity: .55; }
+.bank-page button.bank-primary:hover:enabled { background: var(--lotus-fern); }
+.bank-hero {
+  display: grid; align-content: center; gap: 4px; padding: clamp(18px, 5cqi, 35px);
+  min-height: clamp(150px, 30cqi, 220px); border-radius: 14px; color: #fffdf6;
+  background: linear-gradient(90deg, #152f25ee 0%, #1c372bbb 31%, #1f342914 84%), url('/assets/bank/bank.png') center 61% / cover;
+}
+.bank-hero strong { font-size: clamp(2rem, 7cqi, 3.45rem); line-height: 1.3; letter-spacing: -.045em; }
+.bank-hero div { font-size: .91rem; }
+.bank-page progress { height: 10px; background: var(--lotus-sage); }
+.bank-page progress::-webkit-progress-bar { background: var(--lotus-sage); }
+.bank-page progress::-webkit-progress-value { background: var(--lotus-fern); transition: width .35s; }
+.bank-page progress::-moz-progress-bar { background: var(--lotus-fern); }
+.bank-award, .bank-lock { display: flex; gap: 7px; align-items: center; color: var(--lotus-gold); }
+.bank-page .bank-lock { padding: 14px; border-radius: 10px; background: #f8e8cc; color: #704f22; }
+.bank-family-link { display: grid; grid-template-columns: 38% 1fr; align-items: stretch; }
+.bank-family-link img { object-fit: cover; height: 100%; width: 100%; }
+.bank-family-link .bank-stack { padding: 18px; justify-items: start; align-content: center; gap: 9px; }
+.bank-house img { width: 100%; aspect-ratio: 621 / 307; object-fit: cover; }
+.bank-milestones { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; grid-template-columns: repeat(auto-fit,minmax(min(240px,100%),1fr)); }
+.bank-milestones li { display: flex; align-items: center; gap: 9px; padding: 9px; font-size: .82rem; background: var(--lotus-bg); border-radius: 7px; color: var(--lotus-muted); }
+.bank-milestones b { min-width: 37px; white-space: nowrap; }
+.bank-milestones svg { margin-left: auto; }
+.bank-milestones [data-earned=true] { background: var(--lotus-sage); color: var(--lotus-forest); }
+.bank-page summary { cursor: pointer; font-weight: 650; }
+.bank-page details[open] summary { margin-bottom: 12px; }
+.bank-picks button[aria-pressed=true] { background: var(--lotus-sage); border-color: var(--lotus-fern); }
+.bank-input { display: grid; gap: 6px; font-size: .88rem; font-weight: 600; }
+.bank-page input[type=text] { cursor: text; font-size: 1rem; }
+.bank-page [role=alert], .bank-page .bank-debit { color: var(--lotus-rose); }
+.bank-page .bank-credit { color: var(--lotus-fern); }
+.bank-stats { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(137px,100%),1fr)); gap: 15px; }
+.bank-page dt { font-size: .83rem; color: var(--lotus-muted); }
+.bank-page dd { margin: 0; font-weight: bold; font-variant-numeric: tabular-nums; }
+.bank-preview { display: grid; padding: 14px; gap: 9px; border-radius: 10px; background: var(--lotus-bg); }
+.bank-preview div { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+.bank-preview dd { text-align: right; font-size: .91rem; max-width: 65%; }
+.bank-dialog { padding: 18px; width: min(440px, 94vw); max-height: 91dvh; border: 0; border-radius: 15px; color: var(--lotus-ink); background: var(--lotus-paper); }
+.bank-dialog::backdrop { background: #122b22b0; }
+.bank-dialog .bank-house .bank-panel { padding: 12px; gap: 5px; }
+.bank-page blockquote, .bank-welcome { margin: 0; border-left: 3px solid #92aa84; background: var(--lotus-sage); padding: 12px 15px; font-size: .9rem; border-radius: 0 10px 10px 0; }
+.bank-welcome { margin-top: 15px; padding: 10px; font-size: .8rem; }
+.bank-welcome button { float: right; background: none; color: inherit; padding: 1px; border: none; cursor: pointer; }
+.bank-page select { width: auto; max-width: 100%; font-weight: 500; }
+.bank-table { overflow: auto; }
+.bank-table table { border-collapse: collapse; width: 100%; text-align: left; font-size: .83rem; }
+.bank-table :is(th,td) { padding: 10px 6px; border-bottom: 1px solid var(--lotus-line); color: var(--lotus-ink); }
+.bank-table th { background: var(--lotus-bg); }
+.bank-table :is(th,td):nth-last-child(-n+2) { white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
+@container (max-width: 555px) {
+  .bank-tabs, .bank-stats { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .bank-tabs button { font-size: .78rem; }
+  .bank-family-link { grid-template-columns: 1fr; }
+  .bank-family-link img { aspect-ratio: 2.6; }
+  .bank-stats dd { font-size: .9rem; }
+  .bank-table table { min-width: 535px; }
+}

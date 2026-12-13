@@ -1,0 +1,104 @@
+.kana { display: grid; min-width: 0; gap: 14px; }
+.kana-heading h1 { margin: 5px 0 8px; font-size: clamp(1.85rem, 4.5vw, 3.55rem); }
+.kana-heading p, .kana-card p { margin-bottom: 0; }
+.kana-back { display: inline-flex; align-items: center; gap: 6px; font-weight: 650; font-size: .88rem; color: var(--lotus-fern); }
+.kana-card { padding: clamp(12px, 2.3vw, 20px); }
+.kana-center-progress { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; }
+.kana-center-progress > div { flex: 1 1 180px; }
+.kana-center-progress h2 { margin-bottom: 9px; }
+.kana-progress { display: grid; gap: 5px; }
+.kana-progress > div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; color: var(--lotus-muted); font-size: .82rem; }
+.kana-progress progress { height: 8px; background: var(--lotus-sage); }
+.kana-progress progress::-webkit-progress-bar { background: var(--lotus-sage); }
+.kana-progress progress::-webkit-progress-value { background: var(--lotus-fern); }
+.kana-progress progress::-moz-progress-bar { background: var(--lotus-fern); }
+.kana-scripts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.kana-script, .kana-stack { display: grid; gap: 12px; }
+.kana-script-symbol { display: grid; place-items: center; justify-self: start; min-width: 68px; min-height: 65px; border-radius: 12px; background: var(--lotus-sage); color: var(--lotus-forest); font-size: 2.3rem; font-weight: 700; }
+.kana-script:nth-child(2) .kana-script-symbol { background: #f3e8d0; color: var(--lotus-gold); }
+.kana [lang="ja"] { font-family: "Noto Sans JP", "Yu Gothic", "Meiryo", sans-serif; }
+.kana-actions, .kana-section-title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.kana-section-title { justify-content: space-between; }
+.kana-section-title label { font-size: .84rem; }
+.kana button, .kana-button, .kana-locked {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 7px 10px; min-height: 38px; border: 1px solid var(--lotus-line); border-radius: 8px; background: var(--lotus-paper); color: var(--lotus-ink); font-size: .84rem; font-weight: 650; cursor: pointer;
+}
+.kana button:disabled { cursor: default; opacity: .58; }
+.kana button:not(:disabled):hover, .kana-button:hover { border-color: var(--lotus-fern); }
+.kana .kana-primary { background: var(--lotus-forest); border-color: var(--lotus-forest); color: var(--lotus-paper); }
+.kana .kana-primary:hover { background: var(--lotus-fern); }
+.kana [aria-pressed="true"] { border-color: var(--lotus-fern); background: var(--lotus-sage); }
+.kana button[data-result] { opacity: 1; font-weight: 800; }
+.kana button[data-result="correct"] { background: #deeedb; border-color: #7c9e77; }
+.kana button[data-result="wrong"] { background: #f5e1df; border-color: #c47d7d; }
+.kana-chart { display: grid; gap: 6px; }
+.kana-chart-row { display: grid; grid-template-columns: minmax(50px, 89px) 1fr; gap: 7px; align-items: center; }
+.kana-chart-row > span { font-size: .74rem; color: var(--lotus-muted); }
+.kana-chart-row > div { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+.kana-chart-row button { flex-direction: column; gap: 1px; padding-inline: 2px; line-height: 1.2; }
+.kana-chart-row strong { font-size: 1.34rem; }
+.kana-chart-row small { font-size: .7rem; }
+.kana-chart-row [data-study="Đang học"] { border-bottom-color: var(--lotus-gold); }
+.kana-chart-row [data-study="Đã thành thạo"] { background: var(--lotus-sage); border-bottom-color: var(--lotus-fern); }
+.kana-detail { display: flex; align-items: center; flex-wrap: wrap; gap: 13px; padding: 10px; border-radius: 9px; background: var(--lotus-bg); }
+.kana-detail > strong { font-size: 2.3rem; line-height: 1.1; }
+.kana-detail p { font-size: .8rem; }
+.kana-detail button { margin-left: auto; }
+.kana-lesson-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
+.kana details summary { cursor: pointer; color: var(--lotus-fern); font-size: .84rem; font-weight: 650; }
+.kana details[open] summary { margin-bottom: 8px; }
+.kana-lesson-list a, .kana-lesson-list .kana-locked { width: 100%; justify-content: flex-start; text-align: left; }
+.kana-lesson-list small { margin-left: auto; }
+.kana-locked { color: var(--lotus-muted); background: var(--lotus-bg); cursor: default; }
+.kana-next { margin-top: 10px; }
+.kana .kana-flash, .kana-prompt { display: grid; place-items: center; align-content: center; gap: 8px; min-height: 143px; padding: 14px; border-radius: 10px; background: var(--lotus-sage); }
+.kana-flash > strong, .kana-prompt > strong { font-size: clamp(2.35rem, 7vw, 4rem); line-height: 1.1; }
+.kana-flash > strong { animation: kana-flip .24s ease-out; }
+.kana-prompt { animation: kana-enter .19s ease-out; }
+.kana-prompt > span { color: var(--lotus-muted); font-size: .84rem; }
+.kana-options, .kana-match { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+.kana-options button { min-height: 50px; font-size: 1.13rem; }
+.kana-actions [role="status"] { margin: 0 auto 0 0; font-weight: 650; }
+.kana-result { display: grid; gap: 10px; padding: 18px; background: var(--lotus-sage); border-radius: 10px; }
+.kana-match > div { display: grid; gap: 6px; }
+.kana-match button[data-result="wrong"] { animation: kana-shake .26s ease; }
+.kana-match button span { font-size: 1.25rem; }
+.kana-exam-types { margin-bottom: 18px; }
+.kana-writing-score span { display: inline-flex; align-items: center; gap: 5px; font-size: .85rem; font-weight: 650; color: var(--lotus-gold); }
+.kana-writing-score svg:last-child { margin-left: 9px; color: #ae5037; }
+.kana-writing { display: grid; grid-template-columns: minmax(0, 1fr) minmax(210px, .78fr); gap: 18px; align-items: center; }
+.kana-canvas {
+  position: relative; width: min(100%, 390px); aspect-ratio: 1; justify-self: center;
+  border: 2px solid #bccab6; border-radius: 12px; overflow: hidden;
+  background: linear-gradient(#dde4d7,#dde4d7) center / 1px 100% no-repeat,
+    linear-gradient(#dde4d7,#dde4d7) center / 100% 1px no-repeat, #fffef9;
+}
+.kana-canvas canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
+.kana-canvas .kana-guide { pointer-events: none; opacity: .2; }
+.kana-writing-tools { display: grid; gap: 12px; }
+.kana-writing-tools label { display: flex; align-items: center; gap: 6px; font-size: .85rem; cursor: pointer; }
+.kana-writing-tools input[type=checkbox] { width: 16px; height: 16px; margin: 0; padding: 0; accent-color: var(--lotus-fern); }
+.kana-writing-tools .kana-actions button { flex: 1; padding-inline: 5px; }
+.kana-writing-tools p { margin: 0; font-size: .9rem; min-height: 2.9em; }
+.kana-sample { display: flex; align-items: center; gap: 15px; }
+.kana-sample strong { font-size: 3.5rem; line-height: 1.4; font-weight: 500; text-align: center; min-width: 1.4em; background: var(--lotus-sage); border-radius: 10px; }
+.kana-sample small { color: var(--lotus-muted); }
+.kana-writing[data-status="correct"] .kana-canvas { border-color: var(--lotus-fern); background-color: #eff8ea; }
+.kana-writing[data-status="correct"] p { color: var(--lotus-fern); font-weight: 700; }
+.kana-writing:is([data-status="wrong"],[data-status="error"]) p { color: var(--lotus-rose); }
+.kana-card:has(.kana-writing) { container-type: inline-size; }
+@container (max-width: 490px) {
+  .kana-writing { grid-template-columns: 1fr; gap: 10px; }
+  .kana-writing-tools { display: contents; }
+  .kana-writing-tools p { min-height: 0; }
+  .kana-sample { grid-area: 1 / 1; gap: 8px; }
+  .kana-sample strong { font-size: 2rem; }
+  .kana-sample small { display: none; }
+  .kana-writing-tools label { grid-row: 1; grid-column: 1; justify-self: end; }
+}
+.kana select { color: var(--lotus-ink); background: var(--lotus-paper); border-color: var(--lotus-line); margin-top: 5px; }
+@keyframes kana-flip { from { transform: rotateY(80deg); } }
+@keyframes kana-enter { from { opacity: .6; transform: translateY(4px); } }
+@keyframes kana-shake { 25%,75% { transform: translateX(-3px); } 50% { transform: translateX(3px); } }
+@media (max-width: 440px) { .kana-scripts { grid-template-columns: 1fr; } .kana-chart-row { grid-template-columns: 56px 1fr; } }
+@media (prefers-reduced-motion: reduce) { .kana *, .kana *::after { animation: none !important; } }

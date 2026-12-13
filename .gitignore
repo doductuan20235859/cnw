@@ -1,0 +1,36 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+.env
+.env.*
+!.env.example
+
+# Keep downloaded art packs local except for the imported sprite and its license.
+/library/*
+!/library/pulse-everyday-streets-16x16/
+/library/pulse-everyday-streets-16x16/*
+!/library/pulse-everyday-streets-16x16/LICENSE-CC0.txt
+!/library/pulse-everyday-streets-16x16/npc/
+/library/pulse-everyday-streets-16x16/npc/*
+!/library/pulse-everyday-streets-16x16/npc/npc1_right_sheet.png
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?

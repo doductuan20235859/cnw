@@ -1,0 +1,51 @@
+.farm { display:grid; gap:14px; }
+.harvest-scene canvas { width:100%; height:auto; display:block; image-rendering:pixelated; border-radius:9px; background:#65938a; }
+.harvest-scene .farm-row { gap:10px; margin-top:10px; font-size:.87rem; }
+.farm h1 { font-size:clamp(2rem,5vw,3.6rem); margin:4px 0; }
+.farm-header { background:linear-gradient(90deg,#162e22ed,#17382364),url('/assets/lotus-field.png') center 52%/cover; color:#fffdf5; border-radius:14px; padding:clamp(16px,3vw,32px); }
+.farm-header p,.farm-header small { color:#fffdf5; }
+.farm-header small,.farm-summary,.farm-actions,.farm-row,.farm-find,.farm-tabs,.farm-legend { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
+.farm-panel { padding:clamp(12px,2vw,22px); }
+.farm-guide { width:100%; border-collapse:collapse; text-align:left; font-size:.88rem; margin-top:12px; }
+.farm-guide :is(th,td) { padding:9px 6px; border-bottom:1px solid var(--lotus-line); color:var(--lotus-ink); }
+.farm-guide thead th { background:var(--lotus-bg); color:var(--lotus-muted); font-size:.8rem; }
+.farm-guide :is(th,td):last-child { text-align:right; font-variant-numeric:tabular-nums; white-space:normal; }
+.farm-rank { display:inline-block; border-left:3px solid #a0a691; padding-left:7px; }
+.farm-row,.farm-actions { justify-content:space-between; }
+.farm-row>strong,.farm-summary { font-size:.84rem; }
+.farm-summary { margin:8px 0 14px; }
+.farm button:not(.lotus-button) { border:1px solid var(--lotus-line); background:var(--lotus-paper); color:var(--lotus-ink); border-radius:8px; min-height:38px; padding:6px 12px; cursor:pointer; }
+.farm button[aria-pressed=true] { background:var(--lotus-forest); color:var(--lotus-paper); }
+.farm button:disabled { cursor:default; }
+.harvest-scene + * { margin-top:12px; }
+.farm-notice a { color:var(--lotus-forest); font-weight:bold; text-decoration:underline; }
+.farm-meter,.farm-result { padding:15px; background:var(--lotus-bg); border-radius:10px; }
+.farm-meter p,.farm-result p { margin:9px 0; }
+.farm-track { position:relative; display:flex; height:23px; margin:25px 8px 6px; }
+.farm-track i { flex:1; }
+.farm-track b { position:absolute; top:-6px; bottom:-5px; left:0; width:4px; background:#1c251e; box-shadow:0 0 0 1px white; transform:translateX(-50%); }
+.farm .broken { background:#c3796b; }.farm .normal { background:#e5bf6d; }.farm .intact { background:#92ba76; }.farm .perfect { background:#347151; }
+.farm-scale { display:flex; justify-content:space-between; font-size:.8rem; }
+.farm-legend { margin:12px 0 18px; font-size:.75rem; }
+.farm-legend i { display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:4px; }
+.farm-find { gap:15px; }
+.root-art { display:block; width:54px; height:54px; object-fit:contain; flex:none; }
+.farm-guide-root { display:flex; align-items:center; gap:8px; }
+.farm-guide-root .root-art { width:clamp(30px,7vw,48px); height:auto; }
+.farm-result { animation:farm-splash .38s ease-out; border:2px solid var(--lotus-line); }
+.rarity-Uncommon { border-color:#83b970; }.rarity-Rare { border-color:#6ba4db; }.rarity-Epic { border-color:#e4bd5d; }.rarity-Legendary { border-color:#b07bc2; }
+.rarity-Epic .root-art,.rarity-Legendary .root-art { animation:farm-spark 1.4s ease-in-out 3; }
+.farm-payout { color:var(--lotus-forest); font-size:1.45rem; animation:farm-rise .55s ease-out; }
+.farm-facts { display:grid; grid-template-columns:repeat(auto-fit,minmax(125px,1fr)); padding:0; margin:12px 0; gap:12px; }
+.farm-facts dt,.farm-tools small,.farm-collection small { display:block; color:var(--lotus-muted); font-size:.78rem; }
+.farm-facts dd { margin:0; font-weight:700; }
+.farm-tools,.farm-collection { list-style:none; margin:12px 0 0; padding:0; display:grid; gap:8px; }
+.farm-tools li,.farm-collection li { display:flex; align-items:center; gap:12px; flex-wrap:wrap; padding:9px; border:1px solid var(--lotus-line); border-radius:8px; }
+.farm-tools li button { margin-left:auto; }
+.farm-tools li button:disabled { color:var(--lotus-muted); background:var(--lotus-bg); }
+.farm-collection { grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); }
+.farm-collection li>b { display:grid; place-items:center; width:54px; color:var(--lotus-muted); font-size:1.5rem; }
+@keyframes farm-splash { 30% { transform:translateX(-3px); } 65% { transform:translateX(2px); } }
+@keyframes farm-rise { from { opacity:0; transform:translateY(10px); } }
+@keyframes farm-spark { 50% { box-shadow:0 0 14px 4px #efd88b; } }
+@media(prefers-reduced-motion:reduce){.farm-result,.farm-payout,.farm .root-art{animation:none}}
