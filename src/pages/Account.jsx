@@ -1,7 +1,7 @@
 import { lotusState } from '../../shared/lotus.js'
 import { storageError, watchStorage } from '../stores/guestStorage.js'
-import { useState, useSyncExternalStore } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useSyncExternalStore } from 'react'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useGameStore } from '../stores/gameStore.js'
 
 export function AccountLink() {
@@ -15,13 +15,13 @@ export function AccountLink() {
 }
 
 export function SyncNotice() {
-  const {syncError,syncBlocked,cloudUser,pending,expired,retryCloud,playOffline,logoutCloud}=useGameStore()
+  const {syncError,syncBlocked,cloudUser,pending,expired,retryCloud,returnToIntro,logoutCloud}=useGameStore()
   const warning=useSyncExternalStore(watchStorage,storageError)
   if (syncBlocked) return <main className="lotus-app lotus-setup">
     <section className="lotus-card journey" role="alert">
       <h1>{expired?'Phiên đăng nhập đã hết hạn':'Chưa tải được phiên chơi'}</h1>
       <p>{pending?'Đang kiểm tra phiên và ô lưu…':syncError}</p>
-      <p>Ô lưu tài khoản và bản khách được giữ riêng.</p>
+      <p>Hãy kết nối lại để kiểm tra tài khoản và các ô lưu.</p>
       {expired
         ? <button disabled={!!pending} onClick={()=>window.location.replace('/account')}>Đăng nhập lại</button>
         : <button disabled={!!pending} onClick={retryCloud}>Thử tải lại</button>}
@@ -29,7 +29,11 @@ export function SyncNotice() {
         ? <button disabled={!!pending} onClick={async()=>{
             if (await logoutCloud()) window.location.replace('/')
           }}>Đăng xuất và về trang chủ</button>
-        : <button disabled={!!pending} onClick={playOffline}>Chơi bản khách trên máy này</button>}
+        : <button disabled={!!pending} onClick={()=>{
+            // The router mounts only after session recovery. Avoid reloading a failed request.
+            window.history.replaceState(null,'','/')
+            returnToIntro()
+          }}>Về trang chủ</button>}
     </section>
   </main>
   if (!syncError && (cloudUser || !warning)) return null
@@ -41,15 +45,16 @@ export function SyncNotice() {
 
 function SaveSize() {
   const state=useGameStore()
-  const player=state.cloudUser ? state.cloudPlayer : state.guestPlayer
+  const player=state.cloudPlayer
   if (!player) return null
   const bytes=new TextEncoder().encode(JSON.stringify({player,state:lotusState(state)})).length
-  return <small>{state.cloudUser?'Ô tài khoản':'Ô khách'} · {player.name} · {(bytes/1024).toFixed(1)} KiB dữ liệu trò chơi (JSON)</small>
+  return <small>Ô tài khoản · {player.name} · {(bytes/1024).toFixed(1)} KiB dữ liệu trò chơi (JSON)</small>
 }
 
 export default function Account() {
   const {cloudUser,loginCloud,logoutCloud,pending,archives,cloudPlayer}=useGameStore()
-  const [register,choose]=useState(false)
+  const [params,changeMode]=useSearchParams()
+  const register=params.get('mode')==='register'
   const navigate=useNavigate()
   async function submit(event) {
     event.preventDefault()
@@ -68,20 +73,19 @@ export default function Account() {
       <p>{cloudUser.email}</p>
       <SaveSize/>
       <p>{cloudPlayer ? 'Đang chơi với '+cloudPlayer.name+' · '+(archives.length+1)+' ô lưu' : 'Bạn chưa có hành trình. Tạo nhân vật để bắt đầu.'}</p>
-      <p>Tiến trình tự động lưu vào tài khoản. Đăng xuất để trở về bản chơi khách trên máy này.</p>
+      <p>Tiến trình tự động lưu vào tài khoản. Đăng xuất để trở về trang chủ.</p>
       {cloudPlayer && <Link className="lotus-button lotus-start" to="/game">Tiếp tục với {cloudPlayer.name}</Link>}
       {!cloudPlayer && <Link className="lotus-button lotus-start" to="/create-character">Tạo nhân vật</Link>}
       <button disabled={!!pending} onClick={async()=>{if(await logoutCloud()) navigate('/',{replace:true})}}>Đăng xuất</button>
     </section> : <form className="lotus-card lotus-setup-form" onSubmit={submit}>
       <h1>{register?'Đăng ký':'Đăng nhập'}</h1>
-      <p>Chơi trên nhiều thiết bị với cùng tài khoản. Bản chơi khách vẫn ở riêng trên trình duyệt này.</p>
-      <SaveSize/>
+      <p>{register?'Đăng ký xong, bạn sẽ tạo nhân vật đầu tiên.':'Đăng nhập để tạo nhân vật hoặc tiếp tục hành trình đã lưu.'}</p>
       {register && <label>Tên hiển thị<input name="name" required minLength={2} maxLength={40} autoComplete="nickname"/></label>}
       <label>Email<input name="email" type="email" autoComplete="email" required maxLength={254}/></label>
       <label>Mật khẩu (ít nhất 12 ký tự)<input name="password" type="password" required minLength={12} maxLength={128}
         autoComplete={register?'new-password':'current-password'}/></label>
       <button className="lotus-button lotus-start" disabled={!!pending}>{register?'Tạo tài khoản':'Đăng nhập'}</button>
-      <button type="button" className="lotus-edit" disabled={!!pending} onClick={()=>{useGameStore.setState({syncError:''});choose(!register)}}>
+      <button type="button" className="lotus-edit" disabled={!!pending} onClick={()=>{useGameStore.setState({syncError:''});changeMode(register?{}:{mode:'register'},{replace:true})}}>
         {register?'Đã có tài khoản · Đăng nhập':'Chưa có tài khoản · Đăng ký'}</button>
     </form>}
     <Link className="lotus-edit" to="/">Về trang chủ</Link>

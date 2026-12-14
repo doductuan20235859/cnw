@@ -109,12 +109,6 @@
 .lotus-intro { display: block; }
 .lotus-intro-header { background: var(--lotus-forest); color: var(--lotus-paper); }
 .lotus-intro-header > div { width: min(1180px, calc(100% - 36px)); margin-inline: auto; padding-block: 14px; }
-.lotus-welcome { width: min(1180px, calc(100% - 36px)); display: grid; align-items: center; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: clamp(18px, 5vw, 70px); margin-inline: auto; padding-block: clamp(25px, 7vw, 100px); }
-.lotus-welcome h1 { margin-block: 8px 18px; font-size: clamp(2.6rem, 6.6vw, 5.4rem); letter-spacing: -.075em; line-height: 1.05; }
-.lotus-welcome h1 span { display: block; color: var(--lotus-fern); }
-.lotus-welcome-copy > p:not(.lotus-welcome-location) { max-width: 330px; margin-bottom: 21px; }
-.lotus-welcome-location { display: inline-flex; align-items: center; gap: 7px; font-size: .83rem; font-weight: 700; }
-.lotus-welcome > img { width: 100%; aspect-ratio: 1.38; object-fit: cover; border-radius: 15px; box-shadow: 0 16px 30px #283d2b24; }
 .lotus-start { background: var(--lotus-forest); border-color: var(--lotus-forest); color: var(--lotus-paper); cursor: pointer; overflow-wrap: anywhere; }
 .lotus-start:hover { background: var(--lotus-fern); }
 .lotus-intro-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 17px; }
@@ -135,7 +129,6 @@
   .lotus-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 690px) {
-  .lotus-welcome { grid-template-columns: 1fr; }
   .lotus-app { grid-template-columns: minmax(0, 1fr); }
   .lotus-sidebar { padding: 13px 13px 9px; }
   .lotus-sidebar nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin-top: 12px; }

@@ -104,7 +104,7 @@ export function journeyClient(set,get,local) {
     sessionLoading:false, expired:false,
     startCloud:()=>boot ??= restoreSession(),
     retryCloud:restoreSession,
-    playOffline:()=>{
+    returnToIntro:()=>{
       if (!get().cloudUser && !get().pending) leave()
     },
     loginCloud:(credentials,register)=>accountAction(async()=>{

@@ -36,6 +36,7 @@ test('Express + MongoDB · tài khoản, hành trình, giao dịch đồng thờ
   const player={name:'Thử nghiệm',age:22,avatarId:'minh'}
   const create={player,challenge:true,state:{farm:{money:9999999}}}
   await a('/journeys','GET',null,401)
+  await a('/journeys','POST',create,401)
   assert.equal((await a('/auth/session')).user,null)
   await a('/auth/register','POST',credentials,201)
   assert.equal((await a('/auth/session')).user.email,credentials.email)

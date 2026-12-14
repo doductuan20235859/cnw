@@ -41,6 +41,17 @@ test('Bản khách cũ giữ nhân vật, đổi ô và phục hồi sau khi đ�
   assert.equal(get().archives[0].player.name,'Linh')
 })
 
+test('Hồ sơ khách cũ không cấp quyền tạo nhân vật tài khoản',async()=>{
+  const previous=get().guestPlayer
+  let requests=0
+  adapter=async()=>{ requests++ }
+  assert.equal(await get().saveCloudPlayer(profile,false,false),false)
+  assert.equal(requests,0)
+  assert.equal(get().cloudUser,null)
+  assert.equal(get().cloudVersion,null)
+  assert.equal(get().guestPlayer,previous)
+})
+
 test('Không lẫn ô khách khi mất mạng, lỗi tải ô, hết phiên và khôi phục',async t=>{
   t.after(()=>{adapter=null})
   const offline=()=>{throw new Error('Offline')}
@@ -48,7 +59,7 @@ test('Không lẫn ô khách khi mất mạng, lỗi tải ô, hết phiên và 
   adapter=offline
   await Promise.all([get().startCloud(),get().startCloud()])
   assert.equal(get().syncBlocked,true)
-  get().playOffline()
+  get().returnToIntro()
   assert.equal(get().syncBlocked,false)
   assert.equal(get().farm,guest)
   const user={name:'Tester',id:'account'}

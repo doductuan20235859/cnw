@@ -2,7 +2,7 @@ import { ArrowRight, BookOpen, Coins, HeartPulse, House, Landmark, Languages, Ma
 import { WorldContext } from '../features/world/context.js'
 import { places, vendorFor } from '../../shared/features/journey/district.js'
 import { useContext, lazy, Suspense, useEffect, useState } from 'react'
-import { BrowserRouter, Link, NavLink, Navigate, Outlet, Route, Routes, useNavigate } from 'react-router-dom'
+import { BrowserRouter, Link, NavLink, Navigate, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { avatars } from '../../shared/data/characters.js'
 import Work from '../features/journey/Work.jsx'
 import { Schedule, PlayArea } from '../features/journey/Journey.jsx'
@@ -14,6 +14,7 @@ import { canConsume, foods, yen } from '../../shared/features/job/lotusRules.js'
 import { StressMeter, StressNotice } from '../features/stress/StressMeter.jsx'
 import { japanesePoints } from '../../shared/features/study/studyProgress.js'
 import { useGameStore } from '../stores/gameStore.js'
+import Welcome from './Welcome.jsx'
 import Account, { AccountLink, SyncNotice } from './Account.jsx'
 import './lotus-preview.css'
 const HomePage = lazy(() => import('../features/home/HomePage.jsx'))
@@ -126,14 +127,17 @@ function Brand() {
 }
 
 function IntroLayout() {
+  const user=useGameStore(s=>s.cloudUser)
+  const {pathname}=useLocation()
+  const titleScreen=['/','/account','/create-character','/new'].includes(pathname)
   return (
-    <div className="lotus-app lotus-intro">
+    <div className={'lotus-app lotus-intro'+(titleScreen?' title-screen':'')}>
       <header className="lotus-intro-header">
         <div>
           <Brand />
           <div className="lb-header-links">
             <Link className="lb-nav-link" to="/leaderboard"><Trophy size={16} /> Bảng xếp hạng</Link>
-            <AccountLink />
+            {user && <AccountLink />}
           </div>
         </div>
       </header>
@@ -142,37 +146,16 @@ function IntroLayout() {
   )
 }
 
-function Welcome({ player }) {
-  const { archives, resumeRun, cloudUser, selectCloud, pending } = useGameStore()
-  const navigate=useNavigate()
-  async function resume(index) {
-    const selected=cloudUser ? await selectCloud(index) : resumeRun(index,player)
-    if (selected) navigate('/game')
-  }
-  return (
-    <main className="lotus-welcome">
-      <div className="lotus-welcome-copy">
-        <p className="lotus-welcome-location"><MapPin size={17} /> Nhật Bản</p>
-        <h1>Hành trình tại <span>Nhật Bản</span></h1>
-        <p>Tạo nhân vật, bắt đầu công việc đào củ sen và học tiếng Nhật để tăng thu nhập.</p>
-        {player
-          ? <div className="lotus-intro-actions"><Link className="lotus-button lotus-start" to="/game">Tiếp tục với {player.name} <ArrowRight size={19} /></Link><Link className="lotus-edit" to="/create-character">Chỉnh sửa nhân vật</Link></div>
-          : <Link className="lotus-button lotus-start" to="/create-character">Bắt đầu hành trình <ArrowRight size={19} /></Link>}
-        {player && <div className="journey">
-          <Link to="/new">Tạo hành trình mới ở ô khác</Link>
-          {archives.map((item,i)=><button key={i} disabled={!!pending} onClick={()=>resume(i)}>Mở {item.player.name} · Tuần {item.run.week} · {item.run.ending?.reason || (item.run.challenge?'Thử thách':'Tự do')}</button>)}
-        </div>}
-      </div>
-      <img src="/assets/lotus-field.png" alt="Ruộng sen và người lao động thu hoạch củ sen tại Nhật Bản" />
-    </main>
-  )
+function RequireAccount() {
+  const user=useGameStore(s=>s.cloudUser)
+  return user ? <Outlet/> : <Navigate to="/account" replace/>
 }
 
-function CharacterSetup({ player, onSave, previous }) {
+function CharacterSetup({ player, onSave }) {
   const navigate = useNavigate()
   const [error, setError] = useState('')
 
-  const {cloudUser,saveCloudPlayer,pending,newRun,renameGuest}=useGameStore()
+  const {cloudUser,saveCloudPlayer,pending}=useGameStore()
   async function submit(event) {
     event.preventDefault()
     const fields = new FormData(event.currentTarget)
@@ -183,11 +166,7 @@ function CharacterSetup({ player, onSave, previous }) {
     }
     const profile={ name, age:Number(fields.get('age')), avatarId:fields.get('avatar') }
     const challenge=fields.get('mode')==='challenge'
-    if (cloudUser) {
-      if(!await saveCloudPlayer(profile,challenge,!!player)) return
-    } else {
-      if (!(player ? renameGuest(profile) : newRun(challenge,previous,profile))) return
-    }
+    if (!cloudUser || pending || !await saveCloudPlayer(profile,challenge,!!player)) return
     if (!player) onSave()
     navigate('/game',{replace:true})
   }
@@ -261,9 +240,8 @@ function GamePreview({ player, onDismiss }) {
 }
 
 export default function LotusPreview() {
-  const {guestPlayer,cloudUser,cloudPlayer,cloudReady,startCloud,syncBlocked}=useGameStore()
+  const {cloudPlayer:player,cloudReady,startCloud,syncBlocked}=useGameStore()
   useEffect(()=>{void startCloud()},[startCloud])
-  const player=cloudUser ? cloudPlayer : guestPlayer
   const [welcome, setWelcome] = useState(false)
 
   function savePlayer() {
@@ -277,21 +255,25 @@ export default function LotusPreview() {
       <SyncNotice/>
       <Routes>
         <Route element={<IntroLayout />}>
-          <Route index element={<Welcome player={player} />} />
+          <Route index element={<Welcome />} />
           <Route path="account" element={<Account />} />
           <Route path="leaderboard" element={<Suspense fallback={<p role="status">Đang tải bảng xếp hạng…</p>}><LeaderboardPage standalone /></Suspense>} />
-          <Route path="new" element={<CharacterSetup previous={player} onSave={savePlayer} />} />
-          <Route path="create-character" element={<CharacterSetup player={player} onSave={savePlayer} />} />
         </Route>
-        <Route path="game" element={<GamePreview player={player} onDismiss={welcome ? () => setWelcome(false) : null} />}>
-          <Route index element={<Work />} />
-          <Route path="job" element={<Work />} />
-          <Route path="shop" element={<MarketPreview />} />
-          <Route path="study/*" element={<Suspense fallback={<p>Đang mở lớp học…</p>}><StudyCenter /></Suspense>} />
-          <Route path="home" element={<Suspense fallback={<p>Đang mở phòng trọ…</p>}><HomePage player={player} /></Suspense>} />
-          <Route path="bank" element={<Suspense fallback={<p>Đang mở ngân hàng…</p>}><BankPage /></Suspense>} />
-          <Route path="travel" element={<Suspense fallback={<p>Đang mở bản đồ…</p>}><TravelPage /></Suspense>} />
-          <Route path="leaderboard" element={<Suspense fallback={<p role="status">Đang tải bảng xếp hạng…</p>}><LeaderboardPage /></Suspense>} />
+        <Route element={<RequireAccount />}>
+          <Route element={<IntroLayout />}>
+            <Route path="new" element={<CharacterSetup onSave={savePlayer} />} />
+            <Route path="create-character" element={<CharacterSetup player={player} onSave={savePlayer} />} />
+          </Route>
+          <Route path="game" element={<GamePreview player={player} onDismiss={welcome ? () => setWelcome(false) : null} />}>
+            <Route index element={<Work />} />
+            <Route path="job" element={<Work />} />
+            <Route path="shop" element={<MarketPreview />} />
+            <Route path="study/*" element={<Suspense fallback={<p>Đang mở lớp học…</p>}><StudyCenter /></Suspense>} />
+            <Route path="home" element={<Suspense fallback={<p>Đang mở phòng trọ…</p>}><HomePage player={player} /></Suspense>} />
+            <Route path="bank" element={<Suspense fallback={<p>Đang mở ngân hàng…</p>}><BankPage /></Suspense>} />
+            <Route path="travel" element={<Suspense fallback={<p>Đang mở bản đồ…</p>}><TravelPage /></Suspense>} />
+            <Route path="leaderboard" element={<Suspense fallback={<p role="status">Đang tải bảng xếp hạng…</p>}><LeaderboardPage /></Suspense>} />
+          </Route>
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
