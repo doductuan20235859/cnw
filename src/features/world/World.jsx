@@ -1,3 +1,6 @@
+import { interactionPoint } from './navigation.js'
+import { Outside, Preferences } from './Surroundings.jsx'
+import { useWorldSound } from './useWorldSound.js'
 import { useEffect, useLayoutEffect, useRef, useState, useEffectEvent } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { ArrowRight, CalendarDays, DoorOpen, FastForward, Footprints, Hand, Maximize2, Minimize2, House, MapPin, Trees, X } from 'lucide-react'
@@ -96,10 +99,13 @@ export default function World({ player, links, playerPanel, welcome, classic }) 
   }
   const [overview,setOverview] = useState(false)
   const camera = useRef(null)
-  const motion = useMotion(closePanel, route || locked || sheet || detail || exit || overview)
+  const [reduced,setReduced] = useState(()=>matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const paused = !!(route || locked || sheet || detail || exit || overview)
+  const motion = useMotion(closePanel, paused, reduced)
   const { place, frame, go, act, skip, cancel, message, setMessage } = motion
   const scene = frame?.place || place
   const sprite = frame || motion.stroll
+  const sound = useWorldSound(sprite,scene,message)
   const [x,y] = sprite?.at || stands[scene]
   // Preserve the whole map as one coordinate space. On tall phones the camera
   // follows the sprite. The overview keeps every object reachable in one tap.
@@ -147,7 +153,7 @@ export default function World({ player, links, playerPanel, welcome, classic }) 
   function interact(item) {
     if (frame || locked) return
     if (item.slot==='bed') return act('rest','Nghỉ ngơi')
-    if (['wardrobe','mirror','dining','fridge','desk','shelf','lamp','light'].includes(item.id)) {
+    if (interactionPoint(item)) {
       motion.visit(item,()=>inspect(item))
     } else inspect(item)
   }
@@ -180,7 +186,7 @@ export default function World({ player, links, playerPanel, welcome, classic }) 
     }
     navigate('/',{replace:true})
   }
-  const actor = <Actor avatar={player.avatarId} frame={sprite} place={scene} stand={stands[scene]} message={message}/>
+  const actor = <Actor reduced={reduced} avatar={player.avatarId} frame={sprite} place={scene} stand={stands[scene]} message={message}/>
   const title = run.ending?'Kết thúc':run.closing?'Chốt tuần':run.shift?'Ca làm việc':travel.active?'Chuyến đi':
     links.find(l=>pathname.startsWith(l.path))?.title || 'Hành trình'
   const walkError = service(s,'walk',undefined,true).error
@@ -199,10 +205,13 @@ export default function World({ player, links, playerPanel, welcome, classic }) 
         </header>
         <section className="map-scene" data-moving={!!frame} aria-label={places[scene]}>
           <div className="map-camera" ref={camera}>
-          <div className="map-art" inert={!!frame}>
+          <div className="map-art" inert={!!frame} data-reduced={reduced}
+            data-light={run.left<=4?'evening':run.left<=9?'late':'day'}>
             {scene==='room' ? <RoomScene home={home} onInteract={interact}>{actor}</RoomScene> :
               <><img key={scene} className="map-backdrop" src={art[scene]} alt={places[scene]}
-                onLoad={()=>setFailed('')} onError={()=>setFailed(scene)}/>{actor}</>}
+                onLoad={()=>setFailed('')} onError={()=>setFailed(scene)}/>
+                {!cover && <Outside place={scene} greeting={sprite?.pose==='wave'} paused={paused} reduced={reduced}/>}
+                {actor}</>}
             {scene!=='alley' && !cover && <div className="petals" aria-hidden="true">
               {[0,1,2,3,4,5,6,7].map(n=><i key={n} style={{'--p':n}}/>)}
             </div>}
@@ -240,7 +249,9 @@ export default function World({ player, links, playerPanel, welcome, classic }) 
         <StressNotice/>
       </Dialog>}
       {sheet && !panel && !frame && <Dialog title={{stats:'Hồ sơ',schedule:'Lịch tuần',places:'Khu phố · Miễn phí',walk:'Đi bộ công viên',meal:'Bữa ăn'}[sheet]} close={closePanel}>
-        {sheet==='stats' && playerPanel}
+        {sheet==='stats' && <>{playerPanel}
+          <Preferences reduced={reduced} setReduced={setReduced} {...sound}/>
+        </>}
         {sheet==='schedule' && <Schedule/>}
         {sheet==='places' && <Destinations place={place} go={go}/>}
         {sheet==='walk' && <div className="map-picks">

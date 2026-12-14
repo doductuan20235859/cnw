@@ -14,7 +14,7 @@ import { StressMeter, StressNotice } from '../features/stress/StressMeter.jsx'
 import { japanesePoints } from '../features/study/studyProgress.js'
 import { useGameStore } from '../stores/gameStore.js'
 import './lotus-preview.css'
-import World from '../features/world/World.jsx'
+const World = lazy(() => import('../features/world/World.jsx'))
 
 const StudyCenter = lazy(() => import('../features/study/StudyCenter.jsx'))
 const TravelPage = lazy(() => import('../features/travel/TravelPage.jsx'))
@@ -213,8 +213,10 @@ function GamePreview({ player, onDismiss }) {
   useEffect(() => { if (player) initializeBank() }, [player, initializeBank])
   if (!player) return <Navigate to="/create-character" replace />
   if (!bankReady) return null
-  if (!classic) return <World player={player} links={links} welcome={!!onDismiss}
-    playerPanel={<PlayerPanel player={player} onDismiss={onDismiss}/>} classic={()=>setClassic(true)}/>
+  if (!classic) return <Suspense fallback={<p role="status">Đang mở khu phố…</p>}>
+    <World player={player} links={links} welcome={!!onDismiss}
+      playerPanel={<PlayerPanel player={player} onDismiss={onDismiss}/>} classic={()=>setClassic(true)}/>
+  </Suspense>
   return (
       <div className="lotus-app">
         <aside className="lotus-sidebar">

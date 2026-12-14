@@ -1,3 +1,4 @@
+import { roads, navigation } from './navigation.js'
 import { busy, service } from '../journey/rules.js'
 import { restAtHome } from '../home/homeRules.js'
 import { relax } from '../stress/stressRules.js'
@@ -9,8 +10,8 @@ export const currentPlace = run => Object.hasOwn(places, run.place) ? run.place 
 export const stands = { room: [43, 71], alley: [48, 62], park: [50, 79] }
 const doors = {
   room: [[43, 71], [42, 87], [42, 100]],
-  alley: [[46, 33], [46, 38], [48, 42], [48, 62], [47, 69], [41, 77], [40, 82], [40, 100]],
-  park: [[50, 99], [50, 79]],
+  alley: roads.alley,
+  park: roads.park.slice(0,2),
 }
 const gate = 3
 
@@ -31,21 +32,20 @@ export function travelPath(from, to) {
   return path
 }
 
-const parkLoop = [[50,79],[48,73],[36,70],[26,64],[20,56],[20,49],[22,43],[31,37],
-  [34,30],[42,27],[51,28],[59,33],[67,36],[73,42],[75,50],[73,58],[70,63],[62,68],[53,72],[50,79]]
-const bench = [[50,79],[48,73],[36,70],[26,64],[20,56],[20,49],[22,43],[27,39],[29,36]]
-const bed = [[43,71],[38,70],[31,69],[26,70]]
-const kitchen = [[43,71],[61,69],[73,67],[75,59]]
+const parkLoop = roads.park.slice(1)
+const bench = [[50,79],[48,73],[36,70],[26,64],[20,56],[20,49],[22,43],[28,38],[28,34]]
+const bed = [stands.room,[31,73]]
+const kitchen = [stands.room,[74,57]]
 const devices = { radio:[56,67], console:[68,67], tv:[62,66], smalltv:[62,66], fish:[77,69], gaming:[43,70] }
 
 export function activityPath(id, home) {
-  if (id === 'walk') return { points: parkLoop, duration: 4100, pose:'sit', finish:bench, hold:1200 }
-  if (id === 'greet') return { pose:'wave', hold:1200 }
-  if (id === 'cook') return { points:kitchen, pose:'cook', duration:980, hold:1600 }
-  if (id === 'call') return { pose:'phone', hold:2100 }
-  if (devices[id]) return { points:[stands.room,devices[id]], duration:680, pose:'play', hold:1600 }
+  if (id === 'walk') return { points: parkLoop, duration: 5450, pose:'sit', finish:bench, hold:1200 }
+  if (id === 'greet') return { points:[stands.alley,[47,69]], pose:'wave', hold:1450 }
+  if (id === 'cook') return { points:kitchen, pose:'cook', hold:1600 }
+  if (id === 'call') return { points:[stands.room,[62,68]], pose:'phone', hold:2100 }
+  if (devices[id]) return { points:[stands.room,devices[id]], pose:['tv','smalltv','fish'].includes(id)?'look':'play', facing:id==='fish'?'right':['tv','smalltv'].includes(id)?'back':'front', hold:1600 }
   const onBed = !!home.equipped.bed
-  return { points:onBed ? bed : null, duration:880, pose:onBed ? 'sleep' : 'sit',
+  return { points:onBed ? bed : null, pose:onBed ? 'sleep' : 'sit',
     at:onBed ? [16, ['futon','quilt'].includes(home.equipped.bed) ? 84 : 80] : stands.room, hold:1750 }
 }
 
@@ -85,6 +85,7 @@ export function changes(before, after) {
 
 // Distance-weighted segments keep the stride steady on bends.
 export function interpolate(points, progress) {
+  if (points.length===1) return {at:points[0],facing:'front'}
   const lengths = points.slice(1).map(([x,y],i)=>Math.hypot((x-points[i][0])*1.5,y-points[i][1]))
   let left = lengths.reduce((a,b)=>a+b,0)*progress
   for (const [i,length] of lengths.entries()) {
@@ -97,4 +98,18 @@ export function interpolate(points, progress) {
     }
     left -= length
   }
+}
+
+export function planActivity(id,place,home,origin) {
+  const path = activityPath(id,home)
+  const grid = navigation(place,home)
+  const approach = grid.through(origin, id==='walk' ? path.points : [path.points?.at(-1) || stands[place]])
+  if (!approach) return null
+  const finish = path.finish && grid.through(approach.at(-1),path.finish)
+  if (path.finish && !finish) return null
+  const at = finish?.at(-1) || approach.at(-1)
+  const eat = id==='cook' ? grid.route(at,[44,81]) : null
+  const back = grid.route(eat?.at(-1) || at,stands[place])
+  if (!back || (id==='cook' && !eat)) return null
+  return { path, approach, finish, at, eat, back }
 }

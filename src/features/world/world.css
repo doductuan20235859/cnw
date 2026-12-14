@@ -55,7 +55,7 @@
 .map-backdrop { width:100%; height:100%; animation:map-in .3s ease-out; }
 @keyframes map-in { from { opacity:.55 } }
 .map-art .room-object svg { color:#fff1c9; background:#36201fdf; border:2px solid #f9da94; padding:5px; width:clamp(22px,3.3cqw,36px); }
-.map-art .room-hint { z-index:10; bottom:1%; background:var(--wood); color:var(--paper); }
+.map-art .room-hint { z-index:240; bottom:1%; background:var(--wood); color:var(--paper); }
 .map-local { position:absolute; top:74px; right:14px; display:grid; gap:7px; justify-items:end; z-index:2; }
 .map-local button, .map-running button, .map-title button, .map-link {
   display:flex; align-items:center; gap:6px; color:var(--wood); background:var(--paper);
@@ -64,7 +64,7 @@
 }
 .map-local svg { width:19px; height:19px; }
 .map-local button:hover,.map-running button:hover,.map-title button:hover,.map-link:hover { background:#ffda84; }
-.map-message { position:absolute; bottom:112px; left:50%; transform:translateX(-50%); width:max-content; max-width:90%; padding:13px 19px; line-height:1.5; z-index:3; }
+.map-message { position:absolute; top:90px; left:50%; transform:translateX(-50%); width:max-content; max-width:90%; padding:13px 19px; line-height:1.5; z-index:3; }
 .map-message span { display:block; font-weight:500; text-align:left; }
 .map-missing { position:absolute; top:55%; left:10%; right:10%; text-align:center; }
 .map-foot {
@@ -115,10 +115,6 @@
 .map-panel .room-catalog-wrap { scroll-margin-top:68px; }
 .map-panel .room-card, .map-panel .lotus-card { border-radius:8px; }
 .map-panel .room-card .room-stats { padding-block:8px; }
-.map-art .room-object[data-item=fan] { bottom:5% !important; }
-.map-art .room-object[data-item=picture] { top:19% !important; }
-.map-art .room-object[data-item=clock] { top:19% !important; }
-.map-art .room-object[data-item=ac] { left:64% !important; }
 .pixel-actor { position:absolute; width:13.2cqh; aspect-ratio:3/5; transform:translate(-50%,-100%); z-index:7; pointer-events:none; }
 .pixel-actor.actor-park { width:8.1cqh; }
 .pixel-actor.actor-alley { width:6.65cqh; }
@@ -164,7 +160,7 @@
   .map-dock b { width:19px; height:19px; top:-12px; font-size:11px; }
   .map-running { font-size:12px; padding:8px; gap:4px; }
   .map-running button { padding:8px; white-space:nowrap; }
-  .map-message { bottom:105px; font-size:12px; }
+  .map-message { top:calc(154px + env(safe-area-inset-top)); font-size:12px; }
   .map-art .room-object svg { padding:3px; }
   .map-panel.large { width:96vw; max-height:80dvh; }
   .map-panel .room-row { gap:6px; }
@@ -180,7 +176,7 @@
   .map-dock button { min-height:44px; padding:8px 0 5px; font-size:11px; }
   .map-dock button svg { height:17px; }
   .map-dock b { width:17px; height:17px; top:-12px; font-size:10px; }
-  .map-message { bottom:75px; }
+  .map-message { top:34%; max-width:70%; padding:9px 13px; }
   .map-frame[data-overview=true] .map-camera { inset:0; }
   .map-frame[data-overview=true] .map-art { width:min(100vw,150dvh); }
 }

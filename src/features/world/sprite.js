@@ -1,0 +1,201 @@
+// Each character is drawn on a 24 × 40 pixel grid. The bottom centre is the
+// foot anchor, including on stairs and bends. Limb offsets follow the six poses of each stride.
+const front = [
+  '       ######',
+  '    ###HHHHHH###',
+  '   #HHHHHHHHHHHH#',
+  '  #HHHBBBBBHHBBHH#',
+  ' #HHBBBLBBHHBBBBBH#',
+  ' #HBBLLBBHHHBLBBBH#',
+  '#HHBBBBHHHHHHHHBBHH#',
+  '#HHHHHHHSHHSHHHHHHH#',
+  ' #HHHHHSHHSSFHHSHH#',
+  ' #HH#SSHHFFFFFSFHH#',
+  ' #HHFFFF#FFFFFF#FH#',
+  ' #SHFFFF#FFFFFF#FS#',
+  ' #SSFFFF#FFFFFS#FS#',
+  '  ##FPPFFFFFFFFPP#',
+  '    #FFFFFF#FFFF#',
+  '     #SSFFFFFFS#',
+  '      ##SSSSS##',
+  '        #####',
+]
+const side = [
+  '       ######',
+  '    ###HHHHHH###',
+  '   #HHHHHHHHHHHH#',
+  '  #HHHBBBBBBBHHHH#',
+  ' #HHHBBLLBBBHHHBBH#',
+  ' #HHBBBBBBHHHBBLLBH#',
+  '#HHHHHHHHHHHBBBBHHH#',
+  '#HHHHHHHHHHHHHHHSH#',
+  '#HHHHHHHHHHHHSSSFH#',
+  ' #HHHHHHHHHHFFFFFS#',
+  ' #HHHHHHSSHHFFFF#F#',
+  ' #HHHHHSSFHHFFFF#F#',
+  '  #HHHHHSSHFFFFF#FF#',
+  '  #HHHHHH#FFFFPPFF#',
+  '   #HHHH#FFFFFFF##',
+  '    ###SSFFFFFFF#',
+  '       #SSSSSSS#',
+  '        #######',
+]
+const back = front.map((line,y)=>y<7 ? line : line.replace(/[^ #]/g,'H'))
+const shirt = [
+  '   ##SSSS##',
+  ' ##CT####TC##',
+  '#CCWTCCCCTWCC#',
+  '#CCWWTTCCTWWC#',
+  ' #CWWWWWWWWC#',
+  ' #CWWWWWWWWC#',
+  ' #CWWWWWWWTC#',
+  ' #CWWWWWTTTC#',
+  ' #CTTTTTTTTC#',
+  '  #CCCCCCCC#',
+  '  ##########',
+]
+export function paint(ctx, avatar, pose, facing, beat) {
+  const girl = avatar==='linh' || avatar==='visitor'
+  const neighbor = avatar==='neighbor'
+  const palette = { '#':'#251923',H:girl?'#422337':'#162040',B:girl?'#733849':'#244680',
+    L:girl?'#b35d4b':'#4274bf', F:'#ffda9e', S:'#d68b61', P:'#f49472',
+    C:girl?'#9d4145':'#aa7c63', T:girl?'#e2785f':'#dabe94', W:girl?'#ffb16b':'#fff0c0',
+    D:'#3b384a', N:'#59566c', A:'#fff9e7', G:'#72b3a0' }
+  if (neighbor) Object.assign(palette,{H:'#473832',B:'#866753',L:'#c2936f',C:'#174945',T:'#388278',W:'#7ac0ac'})
+  if (avatar==='visitor') Object.assign(palette,{H:'#29202c',B:'#523544',L:'#76444a',C:'#323f70',T:'#6474ae',W:'#abbce5'})
+  ctx.clearRect(0,0,24,40)
+  ctx.save()
+  if (facing === 'left') { ctx.translate(24,0); ctx.scale(-1,1) }
+  function rect(x,y,w,h,color) {
+    ctx.fillStyle = palette[color]
+    ctx.fillRect(x,y,w,h)
+  }
+  function block(x,y,w,h,color) {
+    rect(x,y,w,h,'#')
+    rect(x+1,y+1,w-2,h-2,color)
+  }
+  function stamp(rows,x,y) {
+    rows.forEach((line,j)=>[...line].forEach((c,i)=>{ if(c!==' ') rect(x+i,y+j,1,1,c) }))
+  }
+  const run = pose==='run'
+  const walking = pose==='walk' || run
+  const stride = walking ? [0,2,4,0,-2,-4][beat%6] : 0
+  const profile = facing==='left' || facing==='right'
+  const asleep = pose==='sleep'
+  const sitting = ['sit','eat','wake'].includes(pose)
+  const sleepy = ['yawn','tired'].includes(pose)
+  const using = ['cook','play','eat','check'].includes(pose)
+  const swing = Math.round(stride*(run?1.1:.8))
+  const lift = walking ? [1,0,1,1,0,1][beat%6] : 1
+  const top = sitting ? 6 : sleepy ? 3 : lift
+  const rightBusy = ['wave','phone','yawn','reach','worry'].includes(pose)
+  const blink = asleep || sleepy || (beat===7 && !walking)
+
+  // Feet plant alternately. In profile the far leg is shaded and partially occluded.
+  for (const sign of [-1,1]) {
+    const step=stride*sign
+    const raise=step<0 ? (step===-2 ? 4 : 2)+(run?2:0) : 0
+    const x=profile ? 9+step : 9+sign*3
+    const y=sitting?32:26
+    const shoeX=x+(profile?0:sign)
+    block(x,y,6,39-y-raise,'D')
+    if (sign>0 || !profile) rect(x+1,y+1,2,sitting?2:5,'N')
+    block(shoeX,36-raise,7,4,'C')
+    rect(shoeX+1,38-raise,5,1,'A')
+    rect(shoeX+3,37-raise,2,1,'T')
+  }
+  if (sitting) {
+    block(5,31,7,5,'D')
+    block(12,31,7,5,'D')
+    rect(6,32,4,1,'N')
+    rect(13,32,4,1,'N')
+  }
+  if (girl) {
+    block(3,10,17,14,'H')
+    rect(4,19,2,4,'B')
+    rect(17,19,2,4,'B')
+  }
+  stamp(shirt,5,top+16)
+  if (girl) block(5,top+24,14,5,'D')
+  function arm(x,y) {
+    block(x,y+6,4,5,'F')
+    block(x,y,4,8,'W')
+    rect(x+1,y+5,2,2,'T')
+  }
+  if (profile) arm(10-swing,top+18-Math.abs(swing))
+  else {
+    arm(4,top+18-Math.max(0,swing))
+    if (!rightBusy) arm(16,top+18+Math.min(0,swing))
+  }
+  if (using && facing==='back') {
+    block(4,top+16+beat%2,4,5,'F')
+    block(16,top+17-beat%2,4,5,'F')
+  }
+  const head = facing==='back' ? back : profile ? side : front
+  const headX = profile && run ? 3 : 2
+  stamp(head,headX,top)
+  if (girl && !profile) {
+    rect(3,top+9,2,11,'H')
+    rect(19,top+9,2,11,'H')
+    rect(4,top+6,3,1,'T')
+  }
+  if (facing==='back') {
+    rect(9,top+16,6,1,'H')
+    rect(7,top+14,10,1,'B')
+    if (girl) {
+      block(8,top+11,8,10,'H')
+      rect(9,top+12,6,2,'T')
+      rect(10,top+16,2,4,'B')
+    }
+  } else if (blink) {
+    for (const x of profile ? [18] : [10,17]) {
+      rect(x,top+10,1,3,'F')
+      rect(x-1,top+12,3,1,'#')
+    }
+  }
+  if (asleep) {
+    block(2,21,20,19,'G')
+    rect(3,22,18,3,'A')
+    rect(3,28,18,1,'A')
+    rect(3,36,18,1,'A')
+  }
+  if (pose==='phone' || pose==='wave') {
+    block(17,top+16,5,7,'W')
+    block(19,top+12,4,7,'F')
+    if (pose==='phone') {
+      block(17,top+10,4,8,'G')
+      rect(18,top+11,2,1,'A')
+      if (beat%2) rect(13,top+14,2,1,'B')
+    } else block(18+(beat%3)-1,top+9,5,6,'F')
+  }
+  if (pose==='yawn' || pose==='worry') {
+    block(16,top+15,5,8,'W')
+    block(13,top+(pose==='worry'?9:14),6,5,'F')
+  }
+  if (pose==='reach') {
+    block(16,top+17,6,5,'W')
+    block(19,top+14+beat%2,4,5,'F')
+  }
+  if (using && facing!=='back') {
+    const y=top+21+(beat%2)
+    block(5,y,5,4,'F')
+    block(15,y,5,4,'F')
+    if (pose==='check') {
+      block(10,y-5,5,8,'G')
+      rect(11,y-4,3,3,'A')
+    } else if (pose==='play') {
+      block(8,y-1,9,5,'D')
+      rect(10,y+1,2,1,'G')
+      rect(14,y+1,1,1,'P')
+    } else {
+      block(7,y-1,11,5,pose==='cook'?'D':'A')
+      rect(8,y-1,9,1,'T')
+      rect(10,y-2,3,1,'G')
+      const dy = [0,2,4,6,4,2][beat%6]
+      rect(15,y-3-dy,1,5,'C')
+      rect(13,y-3-dy,1,5,'C')
+      rect(12,y-3-dy,4,1,'P')
+    }
+  }
+  ctx.restore()
+}

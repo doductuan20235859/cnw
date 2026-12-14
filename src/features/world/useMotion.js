@@ -1,8 +1,9 @@
+import { navigation, lengthOf, interactionPoint, facingFor } from './navigation.js'
 import { useEffect, useRef, useState } from 'react'
 import { useGameStore } from '../../stores/gameStore.js'
 import { useStroll } from './useStroll.js'
 import { busy } from '../journey/rules.js'
-import { activityPath, changes, checkActivity, currentPlace, interpolate, perform, places, stands, travelPath } from './paths.js'
+import { planActivity, changes, checkActivity, currentPlace, interpolate, perform, places, stands, travelPath } from './paths.js'
 import alley from '../../../map/11-residential-alley.png'
 import park from '../../../map/07-neighborhood-park.png'
 
@@ -15,12 +16,15 @@ function preload(place) {
   return image.decode()
 }
 
-export function useMotion(closePanel, paused) {
+export function useMotion(closePanel, paused, reduced) {
   const [frame, setFrame] = useState(null)
   const [message, setMessage] = useState(null)
   const active = useRef(null)
   const place = useGameStore(s => currentPlace(s.run))
-  const stroll = useStroll(place, !!(paused || frame || message))
+  const home = useGameStore(s=>s.home)
+  const health = useGameStore(s=>s.farm.health)
+  const stress = useGameStore(s=>s.stress)
+  const stroll = useStroll(place, !!(paused || frame || message), { home,health,stress,reduced })
 
   useEffect(()=>() => {
     active.current?.stop()
@@ -45,9 +49,9 @@ export function useMotion(closePanel, paused) {
     closePanel()
     setMessage(null)
     const job = {
-      origin:stroll.sprite?.at || stands[place], returnPath:stroll.sprite?.returnPath,
+      origin:stroll.sprite?.at || stands[place], equipment:home.equipped,
       label, destination, seq:state().run.seq, stop:()=>{},
-      reduced:window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+      reduced,
     }
     active.current = job
     stroll.reset()
@@ -55,9 +59,18 @@ export function useMotion(closePanel, paused) {
     return job
   }
 
+  function blocked(job) {
+    end(job,{error:true,text:'Lối đi bị chắn. Hãy kiểm tra lại nội thất.'})
+  }
+
   // Only one animation can own the character. Cancelling resolves its pending step.
-  function animate(job, scene, points, duration, pose) {
+  function animate(job, scene, points, duration, pose, facing='front') {
     if (active.current !== job || !points) return Promise.resolve()
+    const distance = pose ? 0 : lengthOf(points)
+    if (!pose && distance<0.01) return Promise.resolve()
+    const tired = health<20
+    const running = !tired && !!job.destination && distance>35
+    if (!pose) duration = Math.max(250,duration ?? distance*(scene==='room'?29:24))*(tired?1.42:1)
     return new Promise(resolve=>{
       const start = performance.now()
       let raf
@@ -65,7 +78,8 @@ export function useMotion(closePanel, paused) {
       function draw(now) {
         if (active.current !== job) return resolve()
         const t = job.reduced ? 1 : Math.min(1, Math.max(0,now-start)/duration)
-        const sprite = pose ? { at:points[0], pose } : { ...interpolate(points,t), pose:'walk' }
+        const sprite = pose ? { at:points[0], pose, facing } :
+          { ...interpolate(points,t), pose:running?'run':'walk', stride:distance*t }
         setFrame({ place:scene, ...sprite, label:job.label, committed:job.committed })
         if (t === 1) resolve()
         else raf = requestAnimationFrame(draw)
@@ -99,43 +113,31 @@ export function useMotion(closePanel, paused) {
     }
     if (active.current !== job) return
     job.ready = true
-    path[0].points = fromHere(job,path[0].points)
     for (const step of path) {
-      if (job.skip) break
-      await animate(job,step.place,step.points,step.duration)
+      if (job.skip || active.current!==job) break
+      const start = step===path[0] ? job.origin : step.points[0]
+      const route = navigation(step.place,home).through(start,step.points.slice(1))
+      if (!route) return blocked(job)
+      await animate(job,step.place,route,step.duration)
     }
     if (active.current !== job) return
     state().arrive(destination,job.seq)
     end(job)
   }
 
-  function fromHere(job,points) {
-    if (!points) return points
-    const [x,y] = job.origin
-    if (job.returnPath?.length) return [job.origin,...job.returnPath,...points.slice(1)]
-    if (Math.hypot(x-points[0][0],y-points[0][1])<1) return points
-    // Use the clear aisle between the desk and dining table.
-    const via = place==='park' ? [[50,73]] : []
-    return [job.origin,...via,...points]
-  }
-
   async function visit(item, onArrival) {
     const job = begin('Đến ' + item.name.toLowerCase())
     if (!job) return
-    const left = [[36,70],[36,54],[19,54]]
-    const targets = {
-      wardrobe:[...left,[9,53]], mirror:left, dining:[[46,77]],
-      fridge:[[62,68],[76,66],[86,64],[92,62]],
-      desk:[[40,69]], shelf:left, lamp:[[38,69]], light:[...left,[6,54]],
-    }
-    const points = fromHere(job,[stands.room,...targets[item.id]])
+    const route = navigation(place,home).route(job.origin,interactionPoint(item))
+    if (!route) return blocked(job)
+    const at=route.at(-1), facing=facingFor(item)
     job.visit = ()=>{
-      if (!job.reduced) stroll.stopAt(targets[item.id])
+      if (!reduced) stroll.stopAt(at,facing)
       onArrival()
     }
-    await animate(job,place,points,points.length>4?1550:860)
+    await animate(job,place,route)
     if (active.current !== job) return
-    await animate(job,place,[points.at(-1)],300,'idle')
+    await animate(job,place,[at],350,'reach',facing)
     if (active.current !== job) return
     end(job)
     job.visit()
@@ -145,7 +147,7 @@ export function useMotion(closePanel, paused) {
     if (job.committed || active.current !== job) return
     job.committed = true
     const before = state()
-    if (before.run.seq !== job.seq || before.home.equipped.bed !== job.bed) {
+    if (before.run.seq !== job.seq || before.home.equipped !== job.equipment) {
       end(job,{ text:'Điều kiện đã thay đổi. Hãy chọn lại.' })
       return
     }
@@ -169,28 +171,32 @@ export function useMotion(closePanel, paused) {
     const job = begin(label)
     if (!job) return
     job.id = id
-    job.bed = s.home.equipped.bed
-    const path = activityPath(id,s.home)
-    // Park admission is the explicit choice to spend a turn. Travel there is free.
-    if (id === 'walk') commit(job)
-    const approach = fromHere(job,path.points || [stands[place]])
-    if (approach.length>1) await animate(job,place,approach,path.duration || 700)
-    if (path.pose==='sleep') await animate(job,place,[path.points.at(-1),path.at],350)
+    const plan = planActivity(id,place,s.home,job.origin)
+    if (!plan) return blocked(job)
+    const { path, approach, finish, at, eat, back } = plan
+    // Validate every segment before spending a turn. The only intentional
+    // crossing of a blocked footprint is getting into bed from its edge.
+    if (id==='walk') commit(job)
+    await animate(job,place,approach,path.duration)
+    if (active.current !== job) return
+    if (path.pose==='sleep') {
+      await animate(job,place,[at],220,'sit')
+      await animate(job,place,[at,path.at],380)
+    }
     if (active.current !== job) return
     commit(job)
     if (active.current !== job) return
-    await animate(job,place,path.finish,1350)
-    const at = path.at || path.finish?.at(-1) || path.points?.at(-1) || stands[place]
-    await animate(job,place,[at],path.hold,path.pose)
-    if (path.pose==='sleep') await animate(job,place,[path.at,path.points.at(-1)],350)
-    if (id === 'cook') {
-      await animate(job,place,path.points.toReversed(),880)
-      await animate(job,place,[[46,79]],950,'eat')
-    } else if (path.points && !path.finish) {
-      await animate(job,place,path.points.toReversed(),path.duration)
-    } else if (path.finish) {
-      await animate(job,place,path.finish.toReversed(),1250)
+    if (finish) await animate(job,place,finish,1600)
+    await animate(job,place,[path.at || at],path.hold,path.pose,path.facing)
+    if (path.pose==='sleep') {
+      await animate(job,place,[path.at],350,'wake')
+      await animate(job,place,[path.at,at],380)
     }
+    if (eat) {
+      await animate(job,place,eat)
+      await animate(job,place,[eat.at(-1)],1450,'eat')
+    }
+    await animate(job,place,back)
     end(job,job.result)
   }
 
