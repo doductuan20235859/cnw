@@ -163,7 +163,7 @@ test('Express + MongoDB · tài khoản, hành trình, giao dịch đồng thờ
   let slot=(await b('/journeys','POST',create,201)).save
   const endpoint='/journeys/'+slot.id
   async function storyCommand(command,action,data) {
-    const args=[action,slot.state.run.seq]
+    const args=command==='confirmPayment' ? [action] : [action,slot.state.run.seq]
     if (data!==undefined) args.push(data)
     slot=(await b(endpoint+'/commands','POST',{revision:slot.revision,command,args})).save
   }
@@ -218,6 +218,33 @@ test('Express + MongoDB · tài khoản, hành trình, giao dịch đồng thờ
   assert.equal(reload.run.life.phrases.repeat,'learned')
   assert.equal(reload.run.life.photos[0],1)
   assert.equal((await a(path)).save.state.run.life?.mentor,undefined)
+
+  await storyCommand('arrive','market')
+  const oldMoney=slot.state.farm.money
+  const purchase={revision:slot.revision,command:'fashion',args:['buy',slot.state.run.seq,'rain']}
+  await storyCommand('fashion','buy','rain')
+  await b(endpoint+'/commands','POST',purchase,409)
+  await b(endpoint+'/commands','POST',{...purchase,revision:slot.revision,args:['buy',slot.state.run.seq,'rain']},422)
+  await b(endpoint+'/commands','POST',{...purchase,revision:slot.revision,args:['buy',slot.state.run.seq,'tee',0]},400)
+  assert.equal(slot.state.farm.money,oldMoney-1200)
+  assert.equal(slot.state.bank.transactions[0].type,'clothes')
+  await storyCommand('future','goal','growth')
+  await storyCommand('arrive','classroom')
+  await storyCommand('future','skill','train')
+  await storyCommand('arrive','room')
+  await storyCommand('future','family','education')
+  const complete={command:'future',args:['ending',slot.state.run.seq,'stay'],revision:slot.revision}
+  await b(endpoint+'/commands','POST',complete,422)
+  // Seed a late-game balance in this isolated database only.
+  await Journey.updateOne({_id:slot.id},{$set:{'state.bank.debt':0,'state.bank.sent':1999999}})
+  await storyCommand('confirmPayment',{type:'family',amount:1,revision:slot.state.bank.transactions.length,balance:slot.state.farm.money})
+  await storyCommand('future','ending','stay')
+  await b(endpoint+'/commands','POST',{...complete,revision:slot.revision,args:['ending',slot.state.run.seq,'return']},422)
+  const epilogue=(await b(endpoint)).save.state
+  assert.equal(epilogue.run.challenge,false)
+  assert.equal(epilogue.run.wardrobe.top,'rain')
+  assert.equal(epilogue.run.future.ending.route,'stay')
+  assert.equal((await a(path)).save.state.run.wardrobe,undefined)
 })
 
 test('Leaderboard · xếp hạng toàn máy chủ, trùng tên, nhiều bản lưu, hòa điểm, phân trang và backfill', async (t) => {

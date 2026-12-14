@@ -1,3 +1,7 @@
+import { gameTime } from '../../../shared/features/journey/calendar.js'
+import { Forecast, Sky, WeatherLayer } from './Climate.jsx'
+import Fashion from './Fashion.jsx'
+import Future from './Future.jsx'
 import DistrictLife, { DiaryLink, LocalLife } from './DistrictLife.jsx'
 import { FestivalScene } from './Riverside.jsx'
 import { weekendChoice, weekendOpen } from '../../../shared/features/journey/life.js'
@@ -9,7 +13,7 @@ import { Outside, Preferences } from './Surroundings.jsx'
 import { useWorldSound } from './useWorldSound.js'
 import { useEffect, useRef, useState, useEffectEvent } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { ArrowRight, CalendarDays, ChevronDown, DoorOpen, FastForward, Footprints, Hand, Maximize2, Minimize2, House, MapPin, Trees, X } from 'lucide-react'
+import { ArrowRight, CalendarDays, ChevronDown, DoorOpen, FastForward, Footprints, Hand, Maximize2, Minimize2, House, MapPin, Shirt, ShoppingBag, Trees, X } from 'lucide-react'
 import { useGameStore } from '../../stores/gameStore.js'
 import { avatars } from '../../../shared/data/characters.js'
 import { yen } from '../../../shared/features/job/lotusRules.js'
@@ -113,6 +117,7 @@ export default function World({ player, links, playerPanel, welcome, classic }) 
   const s = useGameStore()
   const { run, home, farm, travel } = s
   const locked = busy(s)
+  const today = gameTime(run)
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const [dockCollapsed,setDockCollapsed] = useState(false)
@@ -176,7 +181,7 @@ export default function World({ player, links, playerPanel, welcome, classic }) 
     if (!destination) return setSheet(page)
     const work = page==='rush' || page==='load'
     const arrive = work ? ()=>open('/game/job?job=load&rush='+Number(page==='rush')) : ()=>setSheet(page)
-    const pose = (page==='practice' && destination!=='classroom') || page==='mentor' ? 'wave' : undefined
+    const pose = page==='boutique' ? 'look' : (page==='practice' && destination!=='classroom') || page==='mentor' ? 'wave' : undefined
     if (destination===place) return motion.enter(arrive,pose)
     go(destination,arrive,pose)
   }
@@ -255,7 +260,7 @@ export default function World({ player, links, playerPanel, welcome, classic }) 
   }
 
   function inspect(item) {
-    if (item.id==='wardrobe') return open('/game/home?tab=owned')
+    if (item.id==='wardrobe') return setSheet('closet')
     if (item.id==='desk') return open('/game/study')
     if (item.id==='dining' || item.id==='fridge') return setSheet('meal')
     if (Object.hasOwn(home.lights,item.id)) return s.toggleRoomLight(item.id)
@@ -287,7 +292,7 @@ export default function World({ player, links, playerPanel, welcome, classic }) 
     }
     navigate('/',{replace:true})
   }
-  const actor = <Actor onStep={sound.onStep} reduced={reduced} avatar={player.avatarId} frame={sprite} place={scene} stand={stands[scene]} message={message}/>
+  const actor = <Actor outfit={run.wardrobe} onStep={sound.onStep} reduced={reduced} avatar={player.avatarId} frame={sprite} place={scene} stand={stands[scene]} message={message}/>
   const title = run.ending?'Kết thúc':run.closing?'Chốt tuần':run.shift?'Ca làm việc':travel.active?'Chuyến đi':
     links.find(l=>pathname.startsWith(l.path))?.title || 'Hành trình'
   const walkError = service(s,'walk',undefined,true).error
@@ -301,14 +306,16 @@ export default function World({ player, links, playerPanel, welcome, classic }) 
           <Stats player={player} welcome={welcome} onClick={()=>{if (!frame) setSheet('stats')}}/>
           <button className="map-box map-calendar" disabled={!!frame} onClick={()=>setSheet('schedule')}>
             {weekendOpen(run) && !weekendChoice(run) && <span className="life-alert" aria-label="Đang có hội cuối tuần">!</span>}
-            <strong>{places[scene]}</strong><small><CalendarDays size={13}/> Tuần {run.week} · {run.left}/20 lượt</small>
+            <strong>{places[scene]}</strong>
+            <span className="osaka-chip">{today.weekday} {today.short} · {today.hour}h <Sky sky={today.sky} size={14}/> {today.temperature}°</span>
+            <small><CalendarDays size={13}/> Tuần {run.week} · {run.left}/20 lượt</small>
           </button>
           {exitButton}
         </header>
         <section className="map-scene" data-moving={!!frame} aria-label={places[scene]}>
           <div className="map-camera">
           <div className="map-art" onClick={walkOnMap} style={{'--actor-width':site.approach?site.scale+'cqh':undefined}} inert={!!frame} data-reduced={reduced}
-            data-light={run.left<=4?'evening':run.left<=9?'late':'day'}>
+            data-light={today.light}>
             {scene==='room' ? <RoomScene home={home} onInteract={interact}>
               {run.firstShift?.card==='wall' && <ShiftCard open={readStory}/>}
               {actor}
@@ -320,7 +327,8 @@ export default function World({ player, links, playerPanel, welcome, classic }) 
                 {actor}</>}
             {motion.target && !frame && <span className="map-target" aria-hidden="true"
               style={{left:motion.target[0]+'%',top:motion.target[1]+'%'}}/>}
-            {['room','park'].includes(scene) && !cover && <div className="petals" aria-hidden="true">
+            {!cover && <WeatherLayer scene={scene} sky={today.sky} season={today.season}/>}
+            {today.season==='Xuân' && ['room','park'].includes(scene) && !cover && <div className="petals" aria-hidden="true">
               {[0,1,2,3,4,5,6,7].map(n=><i key={n} style={{'--p':n}}/>)}
             </div>}
           </div>
@@ -330,6 +338,8 @@ export default function World({ player, links, playerPanel, welcome, classic }) 
             <button className="map-zoom" onClick={()=>setOverview(!overview)} aria-label={overview?'Toàn màn hình':'Xem toàn cảnh'}>{overview?<Maximize2/>:<Minimize2/>}</button>
             {reduced && <button onClick={()=>{setOverview(false);setReduced(false)}}><Footprints/> Bật chuyển động</button>}
             {!cover && <LocalLife place={scene} run={run} visit={visitLife}/>}
+            {scene==='room' && <button onClick={()=>setSheet('closet')}><Shirt/> Tủ đồ</button>}
+            {scene==='market' && !cover && <button className="map-action" onClick={()=>visitLife('boutique','market')}><ShoppingBag/> Tiệm thời trang</button>}
             <ShiftMarker place={scene} story={run.firstShift} open={readStory}/>
             {scene==='room' && <button onClick={()=>setSheet('places')}><DoorOpen/> Ra ngoài</button>}
             {scene==='park' && !cover && <button onClick={()=>setSheet('walk')}><Footprints/> Đi bộ</button>}
@@ -362,12 +372,16 @@ export default function World({ player, links, playerPanel, welcome, classic }) 
           </div>}
         <StressNotice/>
       </Dialog>}
-      {sheet && !panel && !frame && <Dialog size={sheet==='places'?'atlas-panel':''} title={{
+      {sheet && !panel && !frame && <Dialog size={sheet==='places'?'atlas-panel':['boutique','closet'].includes(sheet)?'fashion-panel':''} title={{
+        boutique:'Tiệm thời trang · Namba',closet:'Tủ đồ của bạn',future:'Ngã rẽ tương lai',
         ...diaryPages,story:'Ca đầu tiên ở Osaka',memories:'Kỷ niệm du lịch',order:'Xác nhận món',service:site.button,learn:'Học tiếng Nhật',station:'Du lịch',budget:'Ngân sách',stats:'Hồ sơ',schedule:'Lịch tuần',places:'Khu phố · Miễn phí',walk:'Đi bộ công viên',meal:'Bữa ăn'}[sheet]} close={closePanel}>
         {sheet==='stats' && <>{playerPanel}
           <Preferences fps={fps} setFps={setFps} reduced={reduced} setReduced={setReduced} {...sound}/>
         </>}
-        {sheet==='schedule' && <><ShiftGoal open={readStory}/><DiaryLink run={run} visit={visitLife}/><Schedule/></>}
+        {sheet==='future' && <Future visit={visitLife} close={closePanel}/>}
+        {['closet','boutique'].includes(sheet) && <Fashion key={sheet} shop={sheet==='boutique'} today={today} visit={visitLife}
+          avatar={player.avatarId} furniture={()=>open('/game/home?tab=owned')}/>}
+        {sheet==='schedule' && <><Forecast today={today} visit={visitLife}/><ShiftGoal open={readStory}/><DiaryLink run={run} visit={visitLife}/><Schedule/></>}
         {Object.hasOwn(diaryPages,sheet) && <DistrictLife key={sheet} page={sheet} visit={visitLife} avatar={player.avatarId} act={act}/>}
         {sheet==='story' && <FirstShift visit={visitStory} home={storyHome} close={closePanel}/>}
         {sheet==='places' && <Destinations place={place} go={go}/>}

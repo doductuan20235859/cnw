@@ -1,3 +1,5 @@
+import { dress } from './features/journey/fashion.js'
+import { decide } from './features/journey/future.js'
 import { lifeAction, recordLoad } from './features/journey/life.js'
 import { firstShiftAction, finishFirstShift } from './features/journey/firstShift.js'
 import { district } from './features/journey/district.js'
@@ -45,15 +47,21 @@ export function lotusActions(set, get) {
     }
   }
 
-  const updateStudy = fn => { if (!busy(get())) set(fn) }
-
-  return {
-    districtLife: (action, seq, value) => {
-      const patch = lifeAction(get(), action, seq, value)
+  function applyChoice(rule) {
+    return (action,seq,value)=>{
+      const patch=rule(get(),action,seq,value)
       if (!patch) return false
       set(patch)
       return true
-    },
+    }
+  }
+
+  const updateStudy = fn => { if (!busy(get())) set(fn) }
+
+  return {
+    districtLife: applyChoice(lifeAction),
+    fashion: applyChoice(dress),
+    future: applyChoice(decide),
     firstShift: (action, seq) => {
       const patch = firstShiftAction(get(), action, seq)
       if (!patch) return false

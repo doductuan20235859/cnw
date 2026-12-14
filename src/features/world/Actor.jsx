@@ -4,7 +4,7 @@ import { paint } from './sprite.js'
 
 const icons = {study:'あ',lift:'↑',sing:'♪',wash:'≈',pray:'☆',relax:'♨',sleep:'Zz',wake:'☀',phone:'♪',check:'♫',yawn:'Zz',tired:'…',worry:'!',wave:'♪',look:'✦',cook:'♨',eat:'♡',play:'♪',sit:'…'}
 
-export default function Actor({ avatar, frame, place, stand, message, npc=false, reduced=false, onStep }) {
+export default function Actor({ avatar, outfit, frame, place, stand, message, npc=false, reduced=false, onStep }) {
   const ref = useRef(null)
   const { pose='idle', facing='front', at=stand, track } = frame || {}
   const walking = pose==='walk' || pose==='run'
@@ -40,7 +40,7 @@ export default function Actor({ avatar, frame, place, stand, message, npc=false,
       if (lastBeat===beat && direction===facing) return
       if (direction!==facing) actor.dataset.facing=facing
       if (lastBeat!=null && Math.floor(lastBeat/6)!==Math.floor(beat/6)) onStep?.(place,Math.floor(beat/6))
-      paint(ctx,avatar,pose,facing,beat%12)
+      paint(ctx,avatar,pose,facing,beat%12,outfit)
       direction=facing
       lastBeat=beat
     }
@@ -51,13 +51,13 @@ export default function Actor({ avatar, frame, place, stand, message, npc=false,
       actor.dataset.facing=facing
       let beat=0
       function still() {
-        paint(ctx,avatar,pose,facing,beat++%24)
+        paint(ctx,avatar,pose,facing,beat++%24,outfit)
         if (!reduced && pose!=='sleep') stop=visibleDelay(pose==='idle'?145:130,still)
       }
       still()
     }
     return ()=>{ observer.disconnect(); stop?.() }
-  },[avatar,pose,facing,walking,track,reduced,npc,onStep,place,x,y])
+  },[avatar,outfit,pose,facing,walking,track,reduced,npc,onStep,place,x,y])
   const icon = message?.error?'!':message?'✓':icons[pose] || '•••'
   return <div className={'pixel-actor actor-'+place+' pose-'+pose+(npc?' passerby':'')} aria-hidden="true">
     <canvas width="24" height="40" ref={ref}/>

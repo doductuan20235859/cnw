@@ -23,12 +23,13 @@ export function FestivalScene({ run, reduced }) {
 function Snapshot({ week, avatar }) {
   const theme = themeFor(week)
   const event = festivals[theme]
+  const outfit=useGameStore(s=>s.run.life?.photoOutfits?.[theme])
   return <figure className="river-print">
     <div className="river-image"><div className="river-scene" data-theme={theme}>
       <img src={art.river} alt={event.title+' bên bờ sông'}/>
       <Garland theme={theme}/>
       <Actor avatar="neighbor" place="river" npc reduced frame={{at:[36,54],pose:'wave'}}/>
-      <Actor avatar={avatar} place="river" npc reduced frame={{at:[30,54],pose:'wave'}}/>
+      <Actor avatar={avatar} outfit={outfit} place="river" npc reduced frame={{at:[30,54],pose:'wave'}}/>
     </div></div>
     <figcaption><strong>Tuần {week} · {event.title}</strong>{event.caption}</figcaption>
   </figure>

@@ -1,0 +1,99 @@
+.map-calendar .osaka-chip {
+  display:flex; align-items:center; justify-content:center; gap:4px; color:#ffd17a; font-size:13px;
+}
+.osaka-air { position:absolute; inset:0; pointer-events:none; overflow:hidden; z-index:210; }
+.osaka-air[data-room=true] { inset:7% 29% 66%; z-index:1; }
+.osaka-air[data-season="Đông"] { background:#b9dcff17; }
+.osaka-air[data-season="Thu"] { background:#ef8c291c; }
+.osaka-air[data-season="Hạ"] { background:#ffdf7120; }
+.osaka-air[data-sky=cloud] { background:#434c6a24; }
+.osaka-air:is([data-sky=rain],[data-sky=snow]) { background:#253a5a40; }
+.osaka-air:is([data-sky=rain],[data-sky=snow])::before {
+  content:""; position:absolute; inset:-80px 0; opacity:.58;
+  background-image:radial-gradient(ellipse 1px 7px at 14px 12px,#dfefff 70%,transparent 80%),
+    radial-gradient(ellipse 1.3px 5px at 48px 38px,#fff 70%,transparent 80%);
+  background-size:65px 70px,89px 70px;
+  animation:osaka-rain .58s linear infinite;
+}
+.osaka-air[data-sky=snow]::before {
+  opacity:.9; background-image:radial-gradient(circle at 14px 12px,white 1.8px,transparent 2.5px),
+    radial-gradient(circle at 45px 38px,white 1px,transparent 2px);
+  animation-duration:3.4s;
+}
+@keyframes osaka-rain { to { transform:translateY(70px); } }
+.map-art[data-reduced=true] .osaka-air::before { animation:none; }
+.osaka-forecast,.osaka-shop { display:grid; gap:10px; line-height:1.4; color:#422c22; }
+.osaka-forecast { margin-bottom:14px; }
+.osaka-forecast p,.osaka-shop p { margin:0; font-size:.94rem; }
+.osaka-forecast .life-links,.osaka-shop .life-links { margin-top:0; }
+.osaka-now,.osaka-shop header {
+  display:flex; align-items:center; gap:12px; padding:12px; background:#214e49;
+  color:#fff8d6; border:4px double #e3c27c;
+}
+.osaka-now div { display:grid; gap:2px; }
+.osaka-now svg { color:#ffda76; flex-shrink:0; }
+.osaka-now span { font-size:.92rem; }
+.osaka-week,.osaka-dates { display:grid; gap:3px; grid-template-columns:repeat(7,minmax(0,1fr)); }
+.osaka-forecast button,.osaka-shop button {
+  cursor:pointer; font:inherit; color:inherit; background:#fff5d8;
+  border:2px solid #a6784f; border-radius:5px; font-weight:700; padding:8px;
+}
+.osaka-forecast button:is(:hover,:focus-visible),.osaka-shop button:hover:enabled { outline:2px solid #b36e40; }
+.osaka-forecast button:disabled,.osaka-shop button:disabled { cursor:default; opacity:.62; }
+.osaka-week button { display:grid; justify-items:center; gap:3px; padding:6px 0; font-size:.84rem; }
+.osaka-week button span { font-weight:500; }
+.osaka-week button[aria-pressed=true],.osaka-dates [data-now=true],.osaka-step button[aria-pressed=true],
+.osaka-shop .buy,.osaka-tabs button[aria-pressed=true] { background:#255e4e; border-color:#193932; color:white; }
+.osaka-forecast summary { cursor:pointer; font-weight:bold; color:#306350; }
+.osaka-month { margin-block:8px; }
+.osaka-month > div:first-child { display:flex; gap:6px; justify-content:space-between; margin-bottom:7px; }
+.osaka-month button { display:flex; align-items:center; }
+.osaka-dates { text-align:center; }
+.osaka-dates > * { padding:4px; border-radius:4px; }
+.osaka-dates [data-before=true] { opacity:.4; }
+.osaka-dates b { color:#894829; }
+.map-panel.fashion-panel { width:min(560px,96vw); }
+.osaka-shop header { justify-content:space-between; padding:7px 12px; }
+.osaka-shop header span { display:flex; align-items:center; gap:5px; }
+.osaka-fit { display:grid; grid-template-columns:minmax(108px,35%) 1fr; gap:14px; }
+.osaka-fit > div,.osaka-final { display:grid; align-content:center; gap:7px; }
+.osaka-fit small,.osaka-shop small { font-size:.87rem; }
+.osaka-shop .osaka-mirror {
+  position:relative; display:grid; place-items:center; min-height:154px; padding:9px;
+  background:linear-gradient(120deg,#fff7 17%,transparent 17% 24%,#fff6 24% 29%,transparent 29%),
+    linear-gradient(#a6cac4,#dbeddb 77%,#ae7d54 77% 80%,#daa875 80%);
+  border:5px double #553129;
+}
+.osaka-mirror canvas { image-rendering:pixelated; width:74px; height:auto; }
+.osaka-mirror svg { position:absolute; top:7px; right:5px; }
+.osaka-rack,.osaka-tabs { display:grid; gap:6px; grid-template-columns:repeat(2,minmax(0,1fr)); }
+.osaka-rack button { display:flex; align-items:center; gap:7px; text-align:left; font-size:.92rem; padding:7px; }
+.osaka-rack button[aria-pressed=true] { background:#dff0db; border-color:#24614b; }
+.osaka-rack i { width:18px; height:24px; border:2px solid #493731; flex:none; box-shadow:inset 0 -5px #0002; }
+.osaka-rack span { display:grid; flex:1; }
+.osaka-rack small { font-weight:500; }
+.osaka-shop .life-links button { justify-content:center; font-size:.93rem; }
+.osaka-step { display:grid; gap:6px; }
+.osaka-future progress { width:100%; accent-color:#29664b; }
+.osaka-final img { width:100%; max-height:210px; object-fit:cover; border:4px double #7d482d; }
+.osaka-final h3 { margin:0; }
+@media(max-width:740px) {
+  .map-head .map-calendar { top:40px; bottom:auto; }
+  .map-calendar .osaka-chip { font-size:11px; gap:3px; }
+  .map-frame .map-local { top:calc(114px + env(safe-area-inset-top)); }
+}
+@media(max-width:440px) {
+  .osaka-forecast,.osaka-shop { gap:7px; font-size:.9rem; }
+  .osaka-fit { gap:8px; }
+  .osaka-rack button { padding:5px; gap:4px; }
+  .osaka-rack i { width:12px; }
+  .osaka-fit small,.osaka-shop small { font-size:.79rem; }
+  .osaka-week button { font-size:.74rem; }
+}
+.map-art:has(.osaka-air[data-season="Đông"]) .map-backdrop { filter:saturate(.72) brightness(1.04); }
+.map-art:has(.osaka-air[data-season="Thu"]) .map-backdrop { filter:sepia(.19) saturate(1.1); }
+.osaka-air[data-sky=rain]::before { transform-origin:center; animation-name:osaka-shower; inset:-80px -12%; }
+@keyframes osaka-shower {
+  from { transform:skewX(-9deg); }
+  to { transform:skewX(-9deg) translateY(70px); }
+}

@@ -73,9 +73,11 @@ export function lifeAction(s, action, seq, value) {
     // Remember one picture per theme. A visit has exactly the regular river cost,
     // even when stress is already zero or the visit crosses into a new week.
     const photos={ ...life.photos, [theme]:week }
+    const {top='basic',bottom='regular'}=run.wardrobe??{}
+    const photoOutfits={ ...life.photoOutfits, [theme]:{top,bottom} }
     const patch=s.stress>0 ? service(s,'river').patch : advance(s,{},services.river[4],services.river[0])
     if (!patch) return
-    return { ...patch, run:{ ...patch.run, life:{ ...life, photos, weekend:{week,choice:'river'} } } }
+    return { ...patch, run:{ ...patch.run, life:{ ...life, photos, photoOutfits, weekend:{week,choice:'river'} } } }
   }
   const scene=conversations.find(c=>c.id===action)
   if (!scene || ![0,1].includes(value)) return

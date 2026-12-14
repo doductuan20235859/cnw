@@ -1,3 +1,5 @@
+import { clothes } from '../../../shared/features/journey/fashion.js'
+
 // Each character is drawn on a 24 × 40 pixel grid. The bottom centre is the
 // foot anchor, including on stairs and bends. Limb offsets follow the twelve poses of each stride.
 const front = [
@@ -54,7 +56,7 @@ const shirt = [
   '  #CCCCCCCC#',
   '  ##########',
 ]
-export function paint(ctx, avatar, pose, facing, beat) {
+export function paint(ctx, avatar, pose, facing, beat, outfit) {
   const girl = avatar==='linh' || avatar==='visitor'
   const neighbor = avatar==='neighbor'
   const palette = { '#':'#251923',H:girl?'#422337':'#162040',B:girl?'#733849':'#244680',
@@ -63,6 +65,10 @@ export function paint(ctx, avatar, pose, facing, beat) {
     D:'#3b384a', N:'#59566c', A:'#fff9e7', G:'#72b3a0' }
   if (neighbor) Object.assign(palette,{H:'#473832',B:'#866753',L:'#c2936f',C:'#174945',T:'#388278',W:'#7ac0ac'})
   if (avatar==='visitor') Object.assign(palette,{H:'#29202c',B:'#523544',L:'#76444a',C:'#323f70',T:'#6474ae',W:'#abbce5'})
+  const jacket=clothes[outfit?.top], pants=clothes[outfit?.bottom]
+  const style=jacket?.style
+  if (jacket?.colors) [palette.C,palette.T,palette.W]=jacket.colors
+  if (pants?.colors) [palette.D,palette.N]=pants.colors
   ctx.clearRect(0,0,24,40)
   ctx.save()
   if (facing === 'left') { ctx.translate(24,0); ctx.scale(-1,1) }
@@ -103,6 +109,8 @@ export function paint(ctx, avatar, pose, facing, beat) {
     const shoeX=x+(profile?0:sign)
     block(x,y,6,39-y-raise,'D')
     if (sign>0 || !profile) rect(x+1,y+1,2,sitting?2:5,'N')
+    if (pants?.style==='shorts' && !sitting) rect(x+1,31,4,Math.max(0,5-raise),'F')
+    if (pants?.style==='stripe' && !sitting) rect(x+(sign<0?1:4),29,1,7-raise,'A')
     block(shoeX,36-raise,7,4,'C')
     rect(shoeX+1,38-raise,5,1,'A')
     rect(shoeX+3,37-raise,2,1,'T')
@@ -119,11 +127,27 @@ export function paint(ctx, avatar, pose, facing, beat) {
     rect(17,19,2,4,'B')
   }
   stamp(shirt,5,top+16)
-  if (girl) block(5,top+24,14,5,'D')
+  if (girl && !pants?.colors) block(5,top+24,14,5,'D')
+  if (style==='tee' || style==='knit') {
+    rect(8,top+20,8,1,'A')
+    rect(8,top+22,8,1,style==='tee'?'T':'A')
+  }
+  if (style==='coat' || style==='rain' || style==='jacket') {
+    block(5,top+18,14,style==='coat'?12:10,'W')
+    rect(6,top+25,12,2,'T')
+    if (facing!=='back') {
+      rect(profile?16:11,top+18,1,9,'C')
+      for (const offset of [20,23,26]) rect(profile?15:12,1+top+offset,1,1,'A')
+    }
+  }
+  if (style==='polo' && facing!=='back') {
+    rect(9,top+18,6,2,'A')
+    rect(11,top+19,2,3,'C')
+  }
   function arm(x,y) {
     block(x,y+6,4,5,'F')
     block(x,y,4,8,'W')
-    rect(x+1,y+5,2,2,'T')
+    rect(x+1,y+5,2,2,style==='tee' || style==='polo'?'F':'T')
   }
   if (profile) arm(10-swing,top+18-Math.abs(swing))
   else {
@@ -160,6 +184,20 @@ export function paint(ctx, avatar, pose, facing, beat) {
       rect(x,top+10,1,3,'F')
       rect(x-1,top+12,3,1,'#')
     }
+  }
+  if (!asleep && (style==='coat' || style==='knit')) {
+    block(6,top+16,12,4,'A')
+    rect(7,top+18,10,1,'T')
+    if (facing!=='back') block(8,top+18,4,6,'A')
+  }
+  if (!asleep && style==='rain') {
+    block(3,top+1,18,6,'W')
+    rect(6,top,12,2,'C')
+    rect(7,top+1,10,2,'W')
+    rect(2,top+5,20,2,'T')
+    rect(3,top+7,2,9,'W')
+    if (!profile) rect(19,top+7,2,9,'W')
+    if (facing==='back') block(4,top+5,16,11,'W')
   }
   if (asleep) {
     block(2,21,20,19,'G')

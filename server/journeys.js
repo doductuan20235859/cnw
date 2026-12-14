@@ -72,7 +72,10 @@ journeys.put('/:id/player', async (req,res)=>{
   return commit(req,res,{player})
 })
 
+const choice = args=>args.length===3 && string(args[0]) && integer(args[1]) && string(args[2])
 const checks = {
+  fashion: choice,
+  future: choice,
   districtLife: args=>args.length===3 && string(args[0]) && integer(args[1]) && (integer(args[2]) || string(args[2])),
   firstShift: args=>args.length===2 && string(args[0]) && integer(args[1]),
   arrive: ([place,seq])=>string(place) && integer(seq),
