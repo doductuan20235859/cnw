@@ -1,5 +1,5 @@
 import { ConfirmAction, Destinations } from './District.jsx'
-import { district, servicesAt, vendorFor } from './district.js'
+import { district, servicesAt, vendorFor } from '../../../shared/features/journey/district.js'
 import { interactionPoint } from './navigation.js'
 import { Outside, Preferences } from './Surroundings.jsx'
 import { useWorldSound } from './useWorldSound.js'
@@ -7,11 +7,11 @@ import { useEffect, useLayoutEffect, useRef, useState, useEffectEvent } from 're
 import { useLocation, useNavigate } from 'react-router-dom'
 import { ArrowRight, CalendarDays, DoorOpen, FastForward, Footprints, Hand, Maximize2, Minimize2, House, MapPin, Trees, X } from 'lucide-react'
 import { useGameStore } from '../../stores/gameStore.js'
-import { avatars } from '../../data/characters.js'
-import { yen } from '../job/lotusRules.js'
-import { japanesePoints } from '../study/studyProgress.js'
+import { avatars } from '../../../shared/data/characters.js'
+import { yen } from '../../../shared/features/job/lotusRules.js'
+import { japanesePoints } from '../../../shared/features/study/studyProgress.js'
 import { PlayArea, Schedule } from '../journey/Journey.jsx'
-import { busy, service } from '../journey/rules.js'
+import { busy, service } from '../../../shared/features/journey/rules.js'
 import { TravelCabinet } from '../travel/Decoration.jsx'
 import { StressNotice } from '../stress/StressMeter.jsx'
 import RoomScene from '../home/RoomScene.jsx'
@@ -75,7 +75,7 @@ function Dock({ links, open, place }) {
     event.preventDefault()
     event.currentTarget.children[(selected+d+links.length)%links.length].focus()
   }
-  return <nav role="toolbar" aria-label="Chức năng" className="map-dock map-box" onKeyDown={move}>
+  return <nav role="toolbar" aria-label="Chức năng" className="map-dock map-box" style={{'--dock-count':links.length}} onKeyDown={move}>
     {links.map(({path,title,icon:Icon},i)=><button key={path} aria-label={title}
       tabIndex={selected===i?0:-1} onFocus={()=>setSelected(i)}
       data-current={path==='/game/'+district[place].action} onClick={()=>open(path)}>
@@ -186,7 +186,7 @@ export default function World({ player, links, playerPanel, welcome, classic }) 
     if (document.querySelector('dialog[open]') || event.target.closest?.('input,textarea,select,[contenteditable]')) return
     if (frame && event.key==='Escape') { cancel(); return }
     if (panel || sheet || frame || detail) return
-    if (/^[1-6]$/.test(event.key)) {
+    if (/^[1-9]$/.test(event.key) && Number(event.key)<=links.length) {
       event.preventDefault()
       choose(links[Number(event.key)-1].path)
     }
@@ -226,6 +226,11 @@ export default function World({ player, links, playerPanel, welcome, classic }) 
     setExit(true)
   }
   function leave() {
+    if (s.pending) return setWarning('Đang lưu hành trình. Hãy chờ đồng bộ xong.')
+    if (s.cloudUser) {
+      if (!s.cloudVersion || s.syncBlocked) return setWarning('Chưa xác minh được bản lưu trên máy chủ.')
+      return navigate('/',{replace:true})
+    }
     // Verify both local keys. A failed write must leave a playable session.
     try {
       const saved = JSON.parse(localStorage.getItem(useGameStore.persist.getOptions().name))?.state
@@ -293,8 +298,8 @@ export default function World({ player, links, playerPanel, welcome, classic }) 
         </section>
         <footer className="map-foot">
           {frame ? <div className="map-running map-box"><strong role="status">{frame.label}</strong>
-            {!frame.committed && <button onClick={cancel}>Hủy</button>}
-            <button onClick={skip}><FastForward size={16}/> Bỏ qua</button></div> :
+            {!s.pending && !frame.committed && <button onClick={cancel}>Hủy</button>}
+            <button disabled={!!s.pending} onClick={skip}><FastForward size={16}/> {s.pending?'Đang lưu…':'Bỏ qua'}</button></div> :
             <Dock links={links} open={choose} place={place}/>}
         </footer>
       </main>
@@ -338,8 +343,8 @@ export default function World({ player, links, playerPanel, welcome, classic }) 
         </div>}
       </Dialog>}
       {detail && <div className="room-page"><RoomDialog item={detail} player={player} home={home} farm={farm}
-        onClose={()=>setDetail(null)} onChange={(item,action)=>{
-          const result = s.changeFurniture(item.id,action)
+        onClose={()=>setDetail(null)} onChange={async (item,action)=>{
+          const result = await s.changeFurniture(item.id,action)
           setMessage({text:result.error || 'Đã cập nhật nội thất'})
           setDetail(null)
         }}/></div>}
@@ -350,7 +355,7 @@ export default function World({ player, links, playerPanel, welcome, classic }) 
             'Tiến trình đã ghi sẽ được giữ lại. Bài tập, ca thử và dữ liệu chưa xác nhận có thể mất.':'Tiếp tục từ địa điểm đã đến gần nhất.'}</p>
           {warning && <p role="alert">{warning}</p>}
           <button onClick={()=>setExit(false)}>Tiếp tục chơi</button>
-          <button onClick={leave}>Về menu <DoorOpen/></button>
+          <button disabled={!!s.pending} onClick={leave}>{s.pending?'Đang lưu…':'Về menu'} <DoorOpen/></button>
           {!locked && !route && <button onClick={classic}>Dùng giao diện cũ</button>}
         </div>
       </Dialog>}

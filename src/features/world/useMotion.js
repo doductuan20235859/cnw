@@ -1,9 +1,9 @@
-import { district } from './district.js'
+import { district } from '../../../shared/features/journey/district.js'
 import { navigation, lengthOf, interactionPoint, facingFor } from './navigation.js'
 import { useEffect, useRef, useState } from 'react'
 import { useGameStore } from '../../stores/gameStore.js'
 import { useStroll } from './useStroll.js'
-import { busy } from '../journey/rules.js'
+import { busy } from '../../../shared/features/journey/rules.js'
 import { planActivity, changes, checkActivity, currentPlace, interpolate, perform, places, stands, travelPath } from './paths.js'
 // Vite emits URLs at build time. The browser fetches only the selected route.
 const files=import.meta.glob(['../../../map/*.png','!../../../map/01-*.png'],{eager:true,query:'?url',import:'default'})
@@ -101,11 +101,22 @@ export function useMotion(closePanel, paused, reduced, overview) {
     if (!path.length) return
     const job = begin('Đến ' + places[destination], destination)
     if (!job) return
-    function unavailable() {
-      if (active.current !== job) return
+    async function saveArrival() {
+      job.saving=true
+      const saved=await state().arrive(destination,job.seq)
+      job.saving=false
+      if (active.current!==job) return false
+      if (!saved || currentPlace(state().run)!==destination) {
+        end(job,{error:true,text:state().syncError || 'Không lưu được vị trí. Hãy thử lại.'})
+        return false
+      }
+      return true
+    }
+    async function unavailable() {
+      if (active.current !== job || job.saving) return
       // Always allow the return journey, even if an outdoor image is offline.
       if (destination==='room') {
-        state().arrive('room',job.seq)
+        if (!await saveArrival()) return
         end(job,{ text:'Đã về phòng. Bỏ qua cảnh không tải được.' })
       } else end(job,{ error:true, text:'Không tải được cảnh. Bạn vẫn ở ' + places[place] + '.' })
     }
@@ -119,7 +130,7 @@ export function useMotion(closePanel, paused, reduced, overview) {
     } finally {
       clearTimeout(timeout)
     }
-    if (active.current !== job) return
+    if (active.current !== job || job.saving) return
     job.ready = true
     for (const step of path) {
       if (job.skip || active.current!==job) break
@@ -140,7 +151,7 @@ export function useMotion(closePanel, paused, reduced, overview) {
       if (!job.skip) await animate(job,destination,[route.at(-1)],900,site.pose)
     }
     if (active.current!==job) return
-    state().arrive(destination,job.seq)
+    if (!await saveArrival()) return
     end(job)
     if (currentPlace(state().run)!==destination || busy(state())) return
     if (inside && !reduced) stroll.stopAt(site.approach.at(-1),'back',destination)
@@ -183,7 +194,7 @@ export function useMotion(closePanel, paused, reduced, overview) {
     job.visit()
   }
 
-  function commit(job) {
+  async function commit(job) {
     if (job.committed || active.current !== job) return
     job.committed = true
     const before = state()
@@ -191,9 +202,12 @@ export function useMotion(closePanel, paused, reduced, overview) {
       end(job,{ text:'Điều kiện đã thay đổi. Hãy chọn lại.' })
       return
     }
-    const result = perform(before,job.id)
+    job.saving=true
+    const result = await perform(before,job.id)
+    job.saving=false
+    if (active.current!==job) return
     if (!result || result.error) {
-      end(job,{ text:result?.error || 'Chưa thể thực hiện.' })
+      end(job,{ error:true, text:result?.error || state().syncError || 'Chưa thể thực hiện.' })
       return
     }
     // The on-map receipt replaces the separate popup used in full-screen menus.
@@ -216,7 +230,7 @@ export function useMotion(closePanel, paused, reduced, overview) {
     const { path, approach, finish, at, eat, back } = plan
     // Validate every segment before spending a turn. The only intentional
     // crossing of a blocked footprint is getting into bed from its edge.
-    if (id==='walk') commit(job)
+    if (id==='walk') await commit(job)
     await animate(job,place,approach,path.duration)
     if (active.current !== job) return
     if (path.pose==='sleep') {
@@ -226,7 +240,7 @@ export function useMotion(closePanel, paused, reduced, overview) {
     if (active.current !== job) return
     if (id.startsWith('food:')) await animate(job,place,[at],480,'reach','back')
     if (active.current !== job) return
-    commit(job)
+    await commit(job)
     if (active.current !== job) return
     if (finish) await animate(job,place,finish,1600)
     await animate(job,place,[path.at || at],path.hold,path.pose,path.facing)
@@ -242,9 +256,9 @@ export function useMotion(closePanel, paused, reduced, overview) {
     end(job,job.result)
   }
 
-  function skip() {
+  async function skip() {
     const job = active.current
-    if (!job) return
+    if (!job || job.saving) return
     if (job.visit) {
       end(job)
       job.visit()
@@ -252,13 +266,13 @@ export function useMotion(closePanel, paused, reduced, overview) {
       job.skip = true
       if (job.ready) job.stop()
     } else {
-      commit(job)
+      await commit(job)
       end(job,job.result)
     }
   }
   function cancel() {
     const job = active.current
-    if (job) end(job,job.result)
+    if (job && !job.saving) end(job,job.result)
   }
   return { place, frame, stroll:stroll.sprite, walkTo, target:stroll.target, visit, enter, go, act, skip, cancel, message, setMessage }
 }

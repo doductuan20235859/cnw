@@ -2,7 +2,7 @@ import { BriefcaseBusiness, Hammer } from 'lucide-react'
 import ActionCard from '../../components/game/ActionCard.jsx'
 import ModuleHeading from '../../components/game/ModuleHeading.jsx'
 import Card from '../../components/ui/Card.jsx'
-import { jobs } from '../../data/initialState.js'
+import { jobs } from '../../../shared/data/initialState.js'
 import { useGameStore } from '../../stores/gameStore.js'
 import { yen } from '../../utils/format.js'
 

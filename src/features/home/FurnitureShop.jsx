@@ -1,11 +1,11 @@
 import { useGameStore } from '../../stores/gameStore.js'
-import { reserve, target } from '../journey/rules.js'
+import { reserve, target } from '../../../shared/features/journey/rules.js'
 import { useState } from 'react'
 import { ArrowUp, Check, Coins } from 'lucide-react'
-import { yen } from '../job/lotusRules.js'
-import { byId, categories, furniture } from './homeRules.js'
+import { yen } from '../../../shared/features/job/lotusRules.js'
+import { byId, categories, furniture } from '../../../shared/features/home/homeRules.js'
 import { TravelCabinet } from '../travel/Decoration.jsx'
-import { stressConfig } from '../stress/stressConfig.js'
+import { stressConfig } from '../../../shared/features/stress/stressConfig.js'
 
 export default function FurnitureShop({ home, money, mode, onChange, onRoom }) {
   const s = useGameStore()

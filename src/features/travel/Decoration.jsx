@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useGameStore } from '../../stores/gameStore.js'
 import { Art, Photo } from './Artwork.jsx'
-import { getGift, slots } from './destinations.js'
+import { getGift, slots } from '../../../shared/features/travel/destinations.js'
 
 function souvenirs(travel) {
   return [...travel.gifts.map(getGift), ...travel.album.map(photo => ({ ...photo, slot: 'wall' }))]

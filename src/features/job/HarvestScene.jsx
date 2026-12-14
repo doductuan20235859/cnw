@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import walkSheet from '../../../library/pulse-everyday-streets-16x16/npc/npc1_right_sheet.png'
-import { roots } from './lotusRules.js'
+import { roots } from '../../../shared/features/job/lotusRules.js'
 
 const W = 272
 const H = 110

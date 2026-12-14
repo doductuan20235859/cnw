@@ -15,6 +15,17 @@ export const saveDraft = async (draft, version) => (await api.put('/save', { dra
 export const submitCommand = async (command, value, version) => (await api.post('/save/command', { command, value, ...version })).data.save
 export const deleteSave = (version) => api.delete('/save', { data: version })
 
+export const listJourneys = async () => (await api.get('/journeys')).data.slots
+export const getJourney = async id => (await api.get('/journeys/'+id)).data.save
+export const createJourney = async (player,challenge) => (await api.post('/journeys',{player,challenge})).data.save
+export const editPlayer = async ({id,revision},player) => (await api.put('/journeys/'+id+'/player',{revision,player})).data.save
+export const selectJourney = async ({id,revision}) => (await api.post('/journeys/'+id+'/select',{revision})).data.save
+export const play = async ({id,revision},command,args) =>
+  (await api.post('/journeys/'+id+'/commands',{revision,command,args})).data
+
+export const getLeaderboard = async (page = 1, limit = 20) =>
+  (await api.get('/leaderboard', { params: { page, limit } })).data
+
 export function apiError(error) {
   const message = error.response?.data?.message
   if (typeof message === 'string') return message

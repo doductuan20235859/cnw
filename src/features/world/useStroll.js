@@ -1,4 +1,4 @@
-import { district } from './district.js'
+import { district } from '../../../shared/features/journey/district.js'
 import { useEffect, useRef, useState } from 'react'
 import { interpolate, stands } from './paths.js'
 import { lengthOf, navigation } from './navigation.js'

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { furniture, initialHome } from '../home/homeRules.js'
+import { furniture, initialHome } from '../../../shared/features/home/homeRules.js'
 import { navigation, interactionPoint, lengthOf } from './navigation.js'
 import { planActivity, stands, travelPath } from './paths.js'
 

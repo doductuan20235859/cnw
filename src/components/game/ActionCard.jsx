@@ -1,6 +1,6 @@
 import { Zap } from 'lucide-react'
-import { actions } from '../../data/actions.js'
-import { actionError } from '../../engine/actionSystem.js'
+import { actions } from '../../../shared/data/actions.js'
+import { actionError } from '../../../shared/engine/actionSystem.js'
 import { useGameStore } from '../../stores/gameStore.js'
 import { signedYen } from '../../utils/format.js'
 import Button from '../ui/Button.jsx'

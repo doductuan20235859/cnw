@@ -1,7 +1,7 @@
 import { ArrowRight, CalendarDays, MapPin, Target, Zap } from 'lucide-react'
 import Button from '../components/ui/Button.jsx'
-import { japan } from '../data/countries.js'
-import { campaign } from '../data/initialState.js'
+import { japan } from '../../shared/data/countries.js'
+import { campaign } from '../../shared/data/initialState.js'
 import { useGameStore } from '../stores/gameStore.js'
 
 export default function HomePage() {

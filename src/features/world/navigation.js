@@ -1,5 +1,5 @@
-import { district, exits } from './district.js'
-import { byId } from '../home/homeRules.js'
+import { district, exits } from '../../../shared/features/journey/district.js'
+import { byId } from '../../../shared/features/home/homeRules.js'
 import { furnitureBounds } from '../home/layout.js'
 
 // The grid uses the same 0–100 image coordinates as rendering. Paths are

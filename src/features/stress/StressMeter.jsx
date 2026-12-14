@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Brain, Info } from 'lucide-react'
 import { useGameStore } from '../../stores/gameStore.js'
-import { formatFactor, getStressEffects } from './stressRules.js'
-import { stressConfig } from './stressConfig.js'
+import { formatFactor, getStressEffects } from '../../../shared/features/stress/stressRules.js'
+import { stressConfig } from '../../../shared/features/stress/stressConfig.js'
 import './stress.css'
 
 export function StressMeter() {

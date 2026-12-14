@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import ModuleHeading from '../../components/game/ModuleHeading.jsx'
 import Button from '../../components/ui/Button.jsx'
 import Card from '../../components/ui/Card.jsx'
-import { events } from '../../data/events.js'
+import { events } from '../../../shared/data/events.js'
 import { useGameStore } from '../../stores/gameStore.js'
 import { signedYen } from '../../utils/format.js'
 

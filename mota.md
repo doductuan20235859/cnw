@@ -2,7 +2,7 @@
 
 Người chơi vào vai một lao động Việt Nam tại Nhật Bản, bắt đầu với nghề đào củ sen. Học tiếng Nhật giúp tăng tiền công và mở thêm lựa chọn nghề nghiệp. Người chơi cân đối sinh hoạt, đầu tư dụng cụ và phòng trọ, trả khoản nợ xuất khẩu lao động rồi gửi tiền về giúp gia đình tại Việt Nam.
 
-> **Bản mở rộng đã tích hợp trong game.** Mục 1–10 mô tả luật gốc. Mục 11 bổ sung chế độ Thử thách và các kết cục thua. Mục 12–14 mô tả nghề mới, hoạt động sinh hoạt và minigame du lịch cho cả hai chế độ. Mục 15 có ví dụ và tình huống kiểm thử. Các ô hành trình được lưu cục bộ trên trình duyệt.
+> **Bản mở rộng đã tích hợp trong game.** Mục 1–10 mô tả luật gốc. Mục 11 bổ sung chế độ Thử thách và các kết cục thua. Mục 12–14 mô tả nghề mới, hoạt động sinh hoạt và minigame du lịch cho cả hai chế độ. Mục 15 có ví dụ và tình huống kiểm thử. Tài khoản lưu nhiều hành trình qua API và MongoDB. Người chơi khách giữ bản cục bộ trên trình duyệt.
 
 ## 1. Bốn chỉ số nhân vật
 
@@ -74,7 +74,7 @@ Người chơi có thể dành một phần thu nhập để đi du lịch ngay 
 | **Du lịch** | `src/features/travel/` quản lý điểm đến, lịch trình, hoạt động, ảnh, đồ lưu niệm và nhật ký. |
 | **Giao diện** | `src/pages/LotusPreview.jsx` hiển thị nhân vật và điều hướng giữa sáu mục chơi. |
 | **Stress** | `src/features/stress/` quản lý cấu hình, các mức hiệu suất, ngưỡng quá tải và quy tắc thay đổi Stress. |
-| **Bản lưu** | Zustand lưu `farm`, `study`, `home`, `bank`, `travel`, `stress` và `stressState` trong `localStorage` với khóa `xkld-simulator-demo`. Bản lưu cũ được bổ sung dữ liệu mặc định cho các mục còn thiếu. |
+| **Bản lưu** | Khi đăng nhập, frontend gửi hành động tới `/api/journeys/:id/commands` để backend cập nhật MongoDB và trả trạng thái cho Zustand. Chế độ khách dùng `localStorage` với khóa `xkld-simulator-demo`. Bản lưu cũ được bổ sung dữ liệu mặc định cho các mục còn thiếu. |
 
 ### Thông số khởi đầu
 
@@ -329,7 +329,7 @@ Ví dụ, với 4.500 ¥ ban đầu, người chơi có thể mua cây cảnh nh
 
 Phòng hiển thị hiệu ứng khi đặt đồ, thanh toán, hồi sức và lên cấp. Khi nghỉ, chữ **Zzz** xuất hiện trên chỗ ngủ. Quạt có cánh quay, tivi phát sáng và đèn đổi độ sáng khi bật hoặc tắt.
 
-- `src/features/home/homeRules.js` quy định giá, vị trí dùng chung, cấp phòng, mức hồi sức và thời gian chờ.
+- `shared/features/home/homeRules.js` quy định giá, vị trí dùng chung, cấp phòng, mức hồi sức và thời gian chờ.
 - `RoomScene.jsx` đặt ảnh nội thất theo vị trí cố định trên nền phòng. `FurnitureShop.jsx` quản lý danh mục và bộ lọc. `HomePage.jsx` xử lý tương tác, thông tin phòng và đồng hồ. Ảnh nằm trong `public/assets/home/`.
 - Game Store lưu danh sách sở hữu (`home.owned`), món đang đặt theo vị trí (`home.equipped`), trạng thái đèn (`home.lights`), tổng giá trị (`home.value`), cấp phòng (`home.level`) và thời điểm nghỉ thành công gần nhất (`home.lastRest`). Lượt nghỉ tiếp theo mở sau 600.000 mili giây kể từ mốc này.
 - Khi kiểm tra bản lưu, cần đối chiếu số dư và sức khỏe ở cả phòng, chợ và ruộng sen. Thử thay quạt bằng điều hòa, cất tủ lạnh, đổi giường trong lúc chờ và tải lại trang để kiểm tra hiệu ứng của từng món.
@@ -440,7 +440,7 @@ Hết TP sau hoạt động cuối hoặc chủ động về sẽ mở tổng k�
 
 Các sự kiện hiện có gồm mưa, cửa hàng giảm 20%, hoa anh đào và mây tan. Hai sự kiện sau chỉ xuất hiện ở Phú Sĩ. Giảm giá chỉ xuất hiện khi còn quà để mua. Ảnh chụp trong thời tiết đặc biệt được lưu riêng. Mỗi hoạt động chơi một lần mỗi chuyến. Chỉ mua quà không đủ để đóng tem. Để hoàn thành nhiệm vụ ảnh, cần chọn ảnh đạt ít nhất 1 sao hoặc mức cao hơn ghi tại nhiệm vụ.
 
-Mỗi chuyến có 40% cơ hội gặp tối đa một sự kiện phù hợp với điểm đến. Lưu sự kiện cùng chuyến để tải lại không đổi kết quả. Dùng mùa và thời tiết theo cảnh trước khi có lịch bốn mùa. Khi mở thêm điểm đến, bổ sung mini-game và các thành tựu tương ứng. Tại Hiroshima, tôn trọng lịch sử địa phương, không dùng biến cố đau thương làm thử thách. Khi chuyển sang lưu tài khoản trực tuyến, máy chủ cần kiểm tra giao dịch và phần thưởng.
+Mỗi chuyến có 40% cơ hội gặp tối đa một sự kiện phù hợp với điểm đến. Lưu sự kiện cùng chuyến để tải lại không đổi kết quả. Dùng mùa và thời tiết theo cảnh trước khi có lịch bốn mùa. Khi mở thêm điểm đến, bổ sung mini-game và các thành tựu tương ứng. Tại Hiroshima, tôn trọng lịch sử địa phương, không dùng biến cố đau thương làm thử thách. Máy chủ tính chi phí và phần thưởng cho tài khoản dựa trên kết quả minigame gửi từ trình duyệt.
 
 ## 10. Hệ thống Stress
 
@@ -621,3 +621,50 @@ Lưu chế độ, tuần, lượt, trọ còn thiếu theo tuần, số lần qu
 | Đổi nghề ngay trước ca thứ 10 | Vẫn tính áp lực nợ một lần. Không dùng lượt đi bộ để tăng bộ đếm lao động |
 | Đi Kyoto ở 2 lượt cuối, tải lại giữa trò rồi về | Một vé, một lần trừ 2 TP cho trò, một lần giảm Stress, trừ 2 lượt và mở chốt tuần |
 | Mở bản lưu cũ hoặc tải lại sau kết thúc | Bản cũ không bị truy thu. Bản đã thua giữ nguyên lý do và không tạo thêm thu chi |
+
+## 16. Bảng xếp hạng toàn máy chủ — Thanh phụ trách
+
+**Mục tiêu** — Người chơi mở **Bảng xếp hạng** để xem ai có điểm cao nhất trên toàn máy chủ, mình đứng thứ mấy và điểm đến từ đâu. Thanh phụ trách trọn luồng MongoDB → Express → React, kiểm thử và chuẩn bị demo. Các mục dưới đây là kế hoạch triển khai.
+
+### 16.1. Quy tắc tính điểm đề xuất
+
+Chỉ ghi điểm cho tài khoản đã đăng nhập chơi **Thử thách** và đã dùng ít nhất một lượt. Khách và chế độ Tự do được xem bảng. Mỗi tài khoản có một dòng duy nhất, lấy kỷ lục cao nhất trong tất cả hành trình của tài khoản đó. Hiển thị tên tài khoản `User.name`, dùng `userId` để phân biệt hai người trùng tên. Tên nhân vật `Journey.player.name` có thể khác giữa các bản lưu.
+
+| Thành phần | Dữ liệu từ `Journey.state` | Điểm |
+| --- | --- | ---: |
+| Tiền đang có | `farm.money` | 1 điểm mỗi 100 ¥ trọn vẹn |
+| Số ngày đã qua | `run.week`, `run.left` | 10 điểm mỗi ngày |
+| Nợ gốc đã trả | `bank.paid` | 1 điểm mỗi 100 ¥ trọn vẹn |
+| Sức khỏe | `farm.health` | 1 điểm mỗi HP |
+| Tinh thần | `stress` | 100 − Stress |
+
+Game đang dùng 20 lượt/tuần. Chỉ để xếp hạng, quy đổi một tuần thành 7 ngày theo công thức `ngày = (week - 1) × 7 + floor((20 - left) × 7 / 20)`. Tuần 1 còn 20 lượt là ngày 0. Hết tuần 1 và đầu tuần 2 đều là ngày 7. Kết tuần sớm tính cả tuần khi chuyển tuần. Thời gian ngoài đời và số lần tải trang không cộng ngày.
+
+**Ví dụ kiểm tra** — Tuần 3 còn 10 lượt tương ứng 17 ngày. Với 25.000 ¥, đã trả 40.000 ¥ nợ, 80 HP và 30 Stress, tổng điểm là `250 + 170 + 400 + 80 + 70 = 970`. Trả thêm 1.000 ¥ chuyển 10 điểm từ tiền mặt sang nợ đã trả, giúp người chơi vẫn có động lực trả nợ.
+
+Tính tổng từ **cùng một thời điểm**. Lưu cả các chỉ số lúc lập kỷ lục để người xem đối chiếu. Tiêu tiền, thua hoặc tạo hành trình mới vẫn giữ kỷ lục. Khi bằng điểm, ưu tiên người đạt trước theo giờ máy chủ, rồi theo `userId` tăng dần để thứ tự ổn định.
+
+### 16.2. Checklist triển khai cho Thanh
+
+1. [ ] **Logic điểm** — Viết hàm thuần trong `server/leaderboard.js` nhận trạng thái đã được máy chủ xử lý. Kiểm tra dữ liệu thiếu, số âm và giá trị ngoài phạm vi. Viết test cho ví dụ 970 điểm và mốc chuyển tuần trước khi nối DB.
+2. [ ] **MongoDB** — Thêm trường `best` vào schema `Journey` trong `server/models.js`, gồm `score, money, days, paid, health, stress, achievedAt`. Trong `server/journeys.js`, khi xử lý lệnh hợp lệ, chỉ thay `best` nếu điểm cao hơn. Ghi cùng lần cập nhật trạng thái có kiểm tra `revision`. Hai tab gửi cùng phiên bản chỉ được ghi thành công một lần. Với bản lưu cũ đủ điều kiện, chạy tác vụ khởi tạo một lần từ trạng thái hiện có vì không thể suy ra kỷ lục trong quá khứ.
+3. [ ] **Truy vấn** — Dùng MongoDB aggregation lọc hành trình có kỷ lục, sắp xếp theo quy tắc trên, lấy dòng tốt nhất mỗi `userId` rồi xếp hạng toàn bộ trước khi phân trang. Tra tên từ `User`. Kiểm tra kế hoạch truy vấn bằng `explain` và thử chỉ mục theo `userId, best.score, best.achievedAt`.
+4. [ ] **API** — Gắn `GET /api/leaderboard?page=1&limit=20` trong `server/app.js` trước route 404. Trả `{ items, page, limit, total, me }`. Mỗi dòng gồm `rank, name, score, money, days, paid, health, stress, isMe`. `me` là dòng của tài khoản trong phiên kể cả khi nằm ngoài trang, hoặc `null` với khách và người chưa có điểm. Trả 400 nếu page hoặc limit không phải số nguyên dương hay limit vượt 50. Chỉ trả các trường công khai đã liệt kê. Không nhận điểm hay ID tài khoản do FE gửi lên.
+5. [ ] **React** — Thêm nút ở `src/pages/LotusPreview.jsx`, gọi API qua `src/services/api.js`. Tách component bảng riêng. Làm nổi bật top 3 và dòng **Bạn**, có phân trang, nút làm mới và phần giải thích cách tính điểm. Ghi rõ **Tiền lúc lập kỷ lục** để tránh nhầm với số dư hiện tại. Có trạng thái đang tải, bảng trống, lỗi và thử lại.
+6. [ ] **Nghiệm thu** — Bổ sung kiểm thử vào `server/integration.mjs`, chạy `npm test`, `npm run test:api`, `npm run lint`, `npm run build`. Bàn giao PR kèm ảnh giao diện, dữ liệu demo giả lập, lệnh chạy và kết quả đo tải.
+
+### 16.3. Tiêu chí nghiệm thu và minh chứng chấm đồ án
+
+| Tiêu chí | Thanh cần kiểm tra hoặc chuẩn bị |
+| --- | --- |
+| Đầy đủ tính năng | Dùng hai tài khoản trùng tên, một tài khoản có hai bản lưu. Kiểm tra chỉ có hai dòng, đúng hạng khi hòa điểm, kỷ lục còn sau khi khởi động lại BE. Thử khách, Tự do, lỗi 409 và trường hợp người xem ở trang 2. |
+| Giao diện và responsive | Giữ phong cách pixel art của game. Ở 360 px dùng thẻ gọn với hạng, tên, điểm và nút mở chi tiết. Ở 768 px và 1440 px dùng bảng khi đủ chỗ. Kiểm tra tên dài, số tiền lớn, không tràn ngang, có nhãn cho top 3 ngoài màu sắc. |
+| Chịu tải | Dùng k6 trên môi trường test riêng với 1.000 tài khoản giả lập, mỗi tài khoản có nhiều hành trình. Chạy 10, 50, 100 người dùng đồng thời, mỗi mức 60 giây. Ghi số yêu cầu/giây, độ trễ p95 và tỷ lệ lỗi. Nêu cấu hình máy, số liệu thật và điểm nghẽn. |
+| Cân bằng tải | So sánh một tiến trình Express với hai tiến trình dùng chung MongoDB sau Nginx round-robin. Kiểm tra log hai tiến trình đều nhận request, phiên đăng nhập và `me` nhất quán. Nếu thêm cache, chỉ cache dữ liệu công khai, tách phần cá nhân theo phiên. |
+| Công nghệ và AI | Thanh demo cách MongoDB `$setWindowFields` và `$documentNumber` tính hạng xuyên trang. Nếu nhóm chọn tích hợp AI, thêm nút **Giải thích điểm của tôi** gọi BE để diễn giải các thành phần điểm và gợi ý hành động trong game. Chỉ gửi chỉ số cần thiết, giữ khóa API ở BE, dùng lời giải thích theo công thức khi AI lỗi. AI không quyết định thứ hạng. |
+
+### 16.4. Kịch bản thuyết trình của nhóm (15 phút)
+
+- **0–5 phút · Tổng quan** — Nhóm giới thiệu mục tiêu game, sơ đồ React → Express → MongoDB và luồng đăng nhập → nhận ca → lưu tiến trình → xem hạng. Thanh chuẩn bị sẵn hai tài khoản có điểm sát nhau để demo đổi hạng trên máy tính và điện thoại.
+- **5–10 phút · Đi sâu một tính năng** — Thanh trình bày cách xếp hạng toàn máy chủ. Dùng ví dụ 970 điểm, minh họa chọn một kỷ lục trong nhiều bản lưu, sau đó cho thấy hạng cá nhân vẫn đúng khi chuyển trang. Kết thúc bằng biểu đồ đo tải một và hai tiến trình trên cùng bộ dữ liệu.
+- **10–15 phút · Hỏi đáp** — Chuẩn bị giải thích cách xử lý tên trùng, hai tab cùng ghi, việc FE gửi điểm giả và giới hạn của phép đo tải. Phân biệt phần đã demo được với hướng mở rộng.

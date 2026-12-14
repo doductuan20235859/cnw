@@ -78,7 +78,7 @@
   display:flex; justify-content:center; padding:0 5px; pointer-events:none;
 }
 .map-foot>* { pointer-events:auto; }
-.map-dock { width:min(100%,660px); padding:6px; display:grid; grid-template-columns:repeat(6,1fr); gap:3px; }
+.map-dock { width:min(100%,770px); padding:6px; display:grid; grid-template-columns:repeat(var(--dock-count),minmax(0,1fr)); gap:3px; }
 .map-dock button {
   background:linear-gradient(#ffedc9,#ebc892); color:#422a22; border:2px solid #9a653d; position:relative;
   display:flex; flex-direction:column; gap:3px; padding:13px 0 6px; align-items:center;
@@ -161,7 +161,7 @@
   .map-local svg { width:16px; }
   .map-dock { padding:5px; gap:2px; }
   .map-dock button { font-size:clamp(11px,2.4vw,14px); padding:12px 1px 5px; min-height:64px; }
-  .map-dock span { margin:auto; }
+  .map-dock span { margin:auto; overflow-wrap:anywhere; }
   .map-dock svg { width:20px; height:20px; }
   .map-dock b { width:19px; height:19px; top:-12px; font-size:11px; }
   .map-running { font-size:12px; padding:8px; gap:4px; }
@@ -178,7 +178,7 @@
 @media (max-height:560px) {
   .map-panel.large { max-height:94dvh; }
   .map-foot { bottom:5px; }
-  .map-dock { width:min(100%,530px); }
+  .map-dock { width:min(100%,615px); }
   .map-dock button { min-height:44px; padding:8px 0 5px; font-size:11px; }
   .map-dock button svg { height:17px; }
   .map-dock b { width:17px; height:17px; top:-12px; font-size:10px; }

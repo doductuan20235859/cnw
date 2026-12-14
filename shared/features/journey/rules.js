@@ -1,4 +1,4 @@
-import { servicesAt } from '../world/district.js'
+import { servicesAt } from './district.js'
 import { recordTransaction, createBank } from '../bank/bankRules.js'
 import { decreaseStress, afterHarvest, workStatus, resetWorkStreak } from '../stress/stressRules.js'
 import { japanesePoints } from '../study/studyProgress.js'

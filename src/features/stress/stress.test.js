@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { beforeEach, test } from 'node:test'
-import { foods, harvest, roots, tools } from '../job/lotusRules.js'
-import { lessons, directions } from '../study/data/kana.js'
-import { applyDebtStress, afterHarvest, emergencyRest, getStressEffects, relax, restRelief, workStatus } from './stressRules.js'
+import { foods, harvest, roots, tools } from '../../../shared/features/job/lotusRules.js'
+import { lessons, directions } from '../../../shared/features/study/data/kana.js'
+import { applyDebtStress, afterHarvest, emergencyRest, getStressEffects, relax, restRelief, workStatus } from '../../../shared/features/stress/stressRules.js'
 
 // Provide an isolated in-memory browser save for Zustand. Never read a player's profile.
 let serialized = null

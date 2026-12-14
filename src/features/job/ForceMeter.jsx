@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { fieldRules, qualities, qualityAt } from './lotusRules.js'
+import { fieldRules, qualities, qualityAt } from '../../../shared/features/job/lotusRules.js'
 
 export default function ForceMeter({ tool, speed, onStop, onCancel }) {
   const pointer = useRef(null)

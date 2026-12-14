@@ -1,10 +1,10 @@
-import { district, places, stands, servicesAt, vendorFor } from './district.js'
-import { foods, canConsume } from '../job/lotusRules.js'
-export { places, stands, travelPath } from './district.js'
+import { district, places, stands, servicesAt, vendorFor } from '../../../shared/features/journey/district.js'
+import { foods, canConsume } from '../../../shared/features/job/lotusRules.js'
+export { places, stands, travelPath } from '../../../shared/features/journey/district.js'
 import { roads, navigation } from './navigation.js'
-import { busy, service } from '../journey/rules.js'
-import { restAtHome } from '../home/homeRules.js'
-import { relax } from '../stress/stressRules.js'
+import { busy, service } from '../../../shared/features/journey/rules.js'
+import { restAtHome } from '../../../shared/features/home/homeRules.js'
+import { relax } from '../../../shared/features/stress/stressRules.js'
 
 export const currentPlace = run => Object.hasOwn(places, run.place) ? run.place : 'room'
 
@@ -50,20 +50,20 @@ export function checkActivity(s, id, now = Date.now()) {
   return service(s,id,now,true).error
 }
 
-export function perform(s, id) {
+export async function perform(s, id) {
   const error = checkActivity(s,id)
   if (error) return { error }
   if (id.startsWith('food:')) return s.buyLotusFood(Number(id.slice(5)))
   if (id === 'rest') return s.restAtHome()
   if (id === 'call' || Object.hasOwn(devices,id)) return s.relaxAtHome(id)
   if (id === 'emergency' || id === 'recover') {
-    if (!s.emergencyRest(id === 'recover')) return { error: 'Kiểm tra điều kiện nghỉ khẩn cấp.' }
+    if (!await s.emergencyRest(id === 'recover')) return { error: 'Kiểm tra điều kiện nghỉ khẩn cấp.' }
     return { text:id === 'recover' ? 'Đã hồi sức' : 'Đang nghỉ khẩn cấp · Hoàn tất sau 30 giây trong Phòng trọ.' }
   }
   if (id === 'greet') return { text: s.farm.health < 20 ? 'Hàng xóm · Có vẻ mệt rồi, về nhà nghỉ nhé!' :
     'Hàng xóm · Chào bạn! Qua cuối ngõ là công viên đấy.' }
-  s.journey('service', s.run.seq, { id })
-  return {}
+  const accepted = await s.journey('service', s.run.seq, { id })
+  return accepted === null ? null : {}
 }
 
 export function changes(before, after) {

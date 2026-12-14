@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { tools, yen } from '../job/lotusRules.js'
-import { transactionTypes } from './bankRules.js'
+import { tools, yen } from '../../../shared/features/job/lotusRules.js'
+import { transactionTypes } from '../../../shared/features/bank/bankRules.js'
 
 const dateFormat = new Intl.DateTimeFormat('vi-VN', { dateStyle: 'short', timeStyle: 'medium' })
 const pageSize = 15

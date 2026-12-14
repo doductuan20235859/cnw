@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
 import { ArrowRight, BookOpen, BriefcaseBusiness, HeartPulse, House, Landmark, MapPin, Utensils } from 'lucide-react'
 import { useGameStore } from '../../stores/gameStore.js'
-import { foodHealth } from '../home/homeRules.js'
-import { foods, yen } from '../job/lotusRules.js'
-import { reserve, services, weekly } from '../journey/rules.js'
+import { foodHealth } from '../../../shared/features/home/homeRules.js'
+import { foods, yen } from '../../../shared/features/job/lotusRules.js'
+import { reserve, services, weekly } from '../../../shared/features/journey/rules.js'
 import { checkActivity } from './paths.js'
-import { district, places } from './district.js'
+import { district, places } from '../../../shared/features/journey/district.js'
 
 const groups = {
   'Tất cả':MapPin, 'Gần nhà':House, 'Ăn uống':Utensils, 'Sức khỏe':HeartPulse,

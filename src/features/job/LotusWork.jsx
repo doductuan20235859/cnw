@@ -2,14 +2,14 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { HeartPulse, MapPin, Shovel } from 'lucide-react'
 import { useGameStore } from '../../stores/gameStore.js'
-import { japanesePoints } from '../study/studyProgress.js'
+import { japanesePoints } from '../../../shared/features/study/studyProgress.js'
 import ForceMeter from './ForceMeter.jsx'
 import HarvestScene from './HarvestScene.jsx'
-import { basePay, qualities, roots, tools, yen } from './lotusRules.js'
+import { basePay, qualities, roots, tools, yen } from '../../../shared/features/job/lotusRules.js'
 import Risk from '../journey/Risk.jsx'
-import { quote, reserve, target } from '../journey/rules.js'
-import { formatFactor } from '../stress/stressRules.js'
-import { overloadMessage, stressConfig } from '../stress/stressConfig.js'
+import { quote, reserve, target } from '../../../shared/features/journey/rules.js'
+import { formatFactor } from '../../../shared/features/stress/stressRules.js'
+import { overloadMessage, stressConfig } from '../../../shared/features/stress/stressConfig.js'
 import './lotus-work.css'
 
 const rarityNames = {
@@ -133,14 +133,14 @@ function HarvestRound({ farm, stress, status, rush, q, seq }) {
   const resting = exhausted && phase !== 'pull' && phase !== 'result'
   const scene = resting ? 'rest' : phase
 
-  function stop(force, confirmed = false) {
+  async function stop(force, confirmed = false) {
     if (q.danger && !confirmed) {
       warn(force)
       setPhase('rest')
       return
     }
     warn(null)
-    const receipt = dig(force, stress, rush, q.danger, seq)
+    const receipt = await dig(force, stress, rush, q.danger, seq)
     if (!receipt) {
       setPhase('rest')
       return
