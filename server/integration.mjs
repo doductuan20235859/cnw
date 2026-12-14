@@ -36,7 +36,9 @@ test('Express + MongoDB · tài khoản, hành trình, giao dịch đồng thờ
   const player={name:'Thử nghiệm',age:22,avatarId:'minh'}
   const create={player,challenge:true,state:{farm:{money:9999999}}}
   await a('/journeys','GET',null,401)
+  assert.equal((await a('/auth/session')).user,null)
   await a('/auth/register','POST',credentials,201)
+  assert.equal((await a('/auth/session')).user.email,credentials.email)
   await b('/auth/register','POST',{...credentials,email:'two@example.test'},201)
   const {save}=await a('/journeys','POST',create,201)
   const path='/journeys/'+save.id
@@ -75,7 +77,9 @@ test('Express + MongoDB · tài khoản, hành trình, giao dịch đồng thờ
   assert.equal(current.state.run.shift.score,1)
   await a('/auth/logout','POST',{},204)
   await a(path,'GET',null,401)
-  await a('/auth/login','POST',credentials)
+  assert.equal((await a('/auth/session')).user,null)
+  await a('/auth/login','POST',{...credentials,email:'  ONE@EXAMPLE.TEST '})
+  assert.equal((await a('/auth/session')).user.email,credentials.email)
   assert.deepEqual((await a(path)).save,current)
   await play('journey','submit',current.state.run.seq)
   assert.equal(current.state.run.left,18)
@@ -136,6 +140,13 @@ test('Express + MongoDB · tài khoản, hành trình, giao dịch đồng thờ
   assert.equal(await get().buyLotusFood(3),null)
   assert.equal(get().syncBlocked,true)
   assert.equal((await Journey.findById(currentId)).state.farm.money,original+receipt.reward)
+
+  assert.ok(await get().retryCloud())
+  assert.equal(get().syncBlocked,false)
+  assert.equal(get().cloudVersion.id,currentId)
+  assert.ok(await get().logoutCloud())
+  assert.equal(get().cloudPlayer,null)
+  assert.equal(get().farm.money,original)
 
   // Set up a funded trip directly in the isolated fixture, never via the public API.
   await Journey.updateOne({_id:second.save.id},{$set:{'state.farm.money':20000}})

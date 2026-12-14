@@ -7,7 +7,6 @@ import { avatars } from '../../shared/data/characters.js'
 import Work from '../features/journey/Work.jsx'
 import { Schedule, PlayArea } from '../features/journey/Journey.jsx'
 import { reserve } from '../../shared/features/journey/rules.js'
-import HomePage from '../features/home/HomePage.jsx'
 import '../features/bank/bank.css'
 import { letters } from '../../shared/features/bank/bankRules.js'
 import { foodHealth } from '../../shared/features/home/homeRules.js'
@@ -17,6 +16,7 @@ import { japanesePoints } from '../../shared/features/study/studyProgress.js'
 import { useGameStore } from '../stores/gameStore.js'
 import Account, { AccountLink, SyncNotice } from './Account.jsx'
 import './lotus-preview.css'
+const HomePage = lazy(() => import('../features/home/HomePage.jsx'))
 const BankPage = lazy(() => import('../features/bank/BankPage.jsx'))
 const World = lazy(() => import('../features/world/World.jsx'))
 
@@ -142,8 +142,13 @@ function IntroLayout() {
   )
 }
 
-function Welcome({ player, onSave }) {
+function Welcome({ player }) {
   const { archives, resumeRun, cloudUser, selectCloud, pending } = useGameStore()
+  const navigate=useNavigate()
+  async function resume(index) {
+    const selected=cloudUser ? await selectCloud(index) : resumeRun(index,player)
+    if (selected) navigate('/game')
+  }
   return (
     <main className="lotus-welcome">
       <div className="lotus-welcome-copy">
@@ -155,7 +160,7 @@ function Welcome({ player, onSave }) {
           : <Link className="lotus-button lotus-start" to="/create-character">Bắt đầu hành trình <ArrowRight size={19} /></Link>}
         {player && <div className="journey">
           <Link to="/new">Tạo hành trình mới ở ô khác</Link>
-          {archives.map((item,i)=><button key={i} disabled={!!pending} onClick={()=>cloudUser ? selectCloud(i) : onSave(resumeRun(i,player))}>Mở {item.player.name} · Tuần {item.run.week} · {item.run.ending?.reason || (item.run.challenge?'Thử thách':'Tự do')}</button>)}
+          {archives.map((item,i)=><button key={i} disabled={!!pending} onClick={()=>resume(i)}>Mở {item.player.name} · Tuần {item.run.week} · {item.run.ending?.reason || (item.run.challenge?'Thử thách':'Tự do')}</button>)}
         </div>}
       </div>
       <img src="/assets/lotus-field.png" alt="Ruộng sen và người lao động thu hoạch củ sen tại Nhật Bản" />
@@ -163,25 +168,11 @@ function Welcome({ player, onSave }) {
   )
 }
 
-const profileKey = 'xkld-lotus-player'
-
-function readPlayer() {
-  try {
-    const player = JSON.parse(localStorage.getItem(profileKey))
-    if (player && typeof player.name === 'string' && player.name.trim().length >= 2
-      && Number.isInteger(player.age) && player.age >= 18 && player.age <= 65
-      && avatars.some(({ id }) => id === player.avatarId)) return player
-  } catch {
-    // A missing or unreadable profile starts at the intro.
-  }
-  return null
-}
-
 function CharacterSetup({ player, onSave, previous }) {
   const navigate = useNavigate()
   const [error, setError] = useState('')
 
-  const {cloudUser,saveCloudPlayer,pending}=useGameStore()
+  const {cloudUser,saveCloudPlayer,pending,newRun,renameGuest}=useGameStore()
   async function submit(event) {
     event.preventDefault()
     const fields = new FormData(event.currentTarget)
@@ -195,10 +186,10 @@ function CharacterSetup({ player, onSave, previous }) {
     if (cloudUser) {
       if(!await saveCloudPlayer(profile,challenge,!!player)) return
     } else {
-      if (!player) useGameStore.getState().newRun(challenge,previous)
-      onSave(profile)
+      if (!(player ? renameGuest(profile) : newRun(challenge,previous,profile))) return
     }
-    navigate('/game')
+    if (!player) onSave()
+    navigate('/game',{replace:true})
   }
 
   return (
@@ -270,20 +261,13 @@ function GamePreview({ player, onDismiss }) {
 }
 
 export default function LotusPreview() {
-  const [guest, setPlayer] = useState(readPlayer)
-  const {cloudUser,cloudPlayer,cloudReady,startCloud,syncBlocked}=useGameStore()
+  const {guestPlayer,cloudUser,cloudPlayer,cloudReady,startCloud,syncBlocked}=useGameStore()
   useEffect(()=>{void startCloud()},[startCloud])
-  const player=cloudUser ? cloudPlayer : guest
+  const player=cloudUser ? cloudPlayer : guestPlayer
   const [welcome, setWelcome] = useState(false)
 
-  function savePlayer(profile) {
-    if (!player) setWelcome(true)
-    setPlayer(profile)
-    try {
-      localStorage.setItem(profileKey, JSON.stringify(profile))
-    } catch {
-      // Continue with the profile from this tab when storage is unavailable.
-    }
+  function savePlayer() {
+    setWelcome(true)
   }
 
   if (!cloudReady) return <p role="status">Đang kiểm tra phiên chơi…</p>
@@ -293,7 +277,7 @@ export default function LotusPreview() {
       <SyncNotice/>
       <Routes>
         <Route element={<IntroLayout />}>
-          <Route index element={<Welcome player={player} onSave={savePlayer} />} />
+          <Route index element={<Welcome player={player} />} />
           <Route path="account" element={<Account />} />
           <Route path="leaderboard" element={<Suspense fallback={<p role="status">Đang tải bảng xếp hạng…</p>}><LeaderboardPage standalone /></Suspense>} />
           <Route path="new" element={<CharacterSetup previous={player} onSave={savePlayer} />} />
@@ -304,7 +288,7 @@ export default function LotusPreview() {
           <Route path="job" element={<Work />} />
           <Route path="shop" element={<MarketPreview />} />
           <Route path="study/*" element={<Suspense fallback={<p>Đang mở lớp học…</p>}><StudyCenter /></Suspense>} />
-          <Route path="home" element={<HomePage player={player} />} />
+          <Route path="home" element={<Suspense fallback={<p>Đang mở phòng trọ…</p>}><HomePage player={player} /></Suspense>} />
           <Route path="bank" element={<Suspense fallback={<p>Đang mở ngân hàng…</p>}><BankPage /></Suspense>} />
           <Route path="travel" element={<Suspense fallback={<p>Đang mở bản đồ…</p>}><TravelPage /></Suspense>} />
           <Route path="leaderboard" element={<Suspense fallback={<p role="status">Đang tải bảng xếp hạng…</p>}><LeaderboardPage /></Suspense>} />

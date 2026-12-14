@@ -164,3 +164,6 @@
   .lotus-work-rewards > div:not(:first-child) { padding-left: 11px; }
   .lotus-scene { aspect-ratio: 1.45; }
 }
+.sync-notice { position:relative; z-index:20; }
+.lotus-app.lotus-setup { min-height:100dvh; display:grid; place-content:center; padding:22px; }
+.lotus-app.lotus-setup section { max-width:460px; }
