@@ -1,7 +1,7 @@
 import { createHash, randomBytes, scrypt, timingSafeEqual } from 'node:crypto'
 import { promisify } from 'node:util'
 import { Router } from 'express'
-import { rateLimit } from 'express-rate-limit'
+import { ipKeyGenerator, rateLimit } from 'express-rate-limit'
 import { Session, User } from './models.js'
 
 const deriveKey = promisify(scrypt)
@@ -16,16 +16,22 @@ const cookieOptions = {
 }
 const dummySalt = randomBytes(16)
 const dummyKey = Buffer.alloc(64)
-const authLimiter = rateLimit({
+const limits = {
   windowMs: 15 * 60 * 1000,
-  limit: 10,
   standardHeaders: 'draft-8',
   legacyHeaders: false,
   message: { message: 'Bạn đã thử quá nhiều lần. Hãy thử lại sau ít phút.' },
-})
+}
+// A whole class can share one IP: enough for 45 people to register and log in.
+const authLimiter = rateLimit({ ...limits, limit: 100 })
 
 const trim = (value) => typeof value === 'string' ? value.trim() : ''
 const emailFrom = (value) => trim(value).toLowerCase()
+const loginLimiter = rateLimit({
+  ...limits,
+  limit: 10,
+  keyGenerator: (req) => ipKeyGenerator(req.ip) + ' ' + emailFrom(req.body?.email).slice(0, 254),
+})
 const validEmail = (value) => value.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
 const validPassword = (value) => typeof value === 'string' && value.length >= 12 && Buffer.byteLength(value) <= 128
 const digest = (token) => createHash('sha256').update(token).digest('hex')
@@ -87,7 +93,7 @@ authRoutes.post('/register', authLimiter, async (req, res) => {
   await authenticate(req, res, user, 201)
 })
 
-authRoutes.post('/login', authLimiter, async (req, res) => {
+authRoutes.post('/login', authLimiter, loginLimiter, async (req, res) => {
   const email = emailFrom(req.body?.email)
   const password = req.body?.password
   if (!validEmail(email) || !validPassword(password)) {
