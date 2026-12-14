@@ -1,0 +1,5 @@
+.git
+.env*
+.mongo-local
+dist
+node_modules

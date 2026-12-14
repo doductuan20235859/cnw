@@ -49,6 +49,14 @@ Máy chủ chọn loại củ, tính tiền công, HP, Stress và cập nhật l
 - `npm run test:api` khởi động MongoDB tạm riêng và kiểm tra tài khoản, phân quyền, ghi đồng thời, nhiều ô lưu, đăng nhập lại và kết nối từ Zustand qua Axios. Lần đầu cần tải MongoDB nếu chưa có trong cache.
 - `npm run lint` và `npm run build` kiểm tra mã và tạo bản frontend trong `dist/`.
 
+## Deploy
+
+`docker build -t xkldsim .` tạo một image chứa cả giao diện và API. Khi `NODE_ENV=production`, Express phục vụ `dist/` cùng địa chỉ với `/api`.
+
+- Dùng MongoDB 7.0. Theo ghi chú phát hành của MongoDB, bản 8 có thể sập trên nhân Linux 6.19–7.0.13.
+- Đặt `MONGODB_URI`. Server thoát nếu chưa nối được MongoDB, nên container cần chính sách tự khởi động lại.
+- Đặt container sau đúng một proxy HTTPS và không mở cổng 3001 ra ngoài. Server tin IP do proxy đó gửi để giới hạn đăng nhập, và cookie đăng nhập chỉ hoạt động qua HTTPS.
+
 ## Tài nguyên
 
 Cảnh phố dùng bản xem trước từ bộ *Japanese City Free* của GuttyKreum. Ảnh chân dung lấy từ `library/32x32 CHARACTER PORTRAITS/` và vật phẩm từ bộ `Ghostpixxells_pixelfood`. Kiểm tra điều khoản của từng bộ trước khi phân phối game công khai.
