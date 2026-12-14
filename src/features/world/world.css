@@ -180,6 +180,7 @@
   .map-frame[data-overview=true] .map-camera { inset:0; }
   .map-frame[data-overview=true] .map-art { width:min(100vw,150dvh); }
 }
-@media (prefers-reduced-motion:reduce) {
-  .map-frame *, .map-frame *::before { animation:none !important; transition:none !important; }
+.map-frame[data-reduced=true] *, .map-frame[data-reduced=true] *::before {
+  animation:none !important;
+  transition:none !important;
 }

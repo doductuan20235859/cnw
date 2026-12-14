@@ -19,6 +19,18 @@ import { art, useMotion } from './useMotion.js'
 import { WorldContext } from './context.js'
 import './world.css'
 
+const motionKey = 'xkld-world-motion'
+
+function initialReducedMotion() {
+  try {
+    const saved = localStorage.getItem(motionKey)
+    if (saved === 'on' || saved === 'off') return saved === 'off'
+  } catch {
+    // Storage may be blocked in an embedded browser.
+  }
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+
 function Dialog({ title, close, exit, children, size='' }) {
   const ref = useRef(null)
   useEffect(()=>{
@@ -99,7 +111,15 @@ export default function World({ player, links, playerPanel, welcome, classic }) 
   }
   const [overview,setOverview] = useState(false)
   const camera = useRef(null)
-  const [reduced,setReduced] = useState(()=>matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [reduced,updateReduced] = useState(initialReducedMotion)
+  function setReduced(value) {
+    updateReduced(value)
+    try {
+      localStorage.setItem(motionKey, value ? 'off' : 'on')
+    } catch {
+      // Keep the user's choice for this session even when writing fails.
+    }
+  }
   const paused = !!(route || locked || sheet || detail || exit || overview)
   const motion = useMotion(closePanel, paused, reduced)
   const { place, frame, go, act, skip, cancel, message, setMessage } = motion
@@ -195,7 +215,7 @@ export default function World({ player, links, playerPanel, welcome, classic }) 
   const exitButton = <button className="map-box map-exit" onClick={askExit}>EXIT <DoorOpen size={16}/></button>
   return <WorldContext.Provider value={{ act, go, closePanel, place }}>
     <div className="lotus-app map-game" style={overview?{'--scenery':'url("'+art[scene]+'")'}:undefined}>
-      <main className="map-frame" data-overview={overview}>
+      <main className="map-frame" data-overview={overview} data-reduced={reduced}>
         <header className="map-head" data-moving={!!frame}>
           <Stats player={player} welcome={welcome} onClick={()=>{if (!frame) setSheet('stats')}}/>
           <button className="map-box map-calendar" disabled={!!frame} onClick={()=>setSheet('schedule')}>
@@ -220,6 +240,7 @@ export default function World({ player, links, playerPanel, welcome, classic }) 
           {cover && <strong className="map-missing">Không tải được cảnh. Bạn có thể về phòng.</strong>}
           {!frame && <div className="map-local">
             <button className="map-zoom" onClick={()=>setOverview(!overview)} aria-label={overview?'Toàn màn hình':'Xem toàn cảnh'}>{overview?<Maximize2/>:<Minimize2/>}</button>
+            {reduced && <button onClick={()=>{setOverview(false);setReduced(false)}}><Footprints/> Bật chuyển động</button>}
             {scene==='room' && <button onClick={()=>setSheet('places')}><DoorOpen/> Ra ngoài</button>}
             {scene==='park' && !cover && <button onClick={()=>setSheet('walk')}><Footprints/> Đi bộ</button>}
             {scene==='alley' && !cover && <button onClick={()=>act('greet','Chào hàng xóm')}><Hand/> Chào</button>}
