@@ -1,3 +1,6 @@
+import DistrictLife, { DiaryLink, LocalLife } from './DistrictLife.jsx'
+import { FestivalScene } from './Riverside.jsx'
+import { weekendChoice, weekendOpen } from '../../../shared/features/journey/life.js'
 import { FirstShift, ShiftCard, ShiftGoal, ShiftMarker } from './FirstShift.jsx'
 import { ConfirmAction, Destinations } from './District.jsx'
 import { district, servicesAt, vendorFor } from '../../../shared/features/journey/district.js'
@@ -23,6 +26,10 @@ import { art, useMotion } from './useMotion.js'
 import { WorldContext } from './context.js'
 import './world.css'
 
+const diaryPages = {
+  journal:'Nhật ký Osaka', practice:'Hội thoại thực hành', mentor:'Đồng nghiệp ở kho',
+  weekend:'Cuối tuần bên sông', album:'Album bên sông', family:'Thư từ Việt Nam',
+}
 const motionKey = 'xkld-world-motion'
 const fpsKey = 'xkld-world-fps'
 
@@ -51,6 +58,7 @@ function Dialog({ title, close, exit, children, size='' }) {
     dialog.showModal()
     return ()=>dialog.close()
   },[])
+  useEffect(()=>{ ref.current.scrollTop=0 },[title])
   return <dialog ref={ref} className={'map-panel '+size} aria-label={title}
     onCancel={event=>{ event.preventDefault(); close?.() }}
     onClick={e=>{ if (e.target===ref.current) close?.() }}>
@@ -162,6 +170,15 @@ export default function World({ player, links, playerPanel, welcome, classic }) 
     if (vendor!==place) return go(vendor,confirm)
     closePanel()
     confirm()
+  }
+  function visitLife(page,destination) {
+    setMessage(null)
+    if (!destination) return setSheet(page)
+    const work = page==='rush' || page==='load'
+    const arrive = work ? ()=>open('/game/job?job=load&rush='+Number(page==='rush')) : ()=>setSheet(page)
+    const pose = (page==='practice' && destination!=='classroom') || page==='mentor' ? 'wave' : undefined
+    if (destination===place) return motion.enter(arrive,pose)
+    go(destination,arrive,pose)
   }
   function readStory() {
     setMessage(null)
@@ -277,12 +294,13 @@ export default function World({ player, links, playerPanel, welcome, classic }) 
   const cookError = service(s,'cook',undefined,true).error
   const cover = failed===scene
   const exitButton = <button className="map-box map-exit" onClick={askExit}>EXIT <DoorOpen size={16}/></button>
-  return <WorldContext.Provider value={{ act, go, closePanel, place, order, returnFromTrip, storyHome }}>
+  return <WorldContext.Provider value={{ act, go, closePanel, place, order, returnFromTrip, storyHome, visitLife }}>
     <div className="lotus-app map-game" style={overview?{'--scenery':'url("'+art[scene]+'")'}:undefined}>
       <main className="map-frame" data-overview={overview} data-reduced={reduced}>
         <header className="map-head" data-moving={!!frame}>
           <Stats player={player} welcome={welcome} onClick={()=>{if (!frame) setSheet('stats')}}/>
           <button className="map-box map-calendar" disabled={!!frame} onClick={()=>setSheet('schedule')}>
+            {weekendOpen(run) && !weekendChoice(run) && <span className="life-alert" aria-label="Đang có hội cuối tuần">!</span>}
             <strong>{places[scene]}</strong><small><CalendarDays size={13}/> Tuần {run.week} · {run.left}/20 lượt</small>
           </button>
           {exitButton}
@@ -298,6 +316,7 @@ export default function World({ player, links, playerPanel, welcome, classic }) 
               <><img key={scene} className="map-backdrop" draggable={false} src={art[scene]} alt={places[scene]}
                 onLoad={()=>setFailed('')} onError={()=>setFailed(scene)}/>
                 {['alley','park'].includes(scene) && !cover && <Outside fps={fps} place={scene} greeting={sprite?.pose==='wave'} paused={paused || overview} reduced={reduced}/>}
+                {scene==='river' && !cover && <FestivalScene run={run} reduced={reduced || paused}/>}
                 {actor}</>}
             {motion.target && !frame && <span className="map-target" aria-hidden="true"
               style={{left:motion.target[0]+'%',top:motion.target[1]+'%'}}/>}
@@ -310,6 +329,7 @@ export default function World({ player, links, playerPanel, welcome, classic }) 
           {!frame && <div className="map-local">
             <button className="map-zoom" onClick={()=>setOverview(!overview)} aria-label={overview?'Toàn màn hình':'Xem toàn cảnh'}>{overview?<Maximize2/>:<Minimize2/>}</button>
             {reduced && <button onClick={()=>{setOverview(false);setReduced(false)}}><Footprints/> Bật chuyển động</button>}
+            {!cover && <LocalLife place={scene} run={run} visit={visitLife}/>}
             <ShiftMarker place={scene} story={run.firstShift} open={readStory}/>
             {scene==='room' && <button onClick={()=>setSheet('places')}><DoorOpen/> Ra ngoài</button>}
             {scene==='park' && !cover && <button onClick={()=>setSheet('walk')}><Footprints/> Đi bộ</button>}
@@ -343,11 +363,12 @@ export default function World({ player, links, playerPanel, welcome, classic }) 
         <StressNotice/>
       </Dialog>}
       {sheet && !panel && !frame && <Dialog size={sheet==='places'?'atlas-panel':''} title={{
-        story:'Ca đầu tiên ở Osaka',memories:'Kỷ niệm du lịch',order:'Xác nhận món',service:site.button,learn:'Học tiếng Nhật',station:'Du lịch',budget:'Ngân sách',stats:'Hồ sơ',schedule:'Lịch tuần',places:'Khu phố · Miễn phí',walk:'Đi bộ công viên',meal:'Bữa ăn'}[sheet]} close={closePanel}>
+        ...diaryPages,story:'Ca đầu tiên ở Osaka',memories:'Kỷ niệm du lịch',order:'Xác nhận món',service:site.button,learn:'Học tiếng Nhật',station:'Du lịch',budget:'Ngân sách',stats:'Hồ sơ',schedule:'Lịch tuần',places:'Khu phố · Miễn phí',walk:'Đi bộ công viên',meal:'Bữa ăn'}[sheet]} close={closePanel}>
         {sheet==='stats' && <>{playerPanel}
           <Preferences fps={fps} setFps={setFps} reduced={reduced} setReduced={setReduced} {...sound}/>
         </>}
-        {sheet==='schedule' && <><ShiftGoal open={readStory}/><Schedule/></>}
+        {sheet==='schedule' && <><ShiftGoal open={readStory}/><DiaryLink run={run} visit={visitLife}/><Schedule/></>}
+        {Object.hasOwn(diaryPages,sheet) && <DistrictLife key={sheet} page={sheet} visit={visitLife} avatar={player.avatarId} act={act}/>}
         {sheet==='story' && <FirstShift visit={visitStory} home={storyHome} close={closePanel}/>}
         {sheet==='places' && <Destinations place={place} go={go}/>}
         {sheet==='memories' && <div className="room-page"><TravelCabinet/></div>}

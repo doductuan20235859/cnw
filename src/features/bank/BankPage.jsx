@@ -1,3 +1,4 @@
+import FamilyLetter from './FamilyLetter.jsx'
 import { useState } from 'react'
 import { ArrowRight, Award, Check, CircleDollarSign, House, LayoutDashboard, LockKeyhole, Mail, ReceiptText, Trophy } from 'lucide-react'
 import { useGameStore } from '../../stores/gameStore.js'
@@ -154,6 +155,10 @@ export default function BankPage() {
           </li>)}</ol>
         </details>
       </>}
+      <details className="lotus-card bank-panel">
+        <summary>Ảnh và thư nhà · Sửa mái ngói</summary>
+        <FamilyLetter sent={bank.sent}/>
+      </details>
       <FamilyMessages messages={bank.messages} />
     </>}
     {tab === 'history' && <BankHistory key={filter} bank={bank} farm={farm} home={home} initialFilter={filter} />}

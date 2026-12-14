@@ -30,6 +30,10 @@ export const stages = [
   { amount: 2000000, title: 'Hành trình đổi đời', detail: 'Gia đình đã có cuộc sống ổn định lâu dài.' },
 ]
 
+export const repairStage = stages.findIndex(stage=>stage.message==='repairs')
+export const hasRepairs = sent => sent>=stages[repairStage].amount
+export const hasNewHouse = sent => sent>=stages.find(stage=>stage.message==='newHouse').amount
+
 export const letters = {
   welcome: 'Mới sang Nhật chắc còn nhiều khó khăn. Con cố gắng giữ gìn sức khỏe nhé, đừng quá lo lắng về khoản nợ.',
   half: 'Con đã trả được một nửa khoản nợ rồi. Cả nhà rất vui và tự hào về con.',

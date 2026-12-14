@@ -1,3 +1,4 @@
+import { lifeAction, recordLoad } from './features/journey/life.js'
 import { firstShiftAction, finishFirstShift } from './features/journey/firstShift.js'
 import { district } from './features/journey/district.js'
 import { advance, busy, closeWeek, fresh, jobs, quote, service, settleJob } from './features/journey/rules.js'
@@ -47,6 +48,12 @@ export function lotusActions(set, get) {
   const updateStudy = fn => { if (!busy(get())) set(fn) }
 
   return {
+    districtLife: (action, seq, value) => {
+      const patch = lifeAction(get(), action, seq, value)
+      if (!patch) return false
+      set(patch)
+      return true
+    },
     firstShift: (action, seq) => {
       const patch = firstShiftAction(get(), action, seq)
       if (!patch) return false
@@ -70,7 +77,8 @@ export function lotusActions(set, get) {
       if (run.shift) {
         const shift = run.shift
         if (action === 'submit') {
-          set(finishFirstShift(run, settleJob(s, shift.id, shift.rush, shift.score)))
+          const paid = settleJob(s, shift.id, shift.rush, shift.score)
+          set(recordLoad(run, finishFirstShift(run, paid)))
           return
         }
         const updated = action === 'answer' ? answer(shift, data.choice, Date.now())

@@ -8,7 +8,7 @@ import Work from '../features/journey/Work.jsx'
 import { Schedule, PlayArea } from '../features/journey/Journey.jsx'
 import { reserve } from '../../shared/features/journey/rules.js'
 import HomePage from '../features/home/HomePage.jsx'
-import BankPage from '../features/bank/BankPage.jsx'
+import '../features/bank/bank.css'
 import { letters } from '../../shared/features/bank/bankRules.js'
 import { foodHealth } from '../../shared/features/home/homeRules.js'
 import { canConsume, foods, yen } from '../../shared/features/job/lotusRules.js'
@@ -17,6 +17,7 @@ import { japanesePoints } from '../../shared/features/study/studyProgress.js'
 import { useGameStore } from '../stores/gameStore.js'
 import Account, { AccountLink, SyncNotice } from './Account.jsx'
 import './lotus-preview.css'
+const BankPage = lazy(() => import('../features/bank/BankPage.jsx'))
 const World = lazy(() => import('../features/world/World.jsx'))
 
 const StudyCenter = lazy(() => import('../features/study/StudyCenter.jsx'))
@@ -304,7 +305,7 @@ export default function LotusPreview() {
           <Route path="shop" element={<MarketPreview />} />
           <Route path="study/*" element={<Suspense fallback={<p>Đang mở lớp học…</p>}><StudyCenter /></Suspense>} />
           <Route path="home" element={<HomePage player={player} />} />
-          <Route path="bank" element={<BankPage />} />
+          <Route path="bank" element={<Suspense fallback={<p>Đang mở ngân hàng…</p>}><BankPage /></Suspense>} />
           <Route path="travel" element={<Suspense fallback={<p>Đang mở bản đồ…</p>}><TravelPage /></Suspense>} />
           <Route path="leaderboard" element={<Suspense fallback={<p role="status">Đang tải bảng xếp hạng…</p>}><LeaderboardPage /></Suspense>} />
         </Route>

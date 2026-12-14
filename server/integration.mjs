@@ -164,7 +164,7 @@ test('Express + MongoDB · tài khoản, hành trình, giao dịch đồng thờ
   const endpoint='/journeys/'+slot.id
   async function storyCommand(command,action,data) {
     const args=[action,slot.state.run.seq]
-    if (data) args.push(data)
+    if (data!==undefined) args.push(data)
     slot=(await b(endpoint+'/commands','POST',{revision:slot.revision,command,args})).save
   }
   await storyCommand('firstShift','pin')
@@ -192,6 +192,32 @@ test('Express + MongoDB · tài khoản, hành trình, giao dịch đồng thờ
   assert.equal(restored.run.firstShift.tip,'japanese')
   assert.deepEqual(restored.bank,paid.bank)
   assert.equal((await a(path)).save.state.run.firstShift,undefined)
+
+  await storyCommand('arrive','depot')
+  await storyCommand('districtLife','repeat',0)
+  const retry={revision:slot.revision,command:'districtLife',args:['fragile',slot.state.run.seq,1]}
+  await storyCommand('districtLife','fragile',1)
+  await b(endpoint+'/commands','POST',retry,409)
+  await b(endpoint+'/commands','POST',{...retry,revision:slot.revision,args:['mentor',slot.state.run.seq,'labels']},422)
+  assert.deepEqual(slot.state.study,paid.study)
+  await storyCommand('journey','start',{id:'load'})
+  for(let i=0;i<5;i++) {
+    const choice=slot.state.run.shift.tasks[i].valid.indexOf(true)
+    await storyCommand('journey','answer',{choice})
+    await storyCommand('journey',i===4?'submit':'continue')
+  }
+  const balance=slot.state.farm.money
+  await storyCommand('districtLife','mentor','weight')
+  assert.equal(slot.state.farm.money,balance)
+  await storyCommand('arrive','river')
+  await Journey.updateOne({_id:slot.id},{$set:{'state.run.left':4}})
+  await storyCommand('districtLife','festival',1)
+  const reload=(await b(endpoint)).save.state
+  assert.equal(reload.run.left,3)
+  assert.equal(reload.run.life.mentor,'weight')
+  assert.equal(reload.run.life.phrases.repeat,'learned')
+  assert.equal(reload.run.life.photos[0],1)
+  assert.equal((await a(path)).save.state.run.life?.mentor,undefined)
 })
 
 test('Leaderboard · xếp hạng toàn máy chủ, trùng tên, nhiều bản lưu, hòa điểm, phân trang và backfill', async (t) => {

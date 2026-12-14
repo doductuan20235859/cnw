@@ -1,0 +1,12 @@
+.family-letter {
+  display:grid; gap:10px; padding:14px; background:#fff2d0; color:#493229;
+  line-height:1.5; border:2px dashed #b68054; max-width:660px; margin:auto;
+}
+.family-letter > b { text-align:right; color:#893f2b; }
+.family-letter p { margin:0; }
+.family-prints { display:grid; grid-template-columns:1fr 1fr; gap:9px; padding:5px 0; }
+.family-prints figure { margin:0; padding:5px; background:white; transform:rotate(-2deg); box-shadow:0 2px 4px #34130540; }
+.family-prints figure+figure { transform:rotate(2deg); }
+.family-prints img,.family-prints figure > div { width:100%; aspect-ratio:2.02; object-fit:cover; display:grid; place-items:center; background:#dcc49d; font-size:2em; }
+.family-prints figcaption { text-align:center; font-size:.86rem; margin:4px 0; }
+.family-letter progress { width:100%; accent-color:#26654c; }

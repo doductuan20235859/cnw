@@ -1,3 +1,4 @@
+import { hasNewHouse, hasRepairs } from '../bank/bankRules.js'
 import { stressConfig as config } from './stressConfig.js'
 
 const clamp = value => Math.max(config.min, Math.min(config.max, value))
@@ -114,6 +115,8 @@ export const remaining = (last, duration, now) => last == null ? 0 : Math.max(0,
 export function familyDialogue({ stress, bank, farm, travel }) {
   if (stress >= 61) return ['Dạo này con hơi áp lực, con muốn nghe giọng bố mẹ.', 'Con đừng cố gắng làm việc quá sức. Bố mẹ ở nhà vẫn ổn, con nhớ giữ gìn sức khỏe nhé.']
   if (farm.health < config.lowHealth) return ['Hôm nay con mệt nên về phòng sớm.', 'Ăn một bữa ngon rồi ngủ sớm nhé. Công việc để mai cũng được.']
+  if (hasNewHouse(bank?.sent)) return ['Ở nhà mới, bố mẹ quen chưa ạ?', 'Quen rồi con. Phòng con ở trên gác, mở cửa sổ là nhìn ra cánh đồng.']
+  if (hasRepairs(bank?.sent)) return ['Mái nhà mới qua trận mưa đầu tiên có ổn không mẹ?', 'Khô ráo rồi con ạ. Bố cất hết chậu hứng nước đi rồi, tối qua cả nhà ngủ ngon lắm.']
   if (bank?.sent) return ['Bố mẹ nhận được tiền con gửi chưa ạ?', 'Nhà mình nhận rồi con ạ. Con nhớ dành tiền cho bản thân nữa nhé.']
   if (bank?.debt === 0) return ['Nhà mình đã trả hết nợ rồi bố mẹ ạ!', 'Con đã vất vả nhiều rồi. Cả nhà rất tự hào về con.']
   if (travel.history.length) return ['Hôm nay con xem lại ảnh chuyến đi, con nhớ nhà quá.', 'Khi nào rảnh gửi thêm ảnh cho cả nhà xem nhé!']

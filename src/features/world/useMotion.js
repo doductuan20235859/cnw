@@ -100,7 +100,7 @@ export function useMotion(closePanel, paused, reduced, overview, fps) {
     setMessage(stroll.walkTo(point) ? null : {error:true,text:'Không tìm được lối đi. Hãy chọn chỗ khác.'})
   }
 
-  async function go(destination,onArrival) {
+  async function go(destination,onArrival,pose) {
     const path = travelPath(place,destination)
     if (!path.length) return
     const job = begin('Đến ' + places[destination], destination)
@@ -147,12 +147,12 @@ export function useMotion(closePanel, paused, reduced, overview, fps) {
     // A direct shortcut to class, work, the bank or station includes the
     // approach. A food order stops outside the queue until confirmed.
     const site=entryFor(destination)
-    const inside=onArrival && site.approach && site.action!=='shop'
+    const inside=onArrival && site.approach && (site.action!=='shop' || pose)
     if (inside && !job.skip) {
       const route=navigation(destination,home).through(stands[destination],site.approach)
       if (!route) return blocked(job)
       await animate(job,destination,route)
-      if (!job.skip) await animate(job,destination,[route.at(-1)],site.hold ?? 900,site.pose,site.facing)
+      if (!job.skip) await animate(job,destination,[route.at(-1)],site.hold ?? 900,pose ?? site.pose,site.facing)
     }
     if (active.current!==job) return
     if (!await saveArrival()) return
@@ -162,7 +162,7 @@ export function useMotion(closePanel, paused, reduced, overview, fps) {
     onArrival?.()
   }
 
-  async function enter(onArrival) {
+  async function enter(onArrival,pose) {
     const site=entryFor(place)
     if (!site.approach) return onArrival()
     const job=begin(site.button)
@@ -174,7 +174,7 @@ export function useMotion(closePanel, paused, reduced, overview, fps) {
       onArrival()
     }
     await animate(job,place,points)
-    await animate(job,place,[points.at(-1)],site.hold ?? 900,site.pose,site.facing)
+    await animate(job,place,[points.at(-1)],site.hold ?? 900,pose ?? site.pose,site.facing)
     if (active.current!==job) return
     end(job)
     job.visit()

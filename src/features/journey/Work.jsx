@@ -1,3 +1,4 @@
+import { goodLoads, weekendChoice } from '../../../shared/features/journey/life.js'
 import { DepotHelp, ShiftReturn } from '../world/FirstShift.jsx'
 import { WorldContext } from '../world/context.js'
 import { workplaces, places } from '../../../shared/features/journey/district.js'
@@ -122,6 +123,12 @@ export default function Work() {
       cancel={()=>warn(null)} confirm={()=>s.journey('start',s.run.seq,{id:pending,rush,confirmed:true})}/>}
     {r && <p className="calendar" role="status">{r.name} · {r.name.startsWith('Đào')?'':r.score+'/5 · '}+{yen(r.wage)} · −{r.hp} HP · {r.delta>=0?'+':''}{r.delta} Stress {r.bonus && ' · Thưởng đa nghề +1.000 ¥'}</p>}
     {world?.place==='depot' && <ShiftReturn story={s.run.firstShift} home={world.storyHome} practice={()=>practice('load')}/>}
+    {world?.place==='depot' && <>
+      {weekendChoice(s.run)==='rush' && <small>Cuối tuần này bạn đã chọn ca gấp. Hẹn gặp hàng xóm ở hội tuần sau.</small>}
+      {goodLoads(s.run)===2 ? <button className="life-offer" onClick={()=>world.visitLife('mentor','depot')}>
+        {s.run.life?.mentor?'Xem huy hiệu người hướng dẫn':'Trưởng ca mời bạn hướng dẫn người mới →'}
+      </button> : <small>Hướng dẫn người mới · {goodLoads(s.run)}/2 ca bốc vác đạt từ 4/5 và làm đủ 5 câu.</small>}
+    </>}
     <p>Ca tốt ở 3 nghề trong tuần được 1.000 ¥ và giảm 3 Stress. Cần đúng 4/5 hoặc đào củ nguyên vẹn trở lên.</p>
     <label><input type="checkbox" checked={rush} onChange={e=>toggle(e.target.checked)}/> Ca gấp · +25% lương · thêm 4 HP và 6 Stress</label>
     <div className="jr-grid">{Object.entries(jobs).sort((a,b)=>priority(b)-priority(a)).map(([id,[name,min,base,rate,,,hint]])=>{
