@@ -1,36 +1,12 @@
+import { district, places, stands, servicesAt, vendorFor } from './district.js'
+import { foods, canConsume } from '../job/lotusRules.js'
+export { places, stands, travelPath } from './district.js'
 import { roads, navigation } from './navigation.js'
 import { busy, service } from '../journey/rules.js'
 import { restAtHome } from '../home/homeRules.js'
 import { relax } from '../stress/stressRules.js'
 
-export const places = { room: 'Phòng trọ', alley: 'Ngõ dân cư', park: 'Công viên' }
 export const currentPlace = run => Object.hasOwn(places, run.place) ? run.place : 'room'
-
-// Foot positions in percent of the native map, independent of zoom and viewport.
-export const stands = { room: [43, 71], alley: [48, 62], park: [50, 79] }
-const doors = {
-  room: [[43, 71], [42, 87], [42, 100]],
-  alley: roads.alley,
-  park: roads.park.slice(0,2),
-}
-const gate = 3
-
-export function travelPath(from, to) {
-  if (from === to || !Object.hasOwn(places, from) || !Object.hasOwn(places, to)) return []
-  const path = []
-  function add(place, points) {
-    path.push({ place, points, duration: place === 'alley' ? 1400 : 640 })
-  }
-  if (from === 'room') add('room', doors.room)
-  if (from === 'park') add('park', doors.park.toReversed())
-  const forward = from === 'room' || to === 'park'
-  const road = forward ? doors.alley : doors.alley.toReversed()
-  const mid = forward ? gate : road.length - 1 - gate
-  add('alley', road.slice(from === 'alley' ? mid : 0, to === 'alley' ? mid + 1 : undefined))
-  if (to === 'room') add('room', doors.room.toReversed())
-  if (to === 'park') add('park', doors.park)
-  return path
-}
 
 const parkLoop = roads.park.slice(1)
 const bench = [[50,79],[48,73],[36,70],[26,64],[20,56],[20,49],[22,43],[28,38],[28,34]]
@@ -38,7 +14,11 @@ const bed = [stands.room,[31,73]]
 const kitchen = [stands.room,[74,57]]
 const devices = { radio:[56,67], console:[68,67], tv:[62,66], smalltv:[62,66], fish:[77,69], gaming:[43,70] }
 
-export function activityPath(id, home) {
+export function activityPath(id, home, place) {
+  if (place && !['room','alley','park'].includes(place)) {
+    const scene=district[place]
+    return {points:[stands[place],...scene.approach],pose:scene.pose,hold:1600}
+  }
   if (id === 'walk') return { points: parkLoop, duration: 5450, pose:'sit', finish:bench, hold:1200 }
   if (id === 'greet') return { points:[stands.alley,[47,69]], pose:'wave', hold:1450 }
   if (id === 'cook') return { points:kitchen, pose:'cook', hold:1600 }
@@ -51,7 +31,15 @@ export function activityPath(id, home) {
 
 export function checkActivity(s, id, now = Date.now()) {
   if (busy(s)) return 'Hãy hoàn thành việc đang làm.'
-  const required = id === 'walk' ? 'park' : id === 'greet' ? 'alley' : 'room'
+  if (id.startsWith('food:')) {
+    const index=Number(id.slice(5)), food=foods[index]
+    if (!food || !Number.isInteger(index)) return 'Món không có trong thực đơn.'
+    if (vendorFor(s.run.place,index)!==s.run.place) return 'Bạn chưa đến quầy bán món này.'
+    if (s.farm.money<food.price) return 'Thiếu tiền'
+    if (!canConsume(food,s.farm.health,s.stress)) return 'Đã hồi đủ'
+    return
+  }
+  const required = servicesAt[id] || 'room'
   if (currentPlace(s.run) !== required) return 'Hãy đến ' + places[required] + ' trước.'
   if (id === 'rest') return restAtHome(s.home, s.farm, now, s.stress).error
   if (id === 'greet' || id === 'emergency' || id === 'recover') return
@@ -65,6 +53,7 @@ export function checkActivity(s, id, now = Date.now()) {
 export function perform(s, id) {
   const error = checkActivity(s,id)
   if (error) return { error }
+  if (id.startsWith('food:')) return s.buyLotusFood(Number(id.slice(5)))
   if (id === 'rest') return s.restAtHome()
   if (id === 'call' || Object.hasOwn(devices,id)) return s.relaxAtHome(id)
   if (id === 'emergency' || id === 'recover') {
@@ -101,9 +90,9 @@ export function interpolate(points, progress) {
 }
 
 export function planActivity(id,place,home,origin) {
-  const path = activityPath(id,home)
+  const path = activityPath(id,home,place)
   const grid = navigation(place,home)
-  const approach = grid.through(origin, id==='walk' ? path.points : [path.points?.at(-1) || stands[place]])
+  const approach = grid.through(origin, (id==='walk' || !['room','alley','park'].includes(place)) ? path.points : [path.points?.at(-1) || stands[place]])
   if (!approach) return null
   const finish = path.finish && grid.through(approach.at(-1),path.finish)
   if (path.finish && !finish) return null

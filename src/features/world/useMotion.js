@@ -1,13 +1,16 @@
+import { district } from './district.js'
 import { navigation, lengthOf, interactionPoint, facingFor } from './navigation.js'
 import { useEffect, useRef, useState } from 'react'
 import { useGameStore } from '../../stores/gameStore.js'
 import { useStroll } from './useStroll.js'
 import { busy } from '../journey/rules.js'
 import { planActivity, changes, checkActivity, currentPlace, interpolate, perform, places, stands, travelPath } from './paths.js'
-import alley from '../../../map/11-residential-alley.png'
-import park from '../../../map/07-neighborhood-park.png'
-
-export const art = { room:'/assets/home/room.png', alley, park }
+// Vite emits URLs at build time. The browser fetches only the selected route.
+const files=import.meta.glob(['../../../map/*.png','!../../../map/01-*.png'],{eager:true,query:'?url',import:'default'})
+const urls=Object.fromEntries(Object.entries(files).map(([name,url])=>[Number(name.split('/').at(-1).slice(0,2)),url]))
+export const art=Object.fromEntries(Object.entries(district).map(([key,scene])=>[key,urls[scene.number]]))
+art.room='/assets/home/room.png'
+art.field='/assets/lotus-field.png'
 const state = useGameStore.getState
 
 function preload(place) {
@@ -88,7 +91,7 @@ export function useMotion(closePanel, paused, reduced) {
     })
   }
 
-  async function go(destination) {
+  async function go(destination,onArrival) {
     const path = travelPath(place,destination)
     if (!path.length) return
     const job = begin('Đến ' + places[destination], destination)
@@ -121,8 +124,40 @@ export function useMotion(closePanel, paused, reduced) {
       await animate(job,step.place,route,step.duration)
     }
     if (active.current !== job) return
+    // A direct shortcut to class, work, the bank or station includes the
+    // approach. A food order stops outside the queue until confirmed.
+    const site=district[destination]
+    const inside=onArrival && site.approach && site.action!=='shop'
+    if (inside && !job.skip) {
+      const route=navigation(destination,home).through(stands[destination],site.approach)
+      if (!route) return blocked(job)
+      await animate(job,destination,route)
+      if (!job.skip) await animate(job,destination,[route.at(-1)],900,site.pose)
+    }
+    if (active.current!==job) return
     state().arrive(destination,job.seq)
     end(job)
+    if (currentPlace(state().run)!==destination || busy(state())) return
+    if (inside && !reduced) stroll.stopAt(site.approach.at(-1),'back',destination)
+    onArrival?.()
+  }
+
+  async function enter(onArrival) {
+    const site=district[place]
+    if (!site.approach) return onArrival()
+    const job=begin(site.button)
+    if (!job) return
+    const points=navigation(place,home).through(job.origin,[stands[place],...site.approach])
+    if (!points) return blocked(job)
+    job.visit=()=>{
+      if (!reduced) stroll.stopAt(points.at(-1),'back')
+      onArrival()
+    }
+    await animate(job,place,points)
+    await animate(job,place,[points.at(-1)],900,site.pose)
+    if (active.current!==job) return
+    end(job)
+    job.visit()
   }
 
   async function visit(item, onArrival) {
@@ -184,6 +219,8 @@ export function useMotion(closePanel, paused, reduced) {
       await animate(job,place,[at,path.at],380)
     }
     if (active.current !== job) return
+    if (id.startsWith('food:')) await animate(job,place,[at],480,'reach','back')
+    if (active.current !== job) return
     commit(job)
     if (active.current !== job) return
     if (finish) await animate(job,place,finish,1600)
@@ -218,5 +255,5 @@ export function useMotion(closePanel, paused, reduced) {
     const job = active.current
     if (job) end(job,job.result)
   }
-  return { place, frame, stroll:stroll.sprite, visit, go, act, skip, cancel, message, setMessage }
+  return { place, frame, stroll:stroll.sprite, visit, enter, go, act, skip, cancel, message, setMessage }
 }

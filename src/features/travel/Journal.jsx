@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { WorldContext } from '../world/context.js'
+import { useContext, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Heart } from 'lucide-react'
 import { yen } from '../job/lotusRules.js'
@@ -100,6 +101,7 @@ function TripDetails({ trip }) {
 }
 
 export function Summary({ travel, action }) {
+  const world = useContext(WorldContext)
   const trip = travel.history[0]
   const p = destinations[trip.place]
   const close = () => action({ type: 'close', trip: trip.id })
@@ -108,7 +110,8 @@ export function Summary({ travel, action }) {
     <TripDetails trip={trip} />
     <Postcard trip={trip} action={action}/>
     <div className="jp-row"><button onClick={close}>Về bản đồ</button>
-      <Link className="jp-primary" to="/game/home" onClick={close}>Trở về phòng trọ</Link></div>
+      {world ? <button className="jp-primary" onClick={()=>world.returnFromTrip(close)}>Trở về phòng trọ</button>
+        : <Link className="jp-primary" to="/game/home" onClick={close}>Trở về phòng trọ</Link>}</div>
   </>
 }
 

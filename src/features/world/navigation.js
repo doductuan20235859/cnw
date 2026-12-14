@@ -1,3 +1,4 @@
+import { district, exits } from './district.js'
 import { byId } from '../home/homeRules.js'
 import { furnitureBounds } from '../home/layout.js'
 
@@ -34,9 +35,11 @@ function trace(a,b,visit) {
 function street(place) {
   if (outdoors.has(place)) return outdoors.get(place)
   const cells = new Uint8Array(size*size)
-  const paths = [roads[place]]
+  const { trail,approach }=district[place]
+  const paths = [roads[place] || [...trail,...approach]]
+  if (exits[place]) paths.push(exits[place])
   if (place==='park') paths.push([[22,43],[28,38],[28,34]], [[67,36],[69,29],[71,27],[74,25],[76,25]])
-  else paths.push([[48,38],[69,37],[75,34],[80,21],[88,17],[96,17],[97,0]],[[47,69],[43,74],[36,75],[5,75]])
+  else if (place==='alley') paths.push([[48,38],[69,37],[75,34],[80,21],[88,17],[96,17],[97,0]])
   for (const path of paths) for (let i=1;i<path.length;i++) {
     trace(path[i-1],path[i],(x,y)=>{
       for (let u=x-2;u<=x+2;u++) for (let v=y-2;v<=y+2;v++) {

@@ -1,3 +1,5 @@
+import { ConfirmAction, Destinations } from './District.jsx'
+import { district, servicesAt, vendorFor } from './district.js'
 import { interactionPoint } from './navigation.js'
 import { Outside, Preferences } from './Surroundings.jsx'
 import { useWorldSound } from './useWorldSound.js'
@@ -10,6 +12,7 @@ import { yen } from '../job/lotusRules.js'
 import { japanesePoints } from '../study/studyProgress.js'
 import { PlayArea, Schedule } from '../journey/Journey.jsx'
 import { busy, service } from '../journey/rules.js'
+import { TravelCabinet } from '../travel/Decoration.jsx'
 import { StressNotice } from '../stress/StressMeter.jsx'
 import RoomScene from '../home/RoomScene.jsx'
 import { RoomDialog } from '../home/HomePage.jsx'
@@ -75,21 +78,10 @@ function Dock({ links, open, place }) {
   return <nav role="toolbar" aria-label="Chức năng" className="map-dock map-box" onKeyDown={move}>
     {links.map(({path,title,icon:Icon},i)=><button key={path} aria-label={title}
       tabIndex={selected===i?0:-1} onFocus={()=>setSelected(i)}
-      data-current={place==='room'?i===3:i===5} onClick={()=>open(path)}>
+      data-current={path==='/game/'+district[place].action} onClick={()=>open(path)}>
       <b>{i+1}</b><Icon strokeWidth={2.4}/><span>{title}</span>
     </button>)}
   </nav>
-}
-
-function Destinations({ place, go }) {
-  return <div className="map-picks">
-    {Object.entries(places).filter(([id])=>id!==place).map(([id,name])=>
-      <button key={id} onClick={()=>go(id)}>
-        {id==='park'?<Trees/>:id==='room'?<House/>:<MapPin/>}
-        <span>{id==='room'?'Về phòng trọ':name}<small>{id==='alley'?'Chào hàng xóm':id==='park'?'Đi dạo dưới tán anh đào':'Nghỉ ngơi và sinh hoạt'}</small></span>
-        <ArrowRight/>
-      </button>)}
-  </div>
 }
 
 export default function World({ player, links, playerPanel, welcome, classic }) {
@@ -99,6 +91,7 @@ export default function World({ player, links, playerPanel, welcome, classic }) 
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const [sheet, setSheet] = useState('')
+  const [food,setFood] = useState(null)
   const [detail, setDetail] = useState(null)
   const [exit, setExit] = useState(false)
   const [failed,setFailed] = useState('')
@@ -150,6 +143,40 @@ export default function World({ player, links, playerPanel, welcome, classic }) 
     navigate(path)
   }
 
+  const site = district[scene]
+  function order(id) {
+    const vendor = vendorFor(place,id)
+    if (!vendor) return
+    const confirm = ()=>{ setFood(id); setSheet('order') }
+    if (vendor!==place) return go(vendor,confirm)
+    closePanel()
+    confirm()
+  }
+  function returnFromTrip(close) {
+    function unpack() {
+      close()
+      if (travel.album.length || travel.gifts.length) setSheet('memories')
+    }
+    if (place!=='room') return go('room',unpack)
+    closePanel()
+    unpack()
+  }
+  function localAction() {
+    if (servicesAt[site.action]) return setSheet('service')
+    if (site.action==='classroom') return go('classroom')
+    if (site.action==='budget') return motion.enter(()=>setSheet('budget'))
+    const show = ()=>open('/game/'+site.action)
+    if (site.action==='shop') return show()
+    motion.enter(show)
+  }
+  function choose(path) {
+    if (path==='/game/study' && place!=='classroom') return setSheet('learn')
+    if (path==='/game/travel' && !travel.summary && place!=='station') return setSheet('station')
+    if (path==='/game/bank' && place!=='bank') return go('bank',()=>open(path))
+    if (['bank','study','travel'].includes(site.action) && path==='/game/'+site.action) return localAction()
+    open(path)
+  }
+
   const shortcut = useEffectEvent(event=>{
     if (event.repeat || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return
     if (exit) {
@@ -161,7 +188,7 @@ export default function World({ player, links, playerPanel, welcome, classic }) 
     if (panel || sheet || frame || detail) return
     if (/^[1-6]$/.test(event.key)) {
       event.preventDefault()
-      open(links[Number(event.key)-1].path)
+      choose(links[Number(event.key)-1].path)
     }
   })
   useEffect(()=>{
@@ -213,7 +240,7 @@ export default function World({ player, links, playerPanel, welcome, classic }) 
   const cookError = service(s,'cook',undefined,true).error
   const cover = failed===scene
   const exitButton = <button className="map-box map-exit" onClick={askExit}>EXIT <DoorOpen size={16}/></button>
-  return <WorldContext.Provider value={{ act, go, closePanel, place }}>
+  return <WorldContext.Provider value={{ act, go, closePanel, place, order, returnFromTrip }}>
     <div className="lotus-app map-game" style={overview?{'--scenery':'url("'+art[scene]+'")'}:undefined}>
       <main className="map-frame" data-overview={overview} data-reduced={reduced}>
         <header className="map-head" data-moving={!!frame}>
@@ -225,14 +252,14 @@ export default function World({ player, links, playerPanel, welcome, classic }) 
         </header>
         <section className="map-scene" data-moving={!!frame} aria-label={places[scene]}>
           <div className="map-camera" ref={camera}>
-          <div className="map-art" inert={!!frame} data-reduced={reduced}
+          <div className="map-art" style={{'--actor-width':site.approach?site.scale+'cqh':undefined}} inert={!!frame} data-reduced={reduced}
             data-light={run.left<=4?'evening':run.left<=9?'late':'day'}>
             {scene==='room' ? <RoomScene home={home} onInteract={interact}>{actor}</RoomScene> :
               <><img key={scene} className="map-backdrop" src={art[scene]} alt={places[scene]}
                 onLoad={()=>setFailed('')} onError={()=>setFailed(scene)}/>
-                {!cover && <Outside place={scene} greeting={sprite?.pose==='wave'} paused={paused} reduced={reduced}/>}
+                {['alley','park'].includes(scene) && !cover && <Outside place={scene} greeting={sprite?.pose==='wave'} paused={paused} reduced={reduced}/>}
                 {actor}</>}
-            {scene!=='alley' && !cover && <div className="petals" aria-hidden="true">
+            {['room','park'].includes(scene) && !cover && <div className="petals" aria-hidden="true">
               {[0,1,2,3,4,5,6,7].map(n=><i key={n} style={{'--p':n}}/>)}
             </div>}
           </div>
@@ -246,6 +273,8 @@ export default function World({ player, links, playerPanel, welcome, classic }) 
             {scene==='alley' && !cover && <button onClick={()=>act('greet','Chào hàng xóm')}><Hand/> Chào</button>}
             {scene==='alley' && <button onClick={()=>go('park')}><Trees/> Công viên</button>}
             {scene==='park' && <button onClick={()=>go('alley')}><MapPin/> Về ngõ</button>}
+            {site.approach && !cover && <button className="map-action" onClick={localAction}><Hand/> {site.button}</button>}
+            {away && <button onClick={()=>setSheet('places')}><MapPin/> Khu phố</button>}
             {away && <button onClick={()=>go('room')}><House/> Về phòng</button>}
           </div>}
           {message && !frame && <button role="status" className="map-message map-box" onClick={()=>setMessage(null)}>
@@ -257,7 +286,7 @@ export default function World({ player, links, playerPanel, welcome, classic }) 
           {frame ? <div className="map-running map-box"><strong role="status">{frame.label}</strong>
             {!frame.committed && <button onClick={cancel}>Hủy</button>}
             <button onClick={skip}><FastForward size={16}/> Bỏ qua</button></div> :
-            <Dock links={links} open={open} place={place}/>}
+            <Dock links={links} open={choose} place={place}/>}
         </footer>
       </main>
       {panel && <Dialog title={title} size="large" exit={askExit} close={locked?null:closePanel}>
@@ -269,12 +298,26 @@ export default function World({ player, links, playerPanel, welcome, classic }) 
           </div>}
         <StressNotice/>
       </Dialog>}
-      {sheet && !panel && !frame && <Dialog title={{stats:'Hồ sơ',schedule:'Lịch tuần',places:'Khu phố · Miễn phí',walk:'Đi bộ công viên',meal:'Bữa ăn'}[sheet]} close={closePanel}>
+      {sheet && !panel && !frame && <Dialog size={sheet==='places'?'atlas-panel':''} title={{
+        memories:'Kỷ niệm du lịch',order:'Xác nhận món',service:site.button,learn:'Học tiếng Nhật',station:'Du lịch',budget:'Ngân sách',stats:'Hồ sơ',schedule:'Lịch tuần',places:'Khu phố · Miễn phí',walk:'Đi bộ công viên',meal:'Bữa ăn'}[sheet]} close={closePanel}>
         {sheet==='stats' && <>{playerPanel}
           <Preferences reduced={reduced} setReduced={setReduced} {...sound}/>
         </>}
         {sheet==='schedule' && <Schedule/>}
         {sheet==='places' && <Destinations place={place} go={go}/>}
+        {sheet==='memories' && <div className="room-page"><TravelCabinet/></div>}
+        {sheet==='order' && <ConfirmAction id={'food:'+food} act={act}/>}
+        {sheet==='service' && <ConfirmAction id={site.action} act={act}/>}
+        {sheet==='budget' && <><strong>Số dư {yen(farm.money)} · Nợ {yen(s.bank.debt)}</strong><Schedule readOnly/></>}
+        {sheet==='learn' && <div className="map-picks">
+          <button onClick={()=>open('/game/study')}>Tự học tại chỗ <ArrowRight/></button>
+          <button onClick={()=>go('classroom',()=>open('/game/study'))}>Đến lớp tiếng Nhật <ArrowRight/></button>
+        </div>}
+        {sheet==='station' && <div className="map-picks">
+          <p>Đến ga miễn phí. Chỉ trừ tiền vé khi xác nhận khởi hành.</p>
+          <button onClick={()=>go('station',()=>open('/game/travel'))}>Đến ga tàu điện <ArrowRight/></button>
+          <button onClick={()=>setSheet('places')}><MapPin/> Khám phá khu phố</button>
+        </div>}
         {sheet==='walk' && <div className="map-picks">
           <p>Đi một vòng quanh công viên rồi nghỉ ở ghế dưới cây anh đào.</p>
           <button disabled={!!walkError} onClick={()=>act('walk','Đi bộ công viên')}><Footprints/>

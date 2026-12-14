@@ -1,5 +1,7 @@
 import { ArrowRight, BookOpen, Coins, HeartPulse, House, Landmark, Languages, Map, MapPin, Shovel, ShoppingBasket, Sprout, X } from 'lucide-react'
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { WorldContext } from '../features/world/context.js'
+import { places, vendorFor } from '../features/world/district.js'
+import { useContext, lazy, Suspense, useEffect, useState } from 'react'
 import { BrowserRouter, Link, NavLink, Navigate, Outlet, Route, Routes, useNavigate } from 'react-router-dom'
 import { avatars } from '../data/characters.js'
 import Work from '../features/journey/Work.jsx'
@@ -71,6 +73,9 @@ function PageTitle({ title, description }) {
 const marketFoods = foods.map((food, id) => ({ ...food, id })).sort((a, b) => a.price - b.price)
 
 function MarketPreview() {
+  const world = useContext(WorldContext)
+  const here = id=>world && vendorFor(world.place,id)===world.place
+  const menu = world ? [...marketFoods].sort((a,b)=>Number(here(b.id))-Number(here(a.id))) : marketFoods
   const rent = useGameStore(reserve)
   const stress = useGameStore((state) => state.stress)
   const farm = useGameStore((state) => state.farm)
@@ -81,7 +86,7 @@ function MarketPreview() {
     <>
       <PageTitle title="Đi chợ" description={home.equipped.fridge ? 'Tủ lạnh đang dùng giúp đồ ăn hồi thêm 10% sức khỏe. Số điểm bên dưới đã tính thưởng.' : 'Mua đồ ăn để hồi sức. Món có giá cao hơn sẽ hồi nhiều sức khỏe hơn.'} />
       <ul className="lotus-market" aria-label="Các món có thể mua">
-        {marketFoods.map(({ id, name, image, price, health, stressRecovery }) => (
+        {menu.map(({ id, name, image, price, health, stressRecovery }) => (
           <li className="lotus-card lotus-food" key={name}>
             <div className="lotus-food-art">
               <img src={'/assets/' + image} alt="" />
@@ -89,14 +94,16 @@ function MarketPreview() {
             </div>
             <div className="lotus-food-body">
               <h2>{name}</h2>
+              {world && <small>{here(id)?'Có tại đây':places[vendorFor(world.place,id)]}</small>}
               <p><HeartPulse size={16} /> +{foodHealth(health, home)} sức khỏe
                 {stressRecovery && <><br/><span className="stress-food">−{stressRecovery} Stress</span></>}
               </p>
               <strong>{yen(price)}</strong>{!!rent && <small>Sau trọ {yen(farm.money-price-rent)}</small>}
               <button className="lotus-button lotus-start" disabled={!canConsume(foods[id], farm.health, stress) || farm.money < price} onClick={() => {
+                if (world) return world.order(id)
                 const result = buy(id)
                 if (result) setNotice({ id, ...result })
-              }}><ShoppingBasket size={16} /> {!canConsume(foods[id], farm.health, stress) ? 'Đã đầy sức khỏe' : farm.money < price ? 'Thiếu tiền' : 'Mua'}</button>
+              }}><ShoppingBasket size={16} /> {!canConsume(foods[id], farm.health, stress) ? 'Đã đầy sức khỏe' : farm.money < price ? 'Thiếu tiền' : !world ? 'Mua' : here(id) ? 'Chọn món' : 'Đến quán'}</button>
             </div>
           </li>
         ))}

@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from 'react'
 import { paint } from './sprite.js'
 
-const icons = {sleep:'Zz',wake:'☀',phone:'♪',check:'♫',yawn:'Zz',tired:'…',worry:'!',wave:'♪',look:'✦',cook:'♨',eat:'♡',play:'♪',sit:'…'}
+const icons = {study:'あ',lift:'↑',sing:'♪',wash:'≈',pray:'☆',relax:'♨',sleep:'Zz',wake:'☀',phone:'♪',check:'♫',yawn:'Zz',tired:'…',worry:'!',wave:'♪',look:'✦',cook:'♨',eat:'♡',play:'♪',sit:'…'}
 
 export default function Actor({ avatar, frame, place, stand, message, npc=false, reduced=false }) {
   const ref = useRef(null)

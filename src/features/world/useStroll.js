@@ -1,3 +1,4 @@
+import { district } from './district.js'
 import { useEffect, useRef, useState } from 'react'
 import { interpolate, stands } from './paths.js'
 import { lengthOf, navigation } from './navigation.js'
@@ -25,7 +26,10 @@ export function useStroll(place, paused, {home,health,stress,reduced}) {
     let raf,timer
     const grid = navigation(place,{equipped:equipment})
     const arriving = !last.current && place==='room'
-    const routine = routines[place]
+    const routine = routines[place] || [
+      [district[place].trail.at(-2),'look','back'],
+      [stands[place],'check','front'],
+    ]
     let from = arriving ? [42,97] : last.current?.place===place ? last.current.at : stands[place]
     let returning = arriving || last.current?.visiting
     function show(next) {
@@ -67,8 +71,8 @@ export function useStroll(place, paused, {home,health,stress,reduced}) {
     setSprite(null)
     last.current = {place,at:stands[place]}
   }
-  function stopAt(at,facing) {
-    last.current = {place,at,pose:'idle',facing,visiting:true}
+  function stopAt(at,facing,location=place) {
+    last.current = {place:location,at,pose:'idle',facing,visiting:true}
     setSprite(last.current)
   }
   const current = sprite?.place===place && !reduced ? sprite : null

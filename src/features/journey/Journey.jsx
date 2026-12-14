@@ -4,11 +4,11 @@ import { Link, Navigate, Outlet, useLocation } from 'react-router-dom'
 import { useGameStore } from '../../stores/gameStore.js'
 import BankHistory from '../bank/BankHistory.jsx'
 import { yen } from '../job/lotusRules.js'
-import { reserve, service, services, target } from './rules.js'
+import { localServices, reserve, service, services, target } from './rules.js'
 import { Shift } from './Work.jsx'
 import './journey.css'
 
-export function Schedule() {
+export function Schedule({readOnly=false}) {
   const s = useGameStore()
   const {run:r, bank, farm} = s
   const locked = r.shift || s.travel.active || r.closing || r.ending
@@ -17,7 +17,7 @@ export function Schedule() {
     <div className="jr-row"><strong>{r.challenge?'Thử thách':'Tự do'} · Tuần {r.week}</strong>
       <b>{r.left}/20 lượt {s.travel.active && '· đã giữ 2'}</b>
       <span>Đa nghề {Math.min(3,r.good.length)}/3</span>
-      {r.challenge && !locked && <button onClick={()=>{if(window.confirm('Bỏ '+r.left+' lượt và thu tiền trọ ngay?')) s.journey('end',r.seq)}}>Kết tuần sớm</button>}
+      {r.challenge && !locked && !readOnly && <button onClick={()=>{if(window.confirm('Bỏ '+r.left+' lượt và thu tiền trọ ngay?')) s.journey('end',r.seq)}}>Kết tuần sớm</button>}
     </div>
     {r.challenge && <>
       <div className="jr-row"><span>Trọ {yen(reserve(s))}</span>
@@ -95,6 +95,10 @@ function Living() {
   return <section className="journey lotus-card">
     <h2>Sinh hoạt</h2>
     <div className="jr-grid">{Object.entries(services).map(([id,[name,price,hp,relief,turns]])=>{
+      if (Object.hasOwn(localServices,id)) return null
+      if (world && ['clinic','bath'].includes(id)) return <button key={id} onClick={()=>world.go(id)}>
+        <strong>Đến {name.toLowerCase()}</strong><small>{yen(price)} · +{hp} HP · −{relief} Stress</small>Đến nơi mới xác nhận
+      </button>
       if (world && id==='walk') return <button key={id} onClick={()=>world.go('park')}>
         <strong>Đến công viên</strong><small>Qua ngõ dân cư · Miễn phí</small>Đến nơi mới chọn Đi bộ
       </button>

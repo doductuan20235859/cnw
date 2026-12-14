@@ -1,6 +1,9 @@
+import { district, vendorFor, servicesAt, workplaces, foodShops } from './district.js'
+import { foods } from '../job/lotusRules.js'
+import { localServices, jobs } from '../journey/rules.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { activityPath, changes, checkActivity, currentPlace, interpolate, perform, places, stands, travelPath } from './paths.js'
+import { planActivity, activityPath, changes, checkActivity, currentPlace, interpolate, perform, places, stands, travelPath } from './paths.js'
 
 const storage = new Map()
 globalThis.window = { localStorage: {
@@ -13,7 +16,7 @@ const arrive = destination=>get().arrive(destination,get().run.seq)
 const stats = s=>[s.farm.money,s.farm.health,s.stress,s.run.left]
 const saved = ()=>JSON.parse(storage.get('xkld-simulator-demo')).state
 
-test('Old saves start at home, all six directed trips have continuous endpoints',()=>{
+test('Old saves start at home, all 552 directed trips have continuous endpoints',()=>{
   assert.equal(currentPlace({}),'room')
   assert.equal(currentPlace({place:'unknown'}),'room')
   for (const origin in places) for (const dest in places) {
@@ -135,4 +138,125 @@ test('One household call, entertainment cooldown and emergency recovery remain i
   perform(get(),'recover')
   assert.equal(get().farm.health,20)
   assert.equal(get().run.left,20)
+})
+
+test('All 24 places have a route to their activity and back, with all jobs covered',()=>{
+  assert.equal(Object.keys(district).length,24)
+  assert.equal(new Set(Object.values(district).map(d=>d.number)).size,24)
+  assert.deepEqual(Object.keys(workplaces).sort(),Object.keys(jobs).sort())
+  for(const [id,site] of Object.entries(district)) {
+    if (!site.approach) continue
+    const plan=planActivity(site.action,id,get().home,site.trail.at(-2))
+    assert.deepEqual(plan.at,site.approach.at(-1),id)
+    assert.deepEqual(plan.back.at(-1),stands[id],id)
+  }
+})
+
+test('Park to sandwich via the street charges once, honors actual store balances and keeps 19 turns',()=>{
+  get().newRun(true)
+  perform(get(),'rest')
+  arrive('park')
+  perform(get(),'walk')
+  assert.ok(perform(get(),'food:6').error)
+  arrive('store')
+  assert.deepEqual(stats(saved()),[4500,86,3,19])
+  const before=get()
+  assert.equal(checkActivity({...before,farm:{...before.farm,money:389}},'food:6'),'Thiếu tiền')
+  assert.ok(!checkActivity({...before,farm:{...before.farm,money:390}},'food:6'))
+  assert.deepEqual(perform(get(),'food:6'),{gained:11,recovered:0})
+  assert.deepEqual(stats(saved()),[4110,97,3,19])
+  assert.equal(saved().bank.transactions.length,1)
+})
+
+test('Each of 15 foods has a vendor, including the supermarket. Fridge and recovery caps apply',()=>{
+  assert.equal(foods.length,15)
+  for (const [index,food] of foods.entries()) {
+    get().newRun(false)
+    const vendor=vendorFor('room',index)
+    arrive(vendor)
+    assert.ok(foodShops[vendor].includes(index))
+    assert.ok(perform(get(),'food:'+index).gained>0)
+    assert.equal(get().farm.money,4500-food.price)
+  }
+  get().newRun(true)
+  arrive('supermarket')
+  const s=get()
+  store.setState({home:{...s.home,equipped:{...s.home.equipped,fridge:'fridge'}}})
+  assert.ok(perform(get(),'food:6').gained>11)
+  store.setState({farm:{...get().farm,health:99}})
+  assert.equal(perform(get(),'food:6').gained,1)
+  assert.ok(perform(get(),'food:6').error)
+  assert.ok(perform(get(),'food:0').recovered>0)
+})
+
+test('Clinic and bath honor the original prices and cooldown',()=>{
+  get().newRun(true)
+  arrive('bath')
+  assert.ok(perform(get(),'clinic').error)
+  perform(get(),'bath')
+  assert.deepEqual(stats(saved()),[3300,90,0,20])
+  assert.ok(checkActivity(get(),'bath',get().run.bath-1))
+  assert.ok(!checkActivity(get(),'bath',get().run.bath))
+  arrive('clinic')
+  perform(get(),'clinic')
+  assert.deepEqual(stats(saved()),[800,100,0,20])
+})
+
+test('Local services require the right place, stress, cash and turns',()=>{
+  for(const [id,[,price,,relief,turns]] of Object.entries(localServices)) {
+    get().newRun(true)
+    assert.ok(perform(get(),id).error)
+    arrive(servicesAt[id])
+    const s=get()
+    assert.ok(checkActivity({...s,stress:0},id))
+    if (price) assert.ok(checkActivity({...s,farm:{...s.farm,money:price-1}},id))
+    if (turns) assert.ok(checkActivity({...s,run:{...s.run,left:0}},id))
+    perform(get(),id)
+    assert.deepEqual(stats(saved()),[4500-price,80,20-relief,20-turns])
+    if (price) assert.equal(saved().bank.transactions.length,1)
+  }
+})
+
+test('Weekly actions are scoped to the save slot and reopen in both modes on week two',()=>{
+  for (const challenge of [true,false]) {
+    get().newRun(challenge)
+    for(const id of ['wash','post','wish']) {
+      arrive(servicesAt[id])
+      perform(get(),id)
+      assert.ok(perform(get(),id).error)
+    }
+    assert.deepEqual(stats(saved()),[3900,80,6,20])
+    get().newRun(!challenge,{name:'Linh'})
+    arrive('shrine')
+    assert.ok(!checkActivity(get(),'wish'))
+    get().resumeRun(get().archives.length-1,{name:'Minh'})
+    assert.ok(checkActivity(get(),'wish'))
+    store.setState({run:{...get().run,left:1}})
+    arrive('river')
+    perform(get(),'river')
+    if (challenge) get().journey('next',get().run.seq)
+    assert.equal(get().run.week,2)
+    assert.deepEqual(stats(saved()),[challenge?1900:3900,80,2,20])
+    for(const id of ['wash','post','wish']) {
+      arrive(servicesAt[id])
+      assert.ok(!checkActivity(get(),id))
+    }
+  }
+})
+
+test('Six separate profiles restore their last stop without replaying purchases',()=>{
+  store.setState({archives:[]})
+  const stops=['diner','supermarket','store','bank','classroom','station']
+  for (const [i,place] of stops.entries()) {
+    get().newRun(i%2===0,i ? {name:'slot'+(i-1)} : undefined)
+    arrive(place)
+    if (foodShops[place]) perform(get(),'food:'+foodShops[place][0])
+  }
+  assert.equal(saved().archives.length,5)
+  for (let i=4;i>=0;i--) {
+    assert.equal(get().resumeRun(i,{name:'slot'+(i+1)}).name,'slot'+i)
+    assert.equal(saved().run.place,stops[i])
+    assert.equal(saved().bank.transactions.length,Number(i<3))
+    assert.equal(saved().run.challenge,i%2===0)
+  }
 })

@@ -82,7 +82,7 @@ export function paint(ctx, avatar, pose, facing, beat) {
   const stride = walking ? [0,2,4,0,-2,-4][beat%6] : 0
   const profile = facing==='left' || facing==='right'
   const asleep = pose==='sleep'
-  const sitting = ['sit','eat','wake'].includes(pose)
+  const sitting = ['sit','eat','wake','study','relax'].includes(pose)
   const sleepy = ['yawn','tired'].includes(pose)
   const using = ['cook','play','eat','check'].includes(pose)
   const swing = Math.round(stride*(run?1.1:.8))
@@ -171,6 +171,47 @@ export function paint(ctx, avatar, pose, facing, beat) {
   if (pose==='yawn' || pose==='worry') {
     block(16,top+15,5,8,'W')
     block(13,top+(pose==='worry'?9:14),6,5,'F')
+  }
+  if (['study','lift','wash'].includes(pose)) {
+    const y=top+19+beat%2
+    if (pose==='study') {
+      block(5,y,14,8,'G')
+      rect(7,y+1,4,5,'A')
+      rect(12,y+1,5,5,'A')
+      rect(13,y+2,3,1,'T')
+      rect(14+beat%3,y-1,1,5,'D')
+    } else if (pose==='lift') {
+      block(5,y-2,14,11,'C')
+      rect(6,y-1,12,3,'T')
+      rect(11,y-1,2,5,'W')
+      rect(14,y+4,3,2,'A')
+    } else {
+      block(6,y-3,10,6,'P')
+      block(8,y,10,5,'A')
+      block(5,y+2,14,7,'G')
+      for (let x=7;x<=15;x+=2) rect(x,y+4,1,3,'D')
+    }
+    block(4,y+2,4,5,'F')
+    block(16,y+2,4,5,'F')
+  }
+  if (pose==='pray') {
+    block(6,top+19,12,5,'W')
+    block(9,top+15+beat%2,6,8,'F')
+    rect(12,top+16,1,5,'S')
+  }
+  if (pose==='relax') {
+    block(5,top+1,14,4,'A')
+    rect(7,top+2,10,1,'G')
+  }
+  if (pose==='sing') {
+    block(14,top+15,4,9,'N')
+    block(13,top+13,6,6,'D')
+    rect(14,top+14,4,2,'A')
+    block(15,top+19,5,4,'F')
+    const y=top+7-beat%4
+    rect(21,y,1,5,'#')
+    rect(19,y+4,3,2,'#')
+    rect(22,y,2,2,'#')
   }
   if (pose==='reach') {
     block(16,top+17,6,5,'W')

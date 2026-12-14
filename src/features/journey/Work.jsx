@@ -1,5 +1,7 @@
-import { lazy, Suspense, useEffect, useEffectEvent, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { WorldContext } from '../world/context.js'
+import { workplaces, places } from '../world/district.js'
+import { useContext, lazy, Suspense, useEffect, useEffectEvent, useRef, useState } from 'react'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useGameStore } from '../../stores/gameStore.js'
 import { averageHarvest, yen } from '../job/lotusRules.js'
 import { getStressEffects, restRelief } from '../stress/stressRules.js'
@@ -81,7 +83,13 @@ export function Shift({trial,exit}) {
 
 export default function Work() {
   const s = useGameStore()
-  const [rush,toggle] = useState(false)
+  const world = useContext(WorldContext)
+  const navigate = useNavigate()
+  const [params] = useSearchParams()
+  const [rush,toggle] = useState(params.get('rush')==='1')
+  function priority([id]) {
+    return world?.place===workplaces[id] ? (id===params.get('job') ? 2 : 1) : 0
+  }
   const [trial,train] = useState(null)
   const [pending,warn] = useState(null)
   const [lotus,open] = useState(false)
@@ -99,7 +107,9 @@ export default function Work() {
     {r && <p className="calendar" role="status">{r.name} · {r.name.startsWith('Đào')?'':r.score+'/5 · '}+{yen(r.wage)} · −{r.hp} HP · {r.delta>=0?'+':''}{r.delta} Stress {r.bonus && ' · Thưởng đa nghề +1.000 ¥'}</p>}
     <p>Ca tốt ở 3 nghề trong tuần được 1.000 ¥ và giảm 3 Stress. Cần đúng 4/5 hoặc đào củ nguyên vẹn trở lên.</p>
     <label><input type="checkbox" checked={rush} onChange={e=>toggle(e.target.checked)}/> Ca gấp · +25% lương · thêm 4 HP và 6 Stress</label>
-    <div className="jr-grid">{Object.entries(jobs).map(([id,[name,min,base,rate,,,hint]])=>{
+    <div className="jr-grid">{Object.entries(jobs).sort((a,b)=>priority(b)-priority(a)).map(([id,[name,min,base,rate,,,hint]])=>{
+      const site = workplaces[id]
+      const away = world && site!==world.place
       const q = quote(s,id,rush)
       const field = id==='lotus'
       const rested = getStressEffects(s.stress-restRelief(s.home))
@@ -114,10 +124,11 @@ export default function Work() {
         {q.danger && <strong className="jr-warn">{q.cost===s.farm.health?'Còn 0 HP, sẽ thua!':'Nguy cơ quá tải lần hai!'}</strong>}
         <div className="jr-row">
           <button disabled={!field && !!q.error} onClick={()=>{
+            if (away) return world.go(site,()=>navigate('/game/job?job='+id+'&rush='+Number(rush),{replace:true}))
             if (field) return open(true)
             if (q.danger) return warn(id)
             s.journey('start',s.run.seq,{id,rush})
-          }}>{field?'Vào ruộng':q.error || 'Nhận ca'}</button>
+          }}>{!field && q.error || (away?'Tới '+places[site]:field?'Vào ruộng':'Nhận ca')}</button>
           {!field && <button onClick={()=>train({id,tasks:tasks(id,s.study),index:0,score:0,deadline:Date.now()+4000})}>Tập thử</button>}
           {(q.error || q.danger) && <Link to="/game/home">Về nghỉ</Link>}
         </div>

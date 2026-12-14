@@ -115,7 +115,7 @@
 .map-panel .room-catalog-wrap { scroll-margin-top:68px; }
 .map-panel .room-card, .map-panel .lotus-card { border-radius:8px; }
 .map-panel .room-card .room-stats { padding-block:8px; }
-.pixel-actor { position:absolute; width:13.2cqh; aspect-ratio:3/5; transform:translate(-50%,-100%); z-index:7; pointer-events:none; }
+.pixel-actor { position:absolute; width:var(--actor-width,13.2cqh); aspect-ratio:3/5; transform:translate(-50%,-100%); z-index:7; pointer-events:none; }
 .pixel-actor.actor-park { width:8.1cqh; }
 .pixel-actor.actor-alley { width:6.65cqh; }
 .pixel-actor::before { content:""; position:absolute; bottom:-2%; left:2%; width:96%; height:10%; border-radius:50%; background:#381c2259; }
@@ -183,4 +183,21 @@
 .map-frame[data-reduced=true] *, .map-frame[data-reduced=true] *::before {
   animation:none !important;
   transition:none !important;
+}
+.map-panel.atlas-panel { width:min(875px,96vw); }
+.atlas-tabs,.atlas-tabs button,.atlas p { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+.atlas-tabs button { cursor:pointer; font:inherit; font-weight:bold; font-size:14px; padding:8px; color:var(--wood); background:#ffedc7; border:2px solid var(--wood); border-radius:6px; }
+.atlas-tabs button[aria-pressed=true], .map-local .map-action { background:#f6ba59; box-shadow:inset 0 -3px #be793d; }
+.atlas p { flex-wrap:nowrap; margin:14px 0; font-size:14px; }
+.atlas .map-picks { grid-template-columns:repeat(auto-fit,minmax(min(235px,100%),1fr)); gap:7px; }
+.atlas .map-picks button { padding:9px; gap:9px; font-size:15px; line-height:1.35; }
+.atlas .map-picks b { padding:5px; background:#203930; color:#ffda84; border-radius:4px; font-variant-numeric:tabular-nums; }
+.atlas .map-picks small { color:#f8e3bf; }
+.atlas .map-picks svg { flex-shrink:0; }
+.atlas-meal { width:100px; justify-self:center; image-rendering:pixelated; }
+@media(max-width:520px) {
+  .atlas-tabs button { font-size:12px; padding:6px; }
+  .atlas-tabs { gap:4px; }
+  .atlas-tabs svg { display:none; }
+  .atlas .map-picks { grid-template-columns:1fr; }
 }

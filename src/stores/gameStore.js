@@ -1,3 +1,4 @@
+import { district } from '../features/world/district.js'
 import { advance, busy, closeWeek, fresh, jobs, quote, service, settleJob } from '../features/journey/rules.js'
 import { answer, tasks } from '../features/journey/tasks.js'
 import { create } from 'zustand'
@@ -85,7 +86,7 @@ export const useGameStore = create(persist((set, get) => {
     archives: [],
     arrive: (place, seq) => {
       const s = get()
-      if (!busy(s) && s.run.seq === seq && ['room', 'alley', 'park'].includes(place)) {
+      if (!busy(s) && s.run.seq === seq && Object.hasOwn(district,place)) {
         set({ run: { ...s.run, place } })
       }
     },

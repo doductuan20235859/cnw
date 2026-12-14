@@ -1,3 +1,4 @@
+import { servicesAt } from '../world/district.js'
 import { recordTransaction, createBank } from '../bank/bankRules.js'
 import { decreaseStress, afterHarvest, workStatus, resetWorkStreak } from '../stress/stressRules.js'
 import { japanesePoints } from '../study/studyProgress.js'
@@ -54,7 +55,16 @@ export function closeWeek(s) {
     left: 20, strikes: 0, good: [], receipt: null, seq: run.seq + 1 } }
 }
 
+export const localServices = {
+  wash: ['Giặt đồng phục',300,0,5,0],
+  wish: ['Treo thẻ cầu nguyện',200,0,6,0],
+  post: ['Gửi bưu thiếp',100,0,3,0],
+  river: ['Ngắm dòng sông',0,0,4,1],
+  sing: ['Hát một bài',500,0,15,1],
+}
+export const weekly = ['wash','wish','post']
 export const services = {
+  ...localServices,
   walk: ['Đi bộ công viên', 0, -4, 12, 1],
   sleep: ['Ngủ bù', 0, 35, 18, 2],
   cook: ['Nấu cơm', 600, 32, 4, 1],
@@ -69,6 +79,8 @@ export function service(s, id, now = Date.now(), preview = false) {
     return { patch: { ...charge(s, amount, 'rent', 'Trả bù tiền trọ'), run: { ...s.run, due: s.run.due - amount, seq: s.run.seq+1 } } }
   }
   if (!Object.hasOwn(services,id)) return { error:'Không có dịch vụ' }
+  if (Object.hasOwn(localServices,id) && s.run.place!==servicesAt[id]) return { error:'Bạn chưa đến nơi.' }
+  if (weekly.includes(id) && s.run.lastVisit?.[id]===s.run.week) return { error:'Đã thực hiện tuần này' }
   const [name, price, hp, relief, turns] = services[id]
   const health = Math.min(100, s.farm.health + hp)
   const error = s.run.challenge && turns > s.run.left ? 'Thiếu lượt'
@@ -80,6 +92,7 @@ export function service(s, id, now = Date.now(), preview = false) {
   if (error || preview) return { error }
   const patch = charge(s, price, 'life', name)
   patch.farm.health = health
+  if (weekly.includes(id)) patch.run={lastVisit:{...s.run.lastVisit,[id]:s.run.week}}
   if (id === 'bath') patch.run = { bath: now + 300000 }
   Object.assign(patch, decreaseStress(s, relief, name, id === 'sleep' ? resetWorkStreak() : {}))
   return { patch: advance(s, patch, turns, name) }
