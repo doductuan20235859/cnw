@@ -5,7 +5,7 @@ import { Outside, Preferences } from './Surroundings.jsx'
 import { useWorldSound } from './useWorldSound.js'
 import { useEffect, useLayoutEffect, useRef, useState, useEffectEvent } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { ArrowRight, CalendarDays, DoorOpen, FastForward, Footprints, Hand, Maximize2, Minimize2, House, MapPin, Trees, X } from 'lucide-react'
+import { ArrowRight, CalendarDays, ChevronDown, DoorOpen, FastForward, Footprints, Hand, Maximize2, Minimize2, House, MapPin, Trees, X } from 'lucide-react'
 import { useGameStore } from '../../stores/gameStore.js'
 import { avatars } from '../../../shared/data/characters.js'
 import { yen } from '../../../shared/features/job/lotusRules.js'
@@ -67,7 +67,7 @@ function Stats({ player, onClick, welcome }) {
   </button>
 }
 
-function Dock({ links, open, place }) {
+function Dock({ links, open, place, collapsed, toggle }) {
   const [selected,setSelected] = useState(3)
   function move(event) {
     const d = event.key==='ArrowRight'?1:event.key==='ArrowLeft'?-1:0
@@ -75,13 +75,20 @@ function Dock({ links, open, place }) {
     event.preventDefault()
     event.currentTarget.children[(selected+d+links.length)%links.length].focus()
   }
-  return <nav role="toolbar" aria-label="Chức năng" className="map-dock map-box" style={{'--dock-count':links.length}} onKeyDown={move}>
-    {links.map(({path,title,icon:Icon},i)=><button key={path} aria-label={title}
-      tabIndex={selected===i?0:-1} onFocus={()=>setSelected(i)}
-      data-current={path==='/game/'+district[place].action} onClick={()=>open(path)}>
-      <b>{i+1}</b><Icon strokeWidth={2.4}/><span>{title}</span>
-    </button>)}
-  </nav>
+  const label = collapsed ? 'Mở thanh chức năng' : 'Thu gọn thanh chức năng'
+  return <div className="map-tray" data-collapsed={collapsed}>
+    <button type="button" className="map-box map-dock-toggle" aria-label={label} title={label}
+      aria-controls="map-dock" aria-expanded={!collapsed} onClick={toggle}>
+      <ChevronDown size={25} strokeWidth={3} aria-hidden="true"/>
+    </button>
+    <nav id="map-dock" inert={collapsed} role="toolbar" aria-label="Chức năng" className="map-dock map-box" style={{'--dock-count':links.length}} onKeyDown={move}>
+      {links.map(({path,title,icon:Icon},i)=><button key={path} aria-label={title}
+        tabIndex={selected===i?0:-1} onFocus={()=>setSelected(i)}
+        data-current={path==='/game/'+district[place].action} onClick={()=>open(path)}>
+        <b>{i+1}</b><Icon strokeWidth={2.4}/><span>{title}</span>
+      </button>)}
+    </nav>
+  </div>
 }
 
 export default function World({ player, links, playerPanel, welcome, classic }) {
@@ -90,6 +97,7 @@ export default function World({ player, links, playerPanel, welcome, classic }) 
   const locked = busy(s)
   const navigate = useNavigate()
   const { pathname } = useLocation()
+  const [dockCollapsed,setDockCollapsed] = useState(false)
   const [sheet, setSheet] = useState('')
   const [food,setFood] = useState(null)
   const [detail, setDetail] = useState(null)
@@ -300,7 +308,8 @@ export default function World({ player, links, playerPanel, welcome, classic }) 
           {frame ? <div className="map-running map-box"><strong role="status">{frame.label}</strong>
             {!s.pending && !frame.committed && <button onClick={cancel}>Hủy</button>}
             <button disabled={!!s.pending} onClick={skip}><FastForward size={16}/> {s.pending?'Đang lưu…':'Bỏ qua'}</button></div> :
-            <Dock links={links} open={choose} place={place}/>}
+            <Dock links={links} open={choose} place={place} collapsed={dockCollapsed}
+              toggle={()=>setDockCollapsed(value=>!value)}/>}
         </footer>
       </main>
       {panel && <Dialog title={title} size="large" exit={askExit} close={locked?null:closePanel}>
