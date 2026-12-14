@@ -3,7 +3,7 @@ import { district, servicesAt, vendorFor } from '../../../shared/features/journe
 import { interactionPoint } from './navigation.js'
 import { Outside, Preferences } from './Surroundings.jsx'
 import { useWorldSound } from './useWorldSound.js'
-import { useEffect, useLayoutEffect, useRef, useState, useEffectEvent } from 'react'
+import { useEffect, useRef, useState, useEffectEvent } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { ArrowRight, CalendarDays, ChevronDown, DoorOpen, FastForward, Footprints, Hand, Maximize2, Minimize2, House, MapPin, Trees, X } from 'lucide-react'
 import { useGameStore } from '../../stores/gameStore.js'
@@ -23,6 +23,15 @@ import { WorldContext } from './context.js'
 import './world.css'
 
 const motionKey = 'xkld-world-motion'
+const fpsKey = 'xkld-world-fps'
+
+function initialFps() {
+  try {
+    return localStorage.getItem(fpsKey)==='30' ? 30 : 60
+  } catch {
+    return 60
+  }
+}
 
 function initialReducedMotion() {
   try {
@@ -111,7 +120,15 @@ export default function World({ player, links, playerPanel, welcome, classic }) 
     if (route) navigate('/game',{replace:true})
   }
   const [overview,setOverview] = useState(false)
-  const camera = useRef(null)
+  const [fps,updateFps] = useState(initialFps)
+  function setFps(value) {
+    updateFps(value)
+    try {
+      localStorage.setItem(fpsKey,String(value))
+    } catch {
+      // The preference still works in this tab.
+    }
+  }
   const [reduced,updateReduced] = useState(initialReducedMotion)
   function setReduced(value) {
     updateReduced(value)
@@ -122,26 +139,11 @@ export default function World({ player, links, playerPanel, welcome, classic }) 
     }
   }
   const paused = !!(route || locked || sheet || detail || exit)
-  const motion = useMotion(closePanel, paused, reduced, overview)
+  const motion = useMotion(closePanel, paused, reduced, overview, fps)
   const { place, frame, go, act, skip, cancel, message, setMessage } = motion
   const scene = frame?.place || place
   const sprite = frame || motion.stroll
-  const sound = useWorldSound(sprite,scene,message)
-  const [x,y] = sprite?.at || stands[scene]
-  // Preserve the whole map as one coordinate space. On tall phones the camera
-  // follows the sprite. The overview keeps every object reachable in one tap.
-  const follow = useEffectEvent(()=>{
-    const el = camera.current
-    const {clientWidth:w,clientHeight:h,scrollWidth:width,scrollHeight:height} = el
-    if (width>w) el.scrollLeft = width*x/100-w*.5
-    if (height>h) el.scrollTop = height*y/100-h*.64
-  })
-  useLayoutEffect(()=>{ follow() },[x,y,overview])
-  useEffect(()=>{
-    const resize = ()=>follow()
-    window.addEventListener('resize',resize)
-    return ()=>window.removeEventListener('resize',resize)
-  },[])
+  const sound = useWorldSound(message)
   const away = place!=='room'
   const panel = (route || locked) && !frame
   const open = path => {
@@ -253,7 +255,7 @@ export default function World({ player, links, playerPanel, welcome, classic }) 
     }
     navigate('/',{replace:true})
   }
-  const actor = <Actor reduced={reduced} avatar={player.avatarId} frame={sprite} place={scene} stand={stands[scene]} message={message}/>
+  const actor = <Actor onStep={sound.onStep} reduced={reduced} avatar={player.avatarId} frame={sprite} place={scene} stand={stands[scene]} message={message}/>
   const title = run.ending?'Kết thúc':run.closing?'Chốt tuần':run.shift?'Ca làm việc':travel.active?'Chuyến đi':
     links.find(l=>pathname.startsWith(l.path))?.title || 'Hành trình'
   const walkError = service(s,'walk',undefined,true).error
@@ -271,13 +273,13 @@ export default function World({ player, links, playerPanel, welcome, classic }) 
           {exitButton}
         </header>
         <section className="map-scene" data-moving={!!frame} aria-label={places[scene]}>
-          <div className="map-camera" ref={camera}>
+          <div className="map-camera">
           <div className="map-art" onClick={walkOnMap} style={{'--actor-width':site.approach?site.scale+'cqh':undefined}} inert={!!frame} data-reduced={reduced}
             data-light={run.left<=4?'evening':run.left<=9?'late':'day'}>
             {scene==='room' ? <RoomScene home={home} onInteract={interact}>{actor}</RoomScene> :
               <><img key={scene} className="map-backdrop" draggable={false} src={art[scene]} alt={places[scene]}
                 onLoad={()=>setFailed('')} onError={()=>setFailed(scene)}/>
-                {['alley','park'].includes(scene) && !cover && <Outside place={scene} greeting={sprite?.pose==='wave'} paused={paused || overview} reduced={reduced}/>}
+                {['alley','park'].includes(scene) && !cover && <Outside fps={fps} place={scene} greeting={sprite?.pose==='wave'} paused={paused || overview} reduced={reduced}/>}
                 {actor}</>}
             {motion.target && !frame && <span className="map-target" aria-hidden="true"
               style={{left:motion.target[0]+'%',top:motion.target[1]+'%'}}/>}
@@ -324,7 +326,7 @@ export default function World({ player, links, playerPanel, welcome, classic }) 
       {sheet && !panel && !frame && <Dialog size={sheet==='places'?'atlas-panel':''} title={{
         memories:'Kỷ niệm du lịch',order:'Xác nhận món',service:site.button,learn:'Học tiếng Nhật',station:'Du lịch',budget:'Ngân sách',stats:'Hồ sơ',schedule:'Lịch tuần',places:'Khu phố · Miễn phí',walk:'Đi bộ công viên',meal:'Bữa ăn'}[sheet]} close={closePanel}>
         {sheet==='stats' && <>{playerPanel}
-          <Preferences reduced={reduced} setReduced={setReduced} {...sound}/>
+          <Preferences fps={fps} setFps={setFps} reduced={reduced} setReduced={setReduced} {...sound}/>
         </>}
         {sheet==='schedule' && <Schedule/>}
         {sheet==='places' && <Destinations place={place} go={go}/>}

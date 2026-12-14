@@ -138,7 +138,8 @@
 .map-panel .room-catalog-wrap { scroll-margin-top:68px; }
 .map-panel .room-card, .map-panel .lotus-card { border-radius:8px; }
 .map-panel .room-card .room-stats { padding-block:8px; }
-.pixel-actor { position:absolute; width:var(--actor-width,13.2cqh); aspect-ratio:3/5; transform:translate(-50%,-100%); z-index:7; pointer-events:none; }
+.pixel-actor { position:absolute; left:0; top:0; width:var(--actor-width,13.2cqh); aspect-ratio:3/5; transform:translate(-50%,-100%); z-index:7; pointer-events:none; }
+.pixel-actor:is(.pose-walk,.pose-run) { will-change:transform; }
 .pixel-actor.actor-park { width:8.1cqh; }
 .pixel-actor.actor-alley { width:6.65cqh; }
 .pixel-actor::before { content:""; position:absolute; bottom:-2%; left:2%; width:96%; height:10%; border-radius:50%; background:#381c2259; }

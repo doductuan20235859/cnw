@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
 // A local opt-in. The audio device is created only from the checkbox gesture.
 function tone(ctx,frequency,level,duration) {
@@ -15,18 +15,16 @@ function tone(ctx,frequency,level,duration) {
   osc.stop(t+duration)
 }
 
-export function useWorldSound(sprite,scene,message) {
+export function useWorldSound(message) {
   const audio=useRef(null)
   const lastStep=useRef(0)
   const [sound,setSound]=useState(false)
-  const walking=['walk','run'].includes(sprite?.pose)
-  const step=walking ? Math.floor(sprite.stride/(scene==='room'?7:5.7)) : -1
   useEffect(()=>()=>{ audio.current?.close() },[])
-  useEffect(()=>{
+  const onStep=useCallback((scene,step)=>{
     if (!sound || step<0 || performance.now()-lastStep.current<130) return
     lastStep.current=performance.now()
     tone(audio.current,(scene==='room'?126:91)+(step%2)*14,.07,.105)
-  },[sound,step,scene])
+  },[sound])
   useEffect(()=>{
     if (sound && message && !message.error) tone(audio.current,630,.045,.19)
   },[sound,message])
@@ -41,5 +39,5 @@ export function useWorldSound(sprite,scene,message) {
     }
     setSound(!sound)
   }
-  return {sound,toggleSound}
+  return {sound,toggleSound,onStep}
 }

@@ -1,10 +1,12 @@
+import { visibleDelay } from './motionClock.js'
+import { walkTrack } from './walkTrack.js'
 import { district } from '../../../shared/features/journey/district.js'
 import { navigation, lengthOf, interactionPoint, facingFor } from './navigation.js'
 import { useEffect, useRef, useState } from 'react'
 import { useGameStore } from '../../stores/gameStore.js'
 import { useStroll } from './useStroll.js'
 import { busy } from '../../../shared/features/journey/rules.js'
-import { planActivity, changes, checkActivity, currentPlace, interpolate, perform, places, stands, travelPath } from './paths.js'
+import { planActivity, changes, checkActivity, currentPlace, perform, places, stands, travelPath } from './paths.js'
 // Vite emits URLs at build time. The browser fetches only the selected route.
 const files=import.meta.glob(['../../../map/*.png','!../../../map/01-*.png'],{eager:true,query:'?url',import:'default'})
 const urls=Object.fromEntries(Object.entries(files).map(([name,url])=>[Number(name.split('/').at(-1).slice(0,2)),url]))
@@ -19,7 +21,7 @@ function preload(place) {
   return image.decode()
 }
 
-export function useMotion(closePanel, paused, reduced, overview) {
+export function useMotion(closePanel, paused, reduced, overview, fps) {
   const [frame, setFrame] = useState(null)
   const [message, setMessage] = useState(null)
   const active = useRef(null)
@@ -27,7 +29,7 @@ export function useMotion(closePanel, paused, reduced, overview) {
   const home = useGameStore(s=>s.home)
   const health = useGameStore(s=>s.farm.health)
   const stress = useGameStore(s=>s.stress)
-  const stroll = useStroll(place, !!(paused || frame || message), { home,health,stress,reduced,overview })
+  const stroll = useStroll(place, !!(paused || frame || message), { home,health,stress,reduced,overview,fps })
 
   useEffect(()=>() => {
     active.current?.stop()
@@ -52,7 +54,7 @@ export function useMotion(closePanel, paused, reduced, overview) {
     closePanel()
     setMessage(null)
     const job = {
-      origin:stroll.sprite?.at || stands[place], equipment:home.equipped,
+      origin:stroll.position(), equipment:home.equipped,
       label, destination, seq:state().run.seq, stop:()=>{},
       reduced,
     }
@@ -74,20 +76,15 @@ export function useMotion(closePanel, paused, reduced, overview) {
     const tired = health<20
     const running = !tired && !!job.destination && distance>35
     if (!pose) duration = Math.max(250,duration ?? distance*(scene==='room'?29:24))*(tired?1.42:1)
+    if (job.reduced) return Promise.resolve()
     return new Promise(resolve=>{
-      const start = performance.now()
-      let raf
-      job.stop = () => { cancelAnimationFrame(raf); resolve() }
-      function draw(now) {
-        if (active.current !== job) return resolve()
-        const t = job.reduced ? 1 : Math.min(1, Math.max(0,now-start)/duration)
-        const sprite = pose ? { at:points[0], pose, facing } :
-          { ...interpolate(points,t), pose:running?'run':'walk', stride:distance*t }
-        setFrame({ place:scene, ...sprite, label:job.label, committed:job.committed })
-        if (t === 1) resolve()
-        else raf = requestAnimationFrame(draw)
-      }
-      draw(start)
+      const track=pose ? null : walkTrack(points,{
+        place:scene,duration,run:running,clear:navigation(scene,home).clear,
+      })
+      setFrame({place:scene,at:points[0],facing,track,pose:pose || (running?'run':'walk'),
+        label:job.label,committed:job.committed})
+      const stop=track ? track.play(fps,resolve) : visibleDelay(duration,resolve)
+      job.stop=()=>{ stop(); resolve() }
     })
   }
 

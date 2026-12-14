@@ -1,5 +1,5 @@
 // Each character is drawn on a 24 × 40 pixel grid. The bottom centre is the
-// foot anchor, including on stairs and bends. Limb offsets follow the six poses of each stride.
+// foot anchor, including on stairs and bends. Limb offsets follow the twelve poses of each stride.
 const front = [
   '       ######',
   '    ###HHHHHH###',
@@ -79,14 +79,16 @@ export function paint(ctx, avatar, pose, facing, beat) {
   }
   const run = pose==='run'
   const walking = pose==='walk' || run
-  const stride = walking ? [0,2,4,0,-2,-4][beat%6] : 0
+  const phase=beat%12
+  const stride = walking ? [4,3,2,0,-2,-3,-4,-3,-2,0,2,3][phase] : 0
+  const swingFoot = walking ? [0,1,3,4,3,1][phase%6] : 0
   const profile = facing==='left' || facing==='right'
   const asleep = pose==='sleep'
   const sitting = ['sit','eat','wake','study','relax'].includes(pose)
   const sleepy = ['yawn','tired'].includes(pose)
   const using = ['cook','play','eat','check'].includes(pose)
   const swing = Math.round(stride*(run?1.1:.8))
-  const lift = walking ? [1,0,1,1,0,1][beat%6] : 1
+  const lift = walking ? [2,1,0,0,0,1][phase%6] : 1
   const top = sitting ? 6 : sleepy ? 3 : lift
   const rightBusy = ['wave','phone','yawn','reach','worry'].includes(pose)
   const blink = asleep || sleepy || (beat===7 && !walking)
@@ -94,7 +96,8 @@ export function paint(ctx, avatar, pose, facing, beat) {
   // Feet plant alternately. In profile the far leg is shaded and partially occluded.
   for (const sign of [-1,1]) {
     const step=stride*sign
-    const raise=step<0 ? (step===-2 ? 4 : 2)+(run?2:0) : 0
+    const airborne=sign===(phase<6?-1:1)
+    const raise=airborne ? Math.round(swingFoot*(run?1.5:1)) : 0
     const x=profile ? 9+step : 9+sign*3
     const y=sitting?32:26
     const shoeX=x+(profile?0:sign)
@@ -111,7 +114,7 @@ export function paint(ctx, avatar, pose, facing, beat) {
     rect(13,32,4,1,'N')
   }
   if (girl) {
-    block(3,10,17,14,'H')
+    block(3,10+(walking?lift-1:0),17,14,'H')
     rect(4,19,2,4,'B')
     rect(17,19,2,4,'B')
   }
@@ -134,6 +137,11 @@ export function paint(ctx, avatar, pose, facing, beat) {
   const head = facing==='back' ? back : profile ? side : front
   const headX = profile && run ? 3 : 2
   stamp(head,headX,top)
+  if (walking && (phase%6===2 || phase%6===3)) {
+    // A loose lock trails the rise of the shoulders by one pixel.
+    rect(headX+(profile?3:6),top,3,1,'H')
+    rect(headX+(profile?2:5),top+1,3,1,'B')
+  }
   if (girl && !profile) {
     rect(3,top+9,2,11,'H')
     rect(19,top+9,2,11,'H')

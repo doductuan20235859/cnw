@@ -1,3 +1,4 @@
+import { compilePath } from './walkTrack.js'
 import { district, places, stands, servicesAt, vendorFor } from '../../../shared/features/journey/district.js'
 import { foods, canConsume } from '../../../shared/features/job/lotusRules.js'
 export { places, stands, travelPath } from '../../../shared/features/journey/district.js'
@@ -72,21 +73,8 @@ export function changes(before, after) {
   return values.filter(([,n])=>n).map(([unit,n])=>(n>0?'+':'−')+Math.abs(n)+unit).join(' · ')
 }
 
-// Distance-weighted segments keep the stride steady on bends.
 export function interpolate(points, progress) {
-  if (points.length===1) return {at:points[0],facing:'front'}
-  const lengths = points.slice(1).map(([x,y],i)=>Math.hypot((x-points[i][0])*1.5,y-points[i][1]))
-  let left = lengths.reduce((a,b)=>a+b,0)*progress
-  for (const [i,length] of lengths.entries()) {
-    if (left <= length || i === lengths.length-1) {
-      const [x,y] = points[i]
-      const dx = points[i+1][0]-x, dy = points[i+1][1]-y
-      const t = length ? Math.min(1,left/length) : 1
-      const facing = Math.abs(dx)*1.5 > Math.abs(dy) ? (dx>0?'right':'left') : (dy>0?'front':'back')
-      return { at:[x+dx*t,y+dy*t], facing }
-    }
-    left -= length
-  }
+  return compilePath(points).sample(progress)
 }
 
 export function planActivity(id,place,home,origin) {
