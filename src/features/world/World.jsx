@@ -113,8 +113,8 @@ export default function World({ player, links, playerPanel, welcome, classic }) 
       // Keep the user's choice for this session even when writing fails.
     }
   }
-  const paused = !!(route || locked || sheet || detail || exit || overview)
-  const motion = useMotion(closePanel, paused, reduced)
+  const paused = !!(route || locked || sheet || detail || exit)
+  const motion = useMotion(closePanel, paused, reduced, overview)
   const { place, frame, go, act, skip, cancel, message, setMessage } = motion
   const scene = frame?.place || place
   const sprite = frame || motion.stroll
@@ -197,6 +197,13 @@ export default function World({ player, links, playerPanel, welcome, classic }) 
     return ()=>window.removeEventListener('keydown',handle,true)
   },[])
 
+  function walkOnMap(event) {
+    if (paused || frame || failed===scene || event.target.closest('button,a,input,select,textarea')) return
+    // The camera can be scrolled or zoomed. Use the full painted map's rect.
+    const { left, top, width, height } = event.currentTarget.getBoundingClientRect()
+    motion.walkTo([(event.clientX-left)*100/width,(event.clientY-top)*100/height])
+  }
+
   function interact(item) {
     if (frame || locked) return
     if (item.slot==='bed') return act('rest','Nghỉ ngơi')
@@ -252,13 +259,15 @@ export default function World({ player, links, playerPanel, welcome, classic }) 
         </header>
         <section className="map-scene" data-moving={!!frame} aria-label={places[scene]}>
           <div className="map-camera" ref={camera}>
-          <div className="map-art" style={{'--actor-width':site.approach?site.scale+'cqh':undefined}} inert={!!frame} data-reduced={reduced}
+          <div className="map-art" onClick={walkOnMap} style={{'--actor-width':site.approach?site.scale+'cqh':undefined}} inert={!!frame} data-reduced={reduced}
             data-light={run.left<=4?'evening':run.left<=9?'late':'day'}>
             {scene==='room' ? <RoomScene home={home} onInteract={interact}>{actor}</RoomScene> :
-              <><img key={scene} className="map-backdrop" src={art[scene]} alt={places[scene]}
+              <><img key={scene} className="map-backdrop" draggable={false} src={art[scene]} alt={places[scene]}
                 onLoad={()=>setFailed('')} onError={()=>setFailed(scene)}/>
-                {['alley','park'].includes(scene) && !cover && <Outside place={scene} greeting={sprite?.pose==='wave'} paused={paused} reduced={reduced}/>}
+                {['alley','park'].includes(scene) && !cover && <Outside place={scene} greeting={sprite?.pose==='wave'} paused={paused || overview} reduced={reduced}/>}
                 {actor}</>}
+            {motion.target && !frame && <span className="map-target" aria-hidden="true"
+              style={{left:motion.target[0]+'%',top:motion.target[1]+'%'}}/>}
             {['room','park'].includes(scene) && !cover && <div className="petals" aria-hidden="true">
               {[0,1,2,3,4,5,6,7].map(n=><i key={n} style={{'--p':n}}/>)}
             </div>}

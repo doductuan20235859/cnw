@@ -19,7 +19,7 @@ function preload(place) {
   return image.decode()
 }
 
-export function useMotion(closePanel, paused, reduced) {
+export function useMotion(closePanel, paused, reduced, overview) {
   const [frame, setFrame] = useState(null)
   const [message, setMessage] = useState(null)
   const active = useRef(null)
@@ -27,7 +27,7 @@ export function useMotion(closePanel, paused, reduced) {
   const home = useGameStore(s=>s.home)
   const health = useGameStore(s=>s.farm.health)
   const stress = useGameStore(s=>s.stress)
-  const stroll = useStroll(place, !!(paused || frame || message), { home,health,stress,reduced })
+  const stroll = useStroll(place, !!(paused || frame || message), { home,health,stress,reduced,overview })
 
   useEffect(()=>() => {
     active.current?.stop()
@@ -89,6 +89,11 @@ export function useMotion(closePanel, paused, reduced) {
       }
       draw(start)
     })
+  }
+
+  function walkTo(point) {
+    if (active.current || busy(state())) return
+    setMessage(stroll.walkTo(point) ? null : {error:true,text:'Không tìm được lối đi. Hãy chọn chỗ khác.'})
   }
 
   async function go(destination,onArrival) {
@@ -255,5 +260,5 @@ export function useMotion(closePanel, paused, reduced) {
     const job = active.current
     if (job) end(job,job.result)
   }
-  return { place, frame, stroll:stroll.sprite, visit, enter, go, act, skip, cancel, message, setMessage }
+  return { place, frame, stroll:stroll.sprite, walkTo, target:stroll.target, visit, enter, go, act, skip, cancel, message, setMessage }
 }

@@ -78,7 +78,7 @@ export function navigation(place,home) {
     const [x,y] = pos.map(Math.round)
     if (open(x,y)) return pos
     let best=null, cost=Infinity
-    for (let u=x-limit;u<=x+limit;u++) for (let v=y-limit;v<=y+limit;v++) {
+    for (let u=Math.max(0,x-limit);u<=Math.min(size-1,x+limit);u++) for (let v=Math.max(0,y-limit);v<=Math.min(size-1,y+limit);v++) {
       if (!open(u,v)) continue
       const d = distance(pos,[u,v])
       if (d<cost) { best=[u,v]; cost=d }
@@ -139,7 +139,13 @@ export function navigation(place,home) {
     }
     return result
   }
-  return { clear, route, through }
+  // A tap on scenery should lead to the closest path. Keep the stricter
+  // snapping limit in route() for scripted actions and furniture.
+  function walkTarget(pos) {
+    if (!pos.every(v=>Number.isFinite(v) && v>=0 && v<=100)) return null
+    return nearby(pos,size-1)
+  }
+  return { clear, route, through, walkTarget }
 }
 
 const targets = {

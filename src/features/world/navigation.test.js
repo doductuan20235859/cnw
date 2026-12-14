@@ -61,3 +61,25 @@ test('The park lawn and houses cannot be crossed on shortcuts',()=>{
     }
   }
 })
+
+test('Map taps keep floor coordinates and snap blocked spots to the closest path',()=>{
+  const room=navigation('room',full)
+  assert.deepEqual(room.walkTarget([43.2,71.4]),[43.2,71.4])
+  const wall=room.walkTarget([45,8])
+  assert.ok(wall[1]>=51)
+  valid(room,room.route(stands.room,wall))
+  assert.equal(room.walkTarget([-1,50]),null)
+  assert.equal(room.walkTarget([NaN,50]),null)
+  for (const place in stands) {
+    const grid=navigation(place,full)
+    let from=stands[place]
+    for (const tap of [[5,5],[95,5],[85,90],[10,90],[50,50]]) {
+      const target=grid.walkTarget(tap)
+      assert.ok(grid.clear(target,target),place)
+      const path=grid.route(from,target)
+      valid(grid,path)
+      assert.deepEqual(path.at(-1),target)
+      from=target
+    }
+  }
+})

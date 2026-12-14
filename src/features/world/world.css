@@ -48,6 +48,12 @@
 .map-art {
   position:relative; width:max(100%,132dvh); height:max(100%,52vw); overflow:hidden;
   isolation:isolate; container-type:size; background:#473232;
+  cursor:crosshair; user-select:none; touch-action:manipulation;
+}
+.map-target {
+  position:absolute; pointer-events:none; transform:translate(-50%,-50%);
+  width:clamp(24px,4.3cqw,68px); aspect-ratio:2.6; border:3px solid #ffe486;
+  border-radius:50%; background:#ffb53949; box-shadow:0 0 0 2px #532e1b,inset 0 0 0 1px #532e1b;
 }
 .map-camera { position:absolute; inset:0; overflow:hidden; }
 .map-art .room-scene { width:100%; height:100%; background-size:100% 100%; }
