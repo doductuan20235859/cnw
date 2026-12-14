@@ -1,3 +1,4 @@
+import { lateStress, passesBedtime } from '../../../shared/features/journey/sleep.js'
 import { goodLoads, weekendChoice } from '../../../shared/features/journey/life.js'
 import { DepotHelp, ShiftReturn } from '../world/FirstShift.jsx'
 import { WorldContext } from '../world/context.js'
@@ -119,6 +120,7 @@ export default function Work() {
   </>
   return <section className="journey" ref={board}>
     <h1>Bảng việc làm</h1>
+    {passesBedtime(s.run,1) && <p className="jr-warn">Làm hết ca tối sẽ qua 23 giờ · +{lateStress} Stress{s.run.sleep?.late || s.run.sleep?.ill?' · Nguy cơ mất 8 HP':''}</p>}
     {pending && <Risk quote={quote(s,pending,rush)} health={s.farm.health} stress={s.stress}
       cancel={()=>warn(null)} confirm={()=>s.journey('start',s.run.seq,{id:pending,rush,confirmed:true})}/>}
     {r && <p className="calendar" role="status">{r.name} · {r.name.startsWith('Đào')?'':r.score+'/5 · '}+{yen(r.wage)} · −{r.hp} HP · {r.delta>=0?'+':''}{r.delta} Stress {r.bonus && ' · Thưởng đa nghề +1.000 ¥'}</p>}

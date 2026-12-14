@@ -1,3 +1,5 @@
+import { gameTime } from '../../../shared/features/journey/calendar.js'
+import pharmacy from '../../../map/25-pharmacy.svg?url'
 import { visibleDelay } from './motionClock.js'
 import { walkTrack } from './walkTrack.js'
 import { district } from '../../../shared/features/journey/district.js'
@@ -12,6 +14,7 @@ const files=import.meta.glob(['../../../map/*.png','!../../../map/01-*.png'],{ea
 const urls=Object.fromEntries(Object.entries(files).map(([name,url])=>[Number(name.split('/').at(-1).slice(0,2)),url]))
 export const art=Object.fromEntries(Object.entries(district).map(([key,scene])=>[key,urls[scene.number]]))
 art.room='/assets/home/room.png'
+art.pharmacy=pharmacy
 art.field='/assets/lotus-field.png'
 const state = useGameStore.getState
 
@@ -54,6 +57,7 @@ export function useMotion(closePanel, paused, reduced, overview, fps) {
     job.stop()
     setFrame(null)
     if (result) setMessage(result)
+    if (result && result===job.result && !busy(state())) job.done?.()
   }
 
   function begin(label, destination) {
@@ -216,12 +220,17 @@ export function useMotion(closePanel, paused, reduced, overview, fps) {
     }
     // The on-map receipt replaces the separate popup used in full-screen menus.
     if (state().stressNotice) state().clearStressNotice()
-    const delta = changes(before,state())
+    const next=state()
+    const clock=gameTime(next.run)
+    const passed=before.run.left!==next.run.left || before.run.minutes!==next.run.minutes
+    const night=(next.run.sleep?.late??0)>(before.run.sleep?.late??0)
+      ? (next.run.sleep.ill?'Thức khuya · Đang ốm':'Thức khuya') : ''
+    const delta = [changes(before,next),night,passed && clock.time].filter(Boolean).join(' · ')
     job.result = { text:[result.text, delta].filter(Boolean).join(' · '), dialogue:result.dialogue }
     if (busy(state())) end(job)
   }
 
-  async function act(id, label) {
+  async function act(id, label, done) {
     if (active.current) return
     const s = state()
     const error = checkActivity(s,id)
@@ -229,11 +238,11 @@ export function useMotion(closePanel, paused, reduced, overview, fps) {
     const job = begin(label)
     if (!job) return
     job.id = id
+    job.done = done
     const plan = planActivity(id,place,s.home,job.origin)
     if (!plan) return blocked(job)
     const { path, approach, finish, at, eat, back } = plan
-    // Validate every segment before spending a turn. The only intentional
-    // crossing of a blocked footprint is getting into bed from its edge.
+    // Only scripted poses can enter furniture after reaching its edge.
     if (id==='walk') await commit(job)
     await animate(job,place,approach,path.duration)
     if (active.current !== job) return
@@ -244,18 +253,25 @@ export function useMotion(closePanel, paused, reduced, overview, fps) {
     if (active.current !== job) return
     if (id.startsWith('food:')) await animate(job,place,[at],480,'reach','back')
     if (active.current !== job) return
-    await commit(job)
+    const deferred=path.seat || ['cook','night','clinic','pharmacy'].includes(id)
+    if (!deferred) await commit(job)
     if (active.current !== job) return
     if (finish) await animate(job,place,finish,1600)
-    await animate(job,place,[path.at || at],path.hold,path.pose,path.facing)
+    if (path.seat) await animate(job,place,[at],300,'sit',path.facing)
+    await animate(job,place,[path.seat || path.at || at],path.hold,path.pose,path.facing)
+    if (path.seat) await animate(job,place,[at],250,'wake',path.facing)
     if (path.pose==='sleep') {
       await animate(job,place,[path.at],350,'wake')
       await animate(job,place,[path.at,at],380)
     }
     if (eat) {
       await animate(job,place,eat)
-      await animate(job,place,[eat.at(-1)],1450,'eat')
+      await animate(job,place,[eat.at(-1)],300,'sit')
+      await animate(job,place,[[56,76]],2400,'eat')
+      await animate(job,place,[eat.at(-1)],250,'wake')
     }
+    if (deferred) await commit(job)
+    if (active.current !== job) return
     await animate(job,place,back)
     end(job,job.result)
   }

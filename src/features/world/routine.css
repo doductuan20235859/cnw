@@ -1,0 +1,25 @@
+.map-local .routine-button[data-alert=true] { background:#98382c; color:#fff4d7; box-shadow:inset 0 -3px #60201c; }
+.map-local .routine-button[data-alert=true]:hover { background:#ad4935; }
+.routine-page .life-quote[data-ill=true],.routine-warning { background:#ffead3; border-left:4px solid #b95938; color:#80391f; padding:9px 12px; }
+.routine-page .life-quote p { margin-top:4px; }
+.routine-page button:disabled { opacity:.62; }
+.room-scene:has(.pose-study[data-facing=front]) .room-object[data-item=dining] :is(.room-meal,.meal-steam),
+.room-scene:has(.pose-eat) .room-object[data-item=dining] :is(.room-meal,.meal-steam) { visibility:hidden; }
+.room-scene:has(.pose-study[data-facing=back]) .room-object[data-slot=desk]::after {
+  content:""; position:absolute; left:34%; top:10%; width:30%; height:16%;
+  background:linear-gradient(90deg,transparent 48%,#b18655 48% 52%,transparent 52%),
+    repeating-linear-gradient(#fff8dc 0 23%,#c2d0c8 23% 32%);
+  border:2px solid #553326; box-shadow:0 3px #326862; transform:skew(-8deg);
+}
+.room-scene:has(.pose-eat) .room-object[data-item=dining]::after {
+  content:""; position:absolute; top:20%; left:26%; width:48%; height:17%;
+  background:#943f2e; border:3px solid #572419; box-shadow:0 3px #301a17,inset 0 2px #d48254;
+  transform:perspective(50px) rotateX(23deg);
+}
+.map-art .pose-study canvas { transform-origin:center bottom; }
+.map-art[data-reduced=false] :is(.pose-study,.pose-eat) canvas { animation:reading-nod 1.25s steps(4) infinite; }
+@keyframes reading-nod { 50% { transform:translateY(1.5%) rotate(1deg); } }
+.map-art .room-scene:has(.pose-sleep) { filter:brightness(.78) saturate(.84); }
+@media (max-width:740px) {
+  .map-frame .map-local { max-width:calc(100% - 12px); }
+}

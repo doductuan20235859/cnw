@@ -97,7 +97,7 @@ for (const challenge of [true,false]) {
     assert.equal(g.act('festival',3),false)
     assert.ok(g.act('festival',4))
     const state=g.get()
-    assert.equal(state.stress,16)
+    assert.equal(state.stress,24) // −4 at the river, +8 for missing bedtime.
     assert.equal(state.run.life.photos[themeFor(4)],4)
     assert.equal(g.act('festival',4),false)
     if (challenge) {

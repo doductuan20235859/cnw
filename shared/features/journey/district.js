@@ -14,7 +14,8 @@ export const district = {
   market:scene(12,'Phố mua sắm','Ăn uống','Xem bảng giá','shop',[[3,51],[24,51],[47,51]],[[59,51],[72,48]],'look',7),
   diner:scene(8,'Quán ăn','Ăn uống','Gọi món','shop',[[80,86],[80,73],[68,68],[68,51]],[[57,51],[53,48]],'eat',8),
   supermarket:scene(16,'Siêu thị','Ăn uống','Chọn thực phẩm','shop',[[72,92],[72,75],[66,74],[66,57]],[[66,45],[72,42]],'eat',8),
-  clinic:scene(9,'Phòng khám','Sức khỏe','Khám bệnh','clinic',[[86,95],[76,86],[65,82],[65,55]],[[59,52],[35,52],[33,70]],'sit',8),
+  pharmacy:scene(25,'Hiệu thuốc','Sức khỏe','Mua gói hồi phục','pharmacy',[[50,98],[50,82],[50,68]],[[50,57],[50,47]],'reach',9),
+  clinic:scene(9,'Bệnh viện','Sức khỏe','Khám bệnh','clinic',[[86,95],[76,86],[65,82],[65,55]],[[59,52],[35,52],[33,70]],'sit',8),
   bath:scene(13,'Nhà tắm công cộng','Sức khỏe','Tắm suối nóng','bath',[[80,91],[76,76],[59,74]],[[59,53],[59,39],[53,36]],'relax',8),
   laundry:scene(10,'Tiệm giặt','Sức khỏe','Giặt đồng phục','wash',[[76,89],[76,71],[72,53]],[[71,39],[40,37],[32,50]],'wash',8),
   shrine:scene(14,'Đền khu phố','Sức khỏe','Treo thẻ cầu nguyện','wish',[[50,98],[50,81],[50,65]],[[50,55],[50,41]],'pray',7),
@@ -42,13 +43,13 @@ export function vendorFor(place,id) {
     Object.keys(foodShops).find(shop=>foodShops[shop].includes(id))
 }
 export const servicesAt = Object.fromEntries(Object.entries(district)
-  .filter(([,s])=>['walk','clinic','bath','wash','wish','river','post','sing','greet'].includes(s.action))
+  .filter(([,s])=>['walk','clinic','pharmacy','bath','wash','wish','river','post','sing','greet'].includes(s.action))
   .map(([id,s])=>[s.action,id]))
 
 const links = {
   alley:['room','park','street','laundry','bath'],
   park:['shrine','river'],
-  street:['store','station','market','clinic','bank','hall'],
+  street:['store','station','market','clinic','pharmacy','bank','hall'],
   hall:['classroom'], market:['diner','supermarket','karaoke'],
   bank:['admin','post'], station:['depot','office','field'], depot:['factory','post'],
 }

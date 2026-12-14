@@ -40,7 +40,12 @@ export function gameTime(run) {
   const weekday=Math.floor(used*7/20)
   const turn=used-Math.ceil(weekday*20/7)
   const today=dayInfo((run.week-1)*7+weekday)
-  const hour=weekday===6 ? [8,18][turn] : [7,13,19][turn]
+  const baseHour=weekday===6 ? [8,18][turn] : [7,13,19][turn]
+  const endHour=weekday===6 ? [18,23][turn] : [13,19,23][turn]
+  const offset=run.left===0 ? (endHour-baseHour)*60 : run.minutes??0
+  const hour=baseHour+Math.floor(offset/60), minute=offset%60
+  const time=pad(hour)+':'+pad(minute)
   const temperature=hour<12 ? today.low+1 : hour<17 ? today.high : Math.round((today.low+today.high)/2)
-  return {...today,hour,temperature,light:hour<12?'day':hour<17?'late':'evening'}
+  return {...today,hour,minute,time,temperature,light:hour<12?'day':hour<17?'late':'evening',
+    evening:endHour===23,remaining:(endHour-baseHour)*60-offset}
 }

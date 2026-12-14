@@ -16,7 +16,7 @@ const arrive = destination=>get().arrive(destination,get().run.seq)
 const stats = s=>[s.farm.money,s.farm.health,s.stress,s.run.left]
 const saved = ()=>JSON.parse(storage.get('xkld-simulator-demo')).state
 
-test('Old saves start at home, all 552 directed trips have continuous endpoints',()=>{
+test('Old saves start at home, all 600 directed trips have continuous endpoints',()=>{
   assert.equal(currentPlace({}),'room')
   assert.equal(currentPlace({place:'unknown'}),'room')
   for (const origin in places) for (const dest in places) {
@@ -51,6 +51,7 @@ test('Rest, transit, optional greeting and park loop use actual store totals',as
   assert.ok((await perform(get(),'rest')).error)
   arrive('alley')
   assert.ok((await perform(get(),'greet')).text)
+  assert.equal(get().run.minutes,65)
   arrive('park')
   assert.deepEqual(stats(get()),[4500,90,15,20])
   assert.ok(checkActivity(get(),'call'))
@@ -97,7 +98,7 @@ test('Rejected actions do not spend anything, including the last turn',async()=>
   const oldSeq = get().run.seq
   await perform(get(),'walk')
   assert.ok(get().run.closing)
-  assert.deepEqual(stats(get()),[2500,1,8,0])
+  assert.deepEqual(stats(get()),[2500,1,16,0]) // Walk at 18:00 crosses bedtime (+8 Stress).
   assert.ok((await perform(get(),'walk')).error)
   get().journey('next',get().run.seq)
   get().arrive('room',oldSeq)
@@ -140,9 +141,9 @@ test('One household call, entertainment cooldown and emergency recovery remain i
   assert.equal(get().run.left,20)
 })
 
-test('All 24 places have a route to their activity and back, with all jobs covered',()=>{
-  assert.equal(Object.keys(district).length,24)
-  assert.equal(new Set(Object.values(district).map(d=>d.number)).size,24)
+test('All 25 places have a route to their activity and back, with all jobs covered',()=>{
+  assert.equal(Object.keys(district).length,25)
+  assert.equal(new Set(Object.values(district).map(d=>d.number)).size,25)
   assert.deepEqual(Object.keys(workplaces).sort(),Object.keys(jobs).sort())
   for(const [id,site] of Object.entries(district)) {
     if (!site.approach) continue
@@ -236,7 +237,7 @@ test('Weekly actions are scoped to the save slot and reopen in both modes on wee
     await perform(get(),'river')
     if (challenge) get().journey('next',get().run.seq)
     assert.equal(get().run.week,2)
-    assert.deepEqual(stats(saved()),[challenge?1900:3900,80,2,20])
+    assert.deepEqual(stats(saved()),[challenge?1900:3900,80,10,20])
     for(const id of ['wash','post','wish']) {
       arrive(servicesAt[id])
       assert.ok(!checkActivity(get(),id))

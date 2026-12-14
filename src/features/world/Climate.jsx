@@ -49,7 +49,7 @@ export function Forecast({ today, visit }) {
     <div className="osaka-now">
       <Sky sky={day.sky} size={36}/>
       <div><b>{day.weekday} · {day.full} · Mùa {day.season.toLowerCase()}</b>
-        <span>{ahead?'Tuần '+day.week:today.hour+' giờ · '+today.temperature+'°C'} · {skyName(day.sky)} · {day.low}–{day.high}°C</span>
+        <span>{ahead?'Tuần '+day.week:today.time+' · '+today.temperature+'°C'} · {skyName(day.sky)} · {day.low}–{day.high}°C</span>
       </div>
     </div>
     <div className="osaka-week" aria-label="Dự báo 7 ngày">
@@ -67,7 +67,7 @@ export function Forecast({ today, visit }) {
     </div>
     <details><summary>Xem lịch tháng</summary>
       <Month today={today}/>
-      <small>20 lượt mỗi tuần. Thứ Hai đến thứ Bảy có 3 lượt mỗi ngày, Chủ nhật có 2 lượt. Xem lịch không làm thời gian trôi.</small>
+      <small>Mỗi tuần có 20 lượt. Việc ngắn cộng phút, đến buổi tiếp theo sẽ trừ một lượt. Ngủ trước 23 giờ để tránh tăng Stress.</small>
     </details>
   </section>
 }

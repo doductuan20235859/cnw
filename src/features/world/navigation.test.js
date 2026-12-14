@@ -36,7 +36,22 @@ test('Every interaction is reachable in a full room including from a moving posi
   }
 })
 
-test('All activities end at a walkable stand, only cooking visits the dining table',()=>{
+test('Dining and study seats are entered from a reachable point beside the table',()=>{
+  for (const room of [initialHome,full]) {
+    for (const id of ['read','meal']) {
+      const desk=id==='read' && room.equipped.desk
+      const {path,approach,back}=planActivity(id,'room',room,stands.room)
+      assert.deepEqual(approach.at(-1),desk?[43,69]:[56,71])
+      assert.deepEqual(path.seat,desk?[43,62]:[56,76])
+      assert.equal(path.pose,id==='meal'?'eat':'study')
+      assert.deepEqual(back[0],approach.at(-1))
+      valid(navigation('room',room),approach)
+      valid(navigation('room',room),back)
+    }
+  }
+})
+
+test('All activities return to a walkable stand, cooking includes a second stop for dinner',()=>{
   for (const id of ['rest','sleep','call','cook','radio','gaming','tv','fish','console','emergency','recover','greet','walk']) {
     const place=id==='walk'?'park':id==='greet'?'alley':'room'
     const grid=navigation(place,full)

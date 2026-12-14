@@ -22,6 +22,12 @@ export function activityPath(id, home, place) {
   }
   if (id === 'walk') return { points: parkLoop, duration: 5450, pose:'sit', finish:bench, hold:1200 }
   if (id === 'greet') return { points:[stands.alley,[47,69]], pose:'wave', hold:1450 }
+  if (id==='read' && home.equipped.desk) return {
+    points:[stands.room,[43,69]], seat:[43,62], facing:'back', pose:'study',hold:3000,
+  }
+  if (id==='meal' || id==='read') return {
+    points:[stands.room,[56,71]], seat:[56,76], pose:id==='read'?'study':'eat',hold:2800,
+  }
   if (id === 'cook') return { points:kitchen, pose:'cook', hold:1600 }
   if (id === 'call') return { points:[stands.room,[62,68]], pose:'phone', hold:2100 }
   if (devices[id]) return { points:[stands.room,devices[id]], pose:['tv','smalltv','fish'].includes(id)?'look':'play', facing:id==='fish'?'right':['tv','smalltv'].includes(id)?'back':'front', hold:1600 }
@@ -61,10 +67,11 @@ export async function perform(s, id) {
     if (!await s.emergencyRest(id === 'recover')) return { error: 'Kiểm tra điều kiện nghỉ khẩn cấp.' }
     return { text:id === 'recover' ? 'Đã hồi sức' : 'Đang nghỉ khẩn cấp · Hoàn tất sau 30 giây trong Phòng trọ.' }
   }
+  const accepted = await s.journey('service', s.run.seq, { id })
+  if (accepted === null) return null
   if (id === 'greet') return { text: s.farm.health < 20 ? 'Hàng xóm · Có vẻ mệt rồi, về nhà nghỉ nhé!' :
     'Hàng xóm · Chào bạn! Qua cuối ngõ là công viên đấy.' }
-  const accepted = await s.journey('service', s.run.seq, { id })
-  return accepted === null ? null : {}
+  return {}
 }
 
 export function changes(before, after) {
@@ -85,7 +92,7 @@ export function planActivity(id,place,home,origin) {
   const finish = path.finish && grid.through(approach.at(-1),path.finish)
   if (path.finish && !finish) return null
   const at = finish?.at(-1) || approach.at(-1)
-  const eat = id==='cook' ? grid.route(at,[44,81]) : null
+  const eat = id==='cook' ? grid.route(at,[56,71]) : null
   const back = grid.route(eat?.at(-1) || at,stands[place])
   if (!back || (id==='cook' && !eat)) return null
   return { path, approach, finish, at, eat, back }

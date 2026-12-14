@@ -9,11 +9,11 @@ import { positions, objectLayer } from './layout.js'
 const fixtures = [
   { id: 'wardrobe', name: 'Tủ đồ', action: 'Xem nội thất đã sở hữu' },
   { id: 'mirror', name: 'Gương', action: 'Xem nhân vật' },
-  { id: 'dining', name: 'Bàn ăn', action: 'Đi chợ' },
+  { id: 'dining', name: 'Bàn ăn', action: 'Ngồi ăn hoặc học' },
 ]
 
 const actions = {
-  bed: 'Nghỉ ngơi', desk: 'Học tiếng Nhật', folding: 'Xem tiến trình',
+  bed: 'Nghỉ ngơi và ngủ đêm', desk: 'Học tiếng Nhật', folding: 'Học tiếng Nhật',
   shelf: 'Xem tiến trình', computer: 'Học tập và giải trí',
   tv: 'Xem phong cảnh', fridge: 'Đi chợ',
 }

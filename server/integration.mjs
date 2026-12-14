@@ -69,15 +69,15 @@ test('Express + MongoDB · tài khoản, hành trình, giao dịch đồng thờ
   assert.equal(current.state.farm.health,84)
   await play('recordKanaAnswer','hiragana-a',true)
   assert.equal(current.state.study.attempts['hiragana-a'].right,1)
-  await play('journey','start',1,{id:'load'})
+  await play('journey','start',current.state.run.seq,{id:'load'})
   const first=current.state.run.shift.tasks[0]
-  await play('journey','answer',2,{choice:first.valid.indexOf(true)})
+  await play('journey','answer',current.state.run.seq,{choice:first.valid.indexOf(true)})
   assert.equal(current.state.run.shift.score,1)
   await a('/auth/logout','POST',{},204)
   await a(path,'GET',null,401)
   await a('/auth/login','POST',credentials)
   assert.deepEqual((await a(path)).save,current)
-  await play('journey','submit',3)
+  await play('journey','submit',current.state.run.seq)
   assert.equal(current.state.run.left,18)
   const second=await a('/journeys','POST',{player,challenge:false},201)
   assert.equal(second.save.state.run.challenge,false)
@@ -245,6 +245,20 @@ test('Express + MongoDB · tài khoản, hành trình, giao dịch đồng thờ
   assert.equal(epilogue.run.wardrobe.top,'rain')
   assert.equal(epilogue.run.future.ending.route,'stay')
   assert.equal((await a(path)).save.state.run.wardrobe,undefined)
+
+  // Simulate a second late night, then buy medicine and reload the same save.
+  await Journey.updateOne({_id:slot.id},{$set:{'state.run.left':18,'state.run.minutes':215,'state.run.sleep':{late:1,ill:false,rested:0}}})
+  await storyCommand('journey','service',{id:'read'})
+  assert.equal(slot.state.run.sleep.ill,true)
+  assert.equal(slot.state.run.left,17)
+  await storyCommand('arrive','pharmacy')
+  const cash=slot.state.farm.money
+  await storyCommand('journey','service',{id:'pharmacy'})
+  await b(endpoint+'/commands','POST',{revision:slot.revision,command:'journey',args:['service',slot.state.run.seq,{id:'pharmacy'}]},422)
+  const cured=(await b(endpoint)).save.state
+  assert.equal(cured.run.minutes,20)
+  assert.equal(cured.run.sleep.ill,false)
+  assert.equal(cured.farm.money,cash-550)
 })
 
 test('Leaderboard · xếp hạng toàn máy chủ, trùng tên, nhiều bản lưu, hòa điểm, phân trang và backfill', async (t) => {

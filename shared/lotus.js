@@ -3,7 +3,8 @@ import { decide } from './features/journey/future.js'
 import { lifeAction, recordLoad } from './features/journey/life.js'
 import { firstShiftAction, finishFirstShift } from './features/journey/firstShift.js'
 import { district } from './features/journey/district.js'
-import { advance, busy, closeWeek, fresh, jobs, quote, service, settleJob } from './features/journey/rules.js'
+import { duration } from './features/journey/sleep.js'
+import { advance, spendMinutes, busy, closeWeek, fresh, jobs, quote, service, settleJob } from './features/journey/rules.js'
 import { answer, tasks } from './features/journey/tasks.js'
 import { gradeLesson, initialStudy, japanesePoints, recordAttempt } from './features/study/studyProgress.js'
 import { initialFarm, harvest, equip, buyFood, foods, tools } from './features/job/lotusRules.js'
@@ -39,11 +40,13 @@ export function lotusActions(set, get) {
     if (busy(get()) && type !== 'travel') return
     const { farm, bank } = get()
     if (change.error || (change.farm === farm && !change.home)) return
+    const apply = patch => type==='travel' ? set(patch) :
+      set(spendMinutes(get(),patch,type==='food'?duration.food:duration.shopping,description))
     if (change.farm && change.farm.money !== farm.money) {
       const ledger = recordTransaction(bank ?? createBank(farm), farm.money, change.farm.money, type, description)
-      set({ ...change, bank: ledger })
+      apply({ ...change, bank: ledger })
     } else {
-      set(change)
+      apply(change)
     }
   }
 
@@ -51,7 +54,9 @@ export function lotusActions(set, get) {
     return (action,seq,value)=>{
       const patch=rule(get(),action,seq,value)
       if (!patch) return false
-      set(patch)
+      const timed=rule===dress && action==='buy' ? duration.shopping :
+        rule===lifeAction && action!=='festival' ? duration.talk : 0
+      set(timed ? spendMinutes(get(),patch,timed,'Sinh hoạt') : patch)
       return true
     }
   }
@@ -65,7 +70,8 @@ export function lotusActions(set, get) {
     firstShift: (action, seq) => {
       const patch = firstShiftAction(get(), action, seq)
       if (!patch) return false
-      set(patch)
+      const conversation=['work','japanese'].includes(action)
+      set(conversation ? spendMinutes(get(),patch,duration.talk,'Trò chuyện với hàng xóm') : patch)
       return true
     },
     arrive: (place, seq) => {
@@ -95,7 +101,7 @@ export function lotusActions(set, get) {
         if (updated) set({ run: { ...run, shift: updated, seq: seq+1 } })
         return
       }
-      if (action === 'end' && run.challenge) set(advance(s, {}, run.left, 'Kết tuần sớm'))
+      if (action === 'end' && run.challenge) set(advance(s, {}, run.left, 'Kết tuần sớm','skip'))
       if (action === 'service') {
         const { patch } = service(s, data.id)
         if (patch) set(patch)
@@ -116,7 +122,7 @@ export function lotusActions(set, get) {
       const { description, ...change } = result
       if (change.travel) Object.assign(change, afterTravel(state, change.travel, destinations[state.travel.active?.place]))
       if (state.travel.active && change.travel && !change.travel.active) {
-        set(advance(state, change, 2, 'Du lịch'))
+        set(advance(state, change, 2, 'Du lịch','travel'))
         return true
       }
       if (description) applyWalletChange(change, 'travel', description)
@@ -133,8 +139,9 @@ export function lotusActions(set, get) {
       const result = makePayment(bank, farm, type, amount)
       if (result.error) return result
       const relief = afterPayment(get(), result.bank, type)
-      set({ bank: result.bank, farm: result.farm, ...relief, run: result.bank.sent >= 2000000 ?
-        { ...run, challenge: false, due: 0, strikes: 0 } : run })
+      const payment={ bank: result.bank, farm: result.farm, ...relief, run: result.bank.sent >= 2000000 ?
+        { ...run, challenge: false, due: 0, strikes: 0 } : run }
+      set(run.closing ? payment : spendMinutes(get(),payment,duration.payment,'Giao dịch'))
       return { ...result.receipt, stressRelief: -(relief.stressNotice?.delta ?? 0) }
     },
     changeFurniture: (id, action) => {
@@ -148,7 +155,7 @@ export function lotusActions(set, get) {
       const state = get()
       if (busy(state)) return
       const result = restAtHome(state.home, state.farm, Date.now(), state.stress)
-      if (!result.error) set({ ...result, ...afterRest(state) })
+      if (!result.error) set(spendMinutes(state,{ ...result, ...afterRest(state) },duration.rest,'Nghỉ ngơi'))
       return result
     },
     relaxAtHome: (id) => {
@@ -156,7 +163,7 @@ export function lotusActions(set, get) {
       if (busy(state)) return
       const change = relax(state, id, Date.now())
       if (!change) return
-      set(change)
+      set(spendMinutes(state,change,id==='call'?duration.call:duration.play,'Thư giãn'))
       return { recovered: state.stress - change.stress, dialogue: id === 'call' ? familyDialogue(state) : null }
     },
     emergencyRest: (complete = false) => {
@@ -164,7 +171,7 @@ export function lotusActions(set, get) {
       if (busy(state)) return
       const change = emergencyRest(state, tools[state.farm.equipped], Date.now(), complete)
       if (!change) return false
-      set(change)
+      set(complete ? spendMinutes(state,change,30,'Nghỉ khẩn cấp') : change)
       return true
     },
     toggleRoomLight: (id) => {
@@ -201,7 +208,7 @@ export function lotusActions(set, get) {
     rememberKana: (id, remembered) => updateStudy(({ study }) => ({ study: { ...study, remembered: { ...study.remembered, [id]: remembered } } })),
     submitKanaExam: (lessonId, answers, mode) => updateStudy((state) => {
       const study = gradeLesson(state.study, lessonId, answers, mode)
-      return advance(state, { study, ...afterLesson(state, study, lessonId) }, 0, 'Kiểm tra Kana')
+      return spendMinutes(state, { study, ...afterLesson(state, study, lessonId) }, duration.exam, 'Kiểm tra Kana')
     }),
   }
 }

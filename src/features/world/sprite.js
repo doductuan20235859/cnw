@@ -218,7 +218,12 @@ export function paint(ctx, avatar, pose, facing, beat, outfit) {
     block(16,top+15,5,8,'W')
     block(13,top+(pose==='worry'?9:14),6,5,'F')
   }
-  if (['study','lift','wash'].includes(pose)) {
+  if (pose==='study' && facing==='back') {
+    // The notebook is on the desk in the room layer, beyond the actor.
+    block(16,top+16,5,9,'W')
+    block(17,top+13+beat%2,4,6,'F')
+    rect(20+beat%2,top+10,1,6,'C')
+  } else if (['study','lift','wash'].includes(pose)) {
     const y=top+19+beat%2
     if (pose==='study') {
       block(5,y,14,8,'G')
@@ -263,7 +268,18 @@ export function paint(ctx, avatar, pose, facing, beat, outfit) {
     block(16,top+17,6,5,'W')
     block(19,top+14+beat%2,4,5,'F')
   }
-  if (using && facing!=='back') {
+  if (pose==='eat' && facing!=='back') {
+    const lift=[0,1,3,5,6,6,5,2][beat%8]
+    block(5,top+22,14,5,'P')
+    rect(7,top+22,10,1,'A')
+    rect(8,top+24,8,1,'C')
+    rect(10,top+21,4,1,'G')
+    block(4,top+22,4,5,'F')
+    block(16,top+21-lift,5,5,'F')
+    rect(13,top+21-lift,7,1,'#')
+    rect(14,top+19-lift,6,1,'#')
+    rect(12,top+20-lift,3,2,'A')
+  } else if (using && facing!=='back') {
     const y=top+21+(beat%2)
     block(5,y,5,4,'F')
     block(15,y,5,4,'F')

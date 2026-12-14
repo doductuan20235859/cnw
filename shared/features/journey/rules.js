@@ -1,3 +1,5 @@
+import { gameTime } from './calendar.js'
+import { duration, lateStress, passesBedtime, resolveNight } from './sleep.js'
 import { servicesAt } from './district.js'
 import { recordTransaction, createBank } from '../bank/bankRules.js'
 import { decreaseStress, afterHarvest, workStatus, resetWorkStreak } from '../stress/stressRules.js'
@@ -18,10 +20,20 @@ function charge(s, amount, type, name) {
   return { bank, farm: { ...s.farm, money } }
 }
 
-export function advance(s, patch, turns, label) {
+// Short activities share the current turn. Crossing a boundary spends it once.
+export function spendMinutes(s,patch,minutes,label,kind) {
+  const time=gameTime(s.run)
+  const crosses=minutes>=time.remaining
+  const offset=crosses ? (time.evening ? 0 : minutes-time.remaining) : (s.run.minutes??0)+minutes
+  return advance(s,patch,Number(crosses),label,kind,offset)
+}
+
+export function advance(s, patch, turns, label, kind, offset=0) {
   const run = { ...s.run, ...patch.run, seq: s.run.seq + 1, left: s.run.left - turns }
-  const next = { ...s, ...patch, run }
+  run.minutes=offset
   const result = { ...patch, run }
+  resolveNight(s,result,turns,kind)
+  const next = { ...s, ...result, run }
   if (!run.challenge) {
     if (run.left <= 0) Object.assign(run, { left: run.left + 20, good: [], week: run.week + 1 })
     return result
@@ -68,7 +80,11 @@ export const services = {
   walk: ['Đi bộ công viên', 0, -4, 12, 1],
   sleep: ['Ngủ bù', 0, 35, 18, 2],
   cook: ['Nấu cơm', 600, 32, 4, 1],
-  clinic: ['Phòng khám', 2500, 70, 10, 0],
+  meal: ['Ăn cơm tại bàn',300,16,3,0],
+  read: ['Ngồi học',0,0,0,0],
+  night: ['Ngủ đến sáng',0,25,15,1],
+  pharmacy: ['Gói hồi phục',550,8,4,0],
+  clinic: ['Bệnh viện', 2500, 70, 10, 0],
   bath: ['Tắm suối nóng', 1200, 10, 20, 0],
 }
 export function service(s, id, now = Date.now(), preview = false) {
@@ -76,26 +92,35 @@ export function service(s, id, now = Date.now(), preview = false) {
   if (id === 'rent') {
     const amount = Math.min(s.run.due, s.farm.money)
     if (!amount) return {}
-    return { patch: { ...charge(s, amount, 'rent', 'Trả bù tiền trọ'), run: { ...s.run, due: s.run.due - amount, seq: s.run.seq+1 } } }
+    const patch={ ...charge(s, amount, 'rent', 'Trả bù tiền trọ'), run:{due:s.run.due-amount} }
+    return {patch:spendMinutes(s,patch,duration.payment,'Trả bù tiền trọ')}
+  }
+  if (id==='greet') {
+    if (s.run.place!==servicesAt.greet) return {error:'Hãy đến ngõ dân cư.'}
+    return preview ? {} : {patch:spendMinutes(s,{},duration.greet,'Chào hàng xóm')}
   }
   if (!Object.hasOwn(services,id)) return { error:'Không có dịch vụ' }
   if (Object.hasOwn(localServices,id) && s.run.place!==servicesAt[id]) return { error:'Bạn chưa đến nơi.' }
   if (weekly.includes(id) && s.run.lastVisit?.[id]===s.run.week) return { error:'Đã thực hiện tuần này' }
+  if (['night','meal','read'].includes(id) && (s.run.place??'room')!=='room') return {error:'Hãy về phòng trọ.'}
+  if (id==='night' && !gameTime(s.run).evening) return {error:'Chưa đến buổi tối'}
+  if (id==='pharmacy' && s.run.place!=='pharmacy') return {error:'Hãy tới hiệu thuốc.'}
+  if (id==='pharmacy' && !s.run.sleep?.ill) return {error:'Bạn chưa bị ốm'}
   const [name, price, hp, relief, turns] = services[id]
   const health = Math.min(100, s.farm.health + hp)
   const error = s.run.challenge && turns > s.run.left ? 'Thiếu lượt'
     : id === 'cook' && !s.home.equipped.fridge ? 'Cần đặt tủ lạnh'
     : id === 'bath' && s.run.bath > now ? 'Chờ ' + Math.ceil((s.run.bath-now)/1000) + 's'
     : health < 1 && hp < 0 ? 'Cần 5 HP'
-    : health <= s.farm.health && !s.stress ? 'Đã hồi đủ'
+    : health <= s.farm.health && !s.stress && !['read','night','pharmacy'].includes(id) && !(id==='clinic' && s.run.sleep?.ill) ? 'Đã hồi đủ'
     : price > s.farm.money ? 'Thiếu tiền' : ''
   if (error || preview) return { error }
   const patch = charge(s, price, 'life', name)
   patch.farm.health = health
   if (weekly.includes(id)) patch.run={lastVisit:{...s.run.lastVisit,[id]:s.run.week}}
   if (id === 'bath') patch.run = { bath: now + 300000 }
-  Object.assign(patch, decreaseStress(s, relief, name, id === 'sleep' ? resetWorkStreak() : {}))
-  return { patch: advance(s, patch, turns, name) }
+  Object.assign(patch, decreaseStress(s, relief, name, ['sleep','night'].includes(id) ? resetWorkStreak() : {}))
+  return { patch: duration[id] ? spendMinutes(s,patch,duration[id],name,id) : advance(s,patch,turns,name,id) }
 }
 
 export const jobs = {
@@ -114,9 +139,10 @@ export function quote(s, id, rush = false) {
   const pay = (base + rate * points) * status.pay * (rush ? 1.25 : 1)
   const error = points < min ? 'Cần ' + min + ' Kana' : status.locked ? 'Đang quá tải'
     : rush && s.stress >= 61 ? 'Cần Stress dưới 61' : s.farm.health < cost + Number(rush) ? 'Thiếu sức' : ''
-  const risk = afterHarvest(s, { quality: id === 'lotus' ? 'broken' : '' }, adjustment).stress
+  const late=passesBedtime(s.run,1)?lateStress:0
+  const risk = Math.min(100,afterHarvest(s, { quality: id === 'lotus' ? 'broken' : '' }, adjustment).stress+late)
   const bonus = s.run.good.length === 2 && !s.run.good.includes(id)
-  const low = afterHarvest(s, {}, adjustment, bonus).stress
+  const low = Math.min(100,afterHarvest(s, {}, adjustment, bonus).stress+late)
   return { name, cost, pay, error, adjustment, low, risk, status,
     danger: s.run.challenge && (cost === s.farm.health || (risk === 100 && s.run.strikes > 0)) }
 }

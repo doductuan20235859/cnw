@@ -1,3 +1,4 @@
+import Routine, { RoutineButton, LateWarning } from './Routine.jsx'
 import { gameTime } from '../../../shared/features/journey/calendar.js'
 import { Forecast, Sky, WeatherLayer } from './Climate.jsx'
 import Fashion from './Fashion.jsx'
@@ -185,6 +186,9 @@ export default function World({ player, links, playerPanel, welcome, classic }) 
     if (destination===place) return motion.enter(arrive,pose)
     go(destination,arrive,pose)
   }
+  function studyAtHome() {
+    act('read','Ngồi học tiếng Nhật',()=>open('/game/study'))
+  }
   function readStory() {
     setMessage(null)
     setSheet('story')
@@ -253,7 +257,8 @@ export default function World({ player, links, playerPanel, welcome, classic }) 
 
   function interact(item) {
     if (frame || locked) return
-    if (item.slot==='bed') return act('rest','Nghỉ ngơi')
+    if (item.slot==='bed') return setSheet('routine')
+    if (item.slot==='desk' || item.id==='chair') return setSheet('learn')
     if (interactionPoint(item)) {
       motion.visit(item,()=>inspect(item))
     } else inspect(item)
@@ -261,7 +266,6 @@ export default function World({ player, links, playerPanel, welcome, classic }) 
 
   function inspect(item) {
     if (item.id==='wardrobe') return setSheet('closet')
-    if (item.id==='desk') return open('/game/study')
     if (item.id==='dining' || item.id==='fridge') return setSheet('meal')
     if (Object.hasOwn(home.lights,item.id)) return s.toggleRoomLight(item.id)
     setDetail(item)
@@ -296,10 +300,11 @@ export default function World({ player, links, playerPanel, welcome, classic }) 
   const title = run.ending?'Kết thúc':run.closing?'Chốt tuần':run.shift?'Ca làm việc':travel.active?'Chuyến đi':
     links.find(l=>pathname.startsWith(l.path))?.title || 'Hành trình'
   const walkError = service(s,'walk',undefined,true).error
+  const mealError = service(s,'meal',undefined,true).error
   const cookError = service(s,'cook',undefined,true).error
   const cover = failed===scene
   const exitButton = <button className="map-box map-exit" onClick={askExit}>EXIT <DoorOpen size={16}/></button>
-  return <WorldContext.Provider value={{ act, go, closePanel, place, order, returnFromTrip, storyHome, visitLife }}>
+  return <WorldContext.Provider value={{ act, go, closePanel, place, order, returnFromTrip, storyHome, visitLife, studyAtHome }}>
     <div className="lotus-app map-game" style={overview?{'--scenery':'url("'+art[scene]+'")'}:undefined}>
       <main className="map-frame" data-overview={overview} data-reduced={reduced}>
         <header className="map-head" data-moving={!!frame}>
@@ -307,7 +312,7 @@ export default function World({ player, links, playerPanel, welcome, classic }) 
           <button className="map-box map-calendar" disabled={!!frame} onClick={()=>setSheet('schedule')}>
             {weekendOpen(run) && !weekendChoice(run) && <span className="life-alert" aria-label="Đang có hội cuối tuần">!</span>}
             <strong>{places[scene]}</strong>
-            <span className="osaka-chip">{today.weekday} {today.short} · {today.hour}h <Sky sky={today.sky} size={14}/> {today.temperature}°</span>
+            <span className="osaka-chip">{today.weekday} {today.short} · {today.time} <Sky sky={today.sky} size={14}/> {today.temperature}°</span>
             <small><CalendarDays size={13}/> Tuần {run.week} · {run.left}/20 lượt</small>
           </button>
           {exitButton}
@@ -337,6 +342,7 @@ export default function World({ player, links, playerPanel, welcome, classic }) 
           {!frame && <div className="map-local">
             <button className="map-zoom" onClick={()=>setOverview(!overview)} aria-label={overview?'Toàn màn hình':'Xem toàn cảnh'}>{overview?<Maximize2/>:<Minimize2/>}</button>
             {reduced && <button onClick={()=>{setOverview(false);setReduced(false)}}><Footprints/> Bật chuyển động</button>}
+            <RoutineButton run={run} today={today} show={()=>setSheet('routine')}/>
             {!cover && <LocalLife place={scene} run={run} visit={visitLife}/>}
             {scene==='room' && <button onClick={()=>setSheet('closet')}><Shirt/> Tủ đồ</button>}
             {scene==='market' && !cover && <button className="map-action" onClick={()=>visitLife('boutique','market')}><ShoppingBag/> Tiệm thời trang</button>}
@@ -373,11 +379,12 @@ export default function World({ player, links, playerPanel, welcome, classic }) 
         <StressNotice/>
       </Dialog>}
       {sheet && !panel && !frame && <Dialog size={sheet==='places'?'atlas-panel':['boutique','closet'].includes(sheet)?'fashion-panel':''} title={{
-        boutique:'Tiệm thời trang · Namba',closet:'Tủ đồ của bạn',future:'Ngã rẽ tương lai',
+        routine:'Sinh hoạt và sức khỏe',boutique:'Tiệm thời trang · Namba',closet:'Tủ đồ của bạn',future:'Ngã rẽ tương lai',
         ...diaryPages,story:'Ca đầu tiên ở Osaka',memories:'Kỷ niệm du lịch',order:'Xác nhận món',service:site.button,learn:'Học tiếng Nhật',station:'Du lịch',budget:'Ngân sách',stats:'Hồ sơ',schedule:'Lịch tuần',places:'Khu phố · Miễn phí',walk:'Đi bộ công viên',meal:'Bữa ăn'}[sheet]} close={closePanel}>
         {sheet==='stats' && <>{playerPanel}
           <Preferences fps={fps} setFps={setFps} reduced={reduced} setReduced={setReduced} {...sound}/>
         </>}
+        {sheet==='routine' && <Routine today={today} act={act} visit={visitLife} study={studyAtHome}/>}
         {sheet==='future' && <Future visit={visitLife} close={closePanel}/>}
         {['closet','boutique'].includes(sheet) && <Fashion key={sheet} shop={sheet==='boutique'} today={today} visit={visitLife}
           avatar={player.avatarId} furniture={()=>open('/game/home?tab=owned')}/>}
@@ -390,7 +397,10 @@ export default function World({ player, links, playerPanel, welcome, classic }) 
         {sheet==='service' && <ConfirmAction id={site.action} act={act}/>}
         {sheet==='budget' && <><strong>Số dư {yen(farm.money)} · Nợ {yen(s.bank.debt)}</strong><Schedule readOnly/></>}
         {sheet==='learn' && <div className="map-picks">
-          <button onClick={()=>open('/game/study')}>Tự học tại chỗ <ArrowRight/></button>
+          {place==='room' && <LateWarning run={run} minutes={45}/>}
+          {place==='room' ? <button onClick={studyAtHome}>Ngồi học tại {home.equipped.desk?'bàn học':'bàn thấp'} · 45 phút <ArrowRight/></button>
+            : <button onClick={()=>open('/game/study')}>Tự học tại chỗ <ArrowRight/></button>}
+          {place==='room' && <button onClick={()=>open('/game/study')}>Xem giáo trình</button>}
           <button onClick={()=>go('classroom',()=>open('/game/study'))}>Đến lớp tiếng Nhật <ArrowRight/></button>
         </div>}
         {sheet==='station' && <div className="map-picks">
@@ -400,10 +410,14 @@ export default function World({ player, links, playerPanel, welcome, classic }) 
         </div>}
         {sheet==='walk' && <div className="map-picks">
           <p>Đi một vòng quanh công viên rồi nghỉ ở ghế dưới cây anh đào.</p>
+          <LateWarning run={run} turns={1}/>
           <button disabled={!!walkError} onClick={()=>act('walk','Đi bộ công viên')}><Footprints/>
             {walkError || 'Đi bộ · −4 HP · −'+Math.min(s.stress,12)+' Stress · 1 lượt'}</button>
         </div>}
         {sheet==='meal' && <div className="map-picks">
+          <button disabled={!!mealError} onClick={()=>act('meal','Ăn cơm tại bàn')}>Ngồi ăn cơm · {mealError || '300 ¥ · 30 phút · +'+Math.min(16,100-farm.health)+' HP'}</button>
+          <button onClick={studyAtHome}>Ngồi học · 45 phút</button>
+          {today.evening && <p className="routine-warning">Còn {today.remaining} phút đến 23 giờ. Dùng hết thời gian sẽ tăng 8 Stress.</p>}
           <button onClick={()=>open('/game/shop')}>Đi chợ <ArrowRight/></button>
           <button disabled={!!cookError} onClick={()=>act('cook','Nấu cơm')}>Nấu cơm · {cookError || '600 ¥ · 1 lượt · +'+Math.min(100-farm.health,32)+' HP'}</button>
         </div>}
