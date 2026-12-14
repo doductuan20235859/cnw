@@ -1,3 +1,5 @@
+import { mainQuest } from '../../../shared/features/journey/mainQuest.js'
+import { QuestButton, QuestLog } from './MainQuest.jsx'
 import Routine, { RoutineButton, LateWarning } from './Routine.jsx'
 import { gameTime } from '../../../shared/features/journey/calendar.js'
 import { Forecast, Sky, WeatherLayer } from './Climate.jsx'
@@ -189,6 +191,19 @@ export default function World({ player, links, playerPanel, welcome, classic }) 
     if (destination===place) return motion.enter(arrive,pose)
     go(destination,arrive,pose)
   }
+  const quest=mainQuest(s)
+  function followMission(action) {
+    switch (action) {
+      case 'neighbor': return visitStory('alley')
+      case 'shift': return visitStory('depot')
+      case 'card': return storyHome()
+      case 'class': return visitLife('future','classroom')
+      case 'home': return visitLife('future','room')
+      case 'bank': return choose('/game/bank')
+      case 'work': return choose('/game/job')
+      case 'plan': return visitLife('future')
+    }
+  }
   function studyAtHome() {
     act('read','Ngồi học tiếng Nhật',()=>open('/game/study'))
   }
@@ -286,10 +301,10 @@ export default function World({ player, links, playerPanel, welcome, classic }) 
       if (!s.cloudVersion || s.syncBlocked) return setWarning('Chưa xác minh được bản lưu trên máy chủ.')
       return navigate('/',{replace:true})
     }
-    // Verify both local keys. A failed write must leave a playable session.
+    // Keep the game open if a guest save could not be verified.
     try {
       const saved = JSON.parse(localStorage.getItem(useGameStore.persist.getOptions().name))?.state
-      const profile = JSON.parse(localStorage.getItem('xkld-lotus-player'))
+      const profile = saved?.guestPlayer
       if (JSON.stringify(profile)!==JSON.stringify(player) ||
         ['run','archives','study','farm','home','bank','travel','stress','stressState'].some(k=>JSON.stringify(saved?.[k])!==JSON.stringify(s[k]))) {
         throw new Error()
@@ -346,6 +361,7 @@ export default function World({ player, links, playerPanel, welcome, classic }) 
           {!frame && <div className="map-local">
             <button className="map-zoom" onClick={()=>setOverview(!overview)} aria-label={overview?'Toàn màn hình':'Xem toàn cảnh'}>{overview?<Maximize2/>:<Minimize2/>}</button>
             {reduced && <button onClick={()=>{setOverview(false);setReduced(false)}}><Footprints/> Bật chuyển động</button>}
+            <QuestButton quest={quest} open={()=>setSheet('missions')}/>
             <RoutineButton run={run} today={today} show={()=>setSheet('routine')}/>
             {!cover && <LocalLife place={scene} run={run} visit={visitLife}/>}
             {scene==='room' && <button onClick={()=>setSheet('closet')}><Shirt/> Tủ đồ</button>}
@@ -383,11 +399,12 @@ export default function World({ player, links, playerPanel, welcome, classic }) 
         <StressNotice/>
       </Dialog>}
       {sheet && !panel && !frame && <Dialog size={sheet==='places'?'atlas-panel':['boutique','closet'].includes(sheet)?'fashion-panel':''} title={{
-        routine:'Sinh hoạt và sức khỏe',boutique:'Tiệm thời trang · Namba',closet:'Tủ đồ của bạn',future:'Ngã rẽ tương lai',
+        missions:'Nhiệm vụ chính',routine:'Sinh hoạt và sức khỏe',boutique:'Tiệm thời trang · Namba',closet:'Tủ đồ của bạn',future:'Ngã rẽ tương lai',
         ...diaryPages,story:'Ca đầu tiên ở Osaka',memories:'Kỷ niệm du lịch',order:'Xác nhận món',service:site.button,learn:'Học tiếng Nhật',station:'Du lịch',budget:'Ngân sách',stats:'Hồ sơ',schedule:'Lịch tuần',places:'Khu phố · Miễn phí',walk:'Đi bộ công viên',meal:'Bữa ăn'}[sheet]} close={closePanel}>
         {sheet==='stats' && <>{playerPanel}
           <Preferences fps={fps} setFps={setFps} reduced={reduced} setReduced={setReduced} {...sound}/>
         </>}
+        {sheet==='missions' && <QuestLog quest={quest} follow={followMission} pending={!!s.pending}/>}
         {sheet==='routine' && <Routine today={today} act={act} visit={visitLife} study={studyAtHome}/>}
         {sheet==='future' && <Future visit={visitLife} close={closePanel}/>}
         {['closet','boutique'].includes(sheet) && <Fashion act={act} key={sheet} shop={sheet==='boutique'} today={today} visit={visitLife}

@@ -36,6 +36,7 @@ function Journal({ run, bank, visit }) {
   const { life={} }=run
   const learned=conversations.filter(c=>life.phrases?.[c.id]==='learned')
   return <>
+    <button onClick={()=>visit('missions')}><BookOpen/> Nhiệm vụ chính <small>Hành trình Osaka</small></button>
     <strong><Languages/> Tiếng Nhật thực hành · {learned.length}/{conversations.length}</strong>
     <div className="life-grid">
       {['depot','store','station'].map(place=><button key={place} onClick={()=>visit('practice',place)}>
