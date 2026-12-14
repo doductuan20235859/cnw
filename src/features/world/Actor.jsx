@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef } from 'react'
 import { visibleDelay } from './motionClock.js'
 import { paint } from './sprite.js'
 
-const icons = {study:'あ',lift:'↑',sing:'♪',wash:'≈',pray:'☆',relax:'♨',sleep:'Zz',wake:'☀',phone:'♪',check:'♫',yawn:'Zz',tired:'…',worry:'!',wave:'♪',look:'✦',cook:'♨',eat:'♡',play:'♪',sit:'…'}
+const icons = {study:'あ',lift:'↑',sing:'♪',wash:'≈',pray:'☆',relax:'♨',sleep:'Zz',wake:'☀',phone:'♪',check:'✓',yawn:'Zz',tired:'…',worry:'!',wave:'♪',look:'✦',cook:'♨',eat:'♡',snack:'♡',play:'♪',sit:'…'}
 
 export default function Actor({ avatar, outfit, frame, place, stand, message, npc=false, reduced=false, onStep }) {
   const ref = useRef(null)

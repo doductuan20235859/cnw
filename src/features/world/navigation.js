@@ -38,6 +38,10 @@ function street(place) {
   const { trail,approach }=district[place]
   const paths = [roads[place] || [...trail,...approach]]
   if (exits[place]) paths.push(exits[place])
+  const {checkout,mirror,meal}=district[place]
+  if (checkout) paths.push([approach.at(-1),...checkout])
+  if (mirror) paths.push([trail.at(-1),...mirror])
+  if (meal) paths.push([approach.at(-1),...meal.points])
   if (place==='park') paths.push([[22,43],[28,38],[28,34]], [[67,36],[69,29],[71,27],[74,25],[76,25]])
   else if (place==='alley') paths.push([[48,38],[69,37],[75,34],[80,21],[88,17],[96,17],[97,0]])
   for (const path of paths) for (let i=1;i<path.length;i++) {

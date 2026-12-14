@@ -220,6 +220,8 @@ test('Express + MongoDB · tài khoản, hành trình, giao dịch đồng thờ
   assert.equal((await a(path)).save.state.run.life?.mentor,undefined)
 
   await storyCommand('arrive','market')
+  await b(endpoint+'/commands','POST',{revision:slot.revision,command:'fashion',args:['buy',slot.state.run.seq,'rain']},422)
+  await storyCommand('arrive','boutique')
   const oldMoney=slot.state.farm.money
   const purchase={revision:slot.revision,command:'fashion',args:['buy',slot.state.run.seq,'rain']}
   await storyCommand('fashion','buy','rain')

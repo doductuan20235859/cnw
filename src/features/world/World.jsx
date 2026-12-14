@@ -179,10 +179,13 @@ export default function World({ player, links, playerPanel, welcome, classic }) 
   }
   function visitLife(page,destination) {
     setMessage(null)
+    if (page==='boutique') destination='boutique'
     if (!destination) return setSheet(page)
+    // The service itself only starts once its price has been confirmed.
+    if (page==='service') return destination===place ? setSheet(page) : go(destination,()=>setSheet(page),null)
     const work = page==='rush' || page==='load'
     const arrive = work ? ()=>open('/game/job?job=load&rush='+Number(page==='rush')) : ()=>setSheet(page)
-    const pose = page==='boutique' ? 'look' : (page==='practice' && destination!=='classroom') || page==='mentor' ? 'wave' : undefined
+    const pose = (page==='practice' && destination!=='classroom') || page==='mentor' ? 'wave' : undefined
     if (destination===place) return motion.enter(arrive,pose)
     go(destination,arrive,pose)
   }
@@ -214,6 +217,7 @@ export default function World({ player, links, playerPanel, welcome, classic }) 
   }
   function localAction() {
     if (servicesAt[site.action]) return setSheet('service')
+    if (site.action==='boutique') return visitLife('boutique')
     if (site.action==='classroom') return go('classroom')
     if (site.action==='budget') return motion.enter(()=>setSheet('budget'))
     const show = ()=>open('/game/'+site.action)
@@ -345,7 +349,7 @@ export default function World({ player, links, playerPanel, welcome, classic }) 
             <RoutineButton run={run} today={today} show={()=>setSheet('routine')}/>
             {!cover && <LocalLife place={scene} run={run} visit={visitLife}/>}
             {scene==='room' && <button onClick={()=>setSheet('closet')}><Shirt/> Tủ đồ</button>}
-            {scene==='market' && !cover && <button className="map-action" onClick={()=>visitLife('boutique','market')}><ShoppingBag/> Tiệm thời trang</button>}
+            {scene==='market' && !cover && <button className="map-action" onClick={()=>visitLife('boutique')}><ShoppingBag/> Tiệm thời trang</button>}
             <ShiftMarker place={scene} story={run.firstShift} open={readStory}/>
             {scene==='room' && <button onClick={()=>setSheet('places')}><DoorOpen/> Ra ngoài</button>}
             {scene==='park' && !cover && <button onClick={()=>setSheet('walk')}><Footprints/> Đi bộ</button>}
@@ -386,7 +390,7 @@ export default function World({ player, links, playerPanel, welcome, classic }) 
         </>}
         {sheet==='routine' && <Routine today={today} act={act} visit={visitLife} study={studyAtHome}/>}
         {sheet==='future' && <Future visit={visitLife} close={closePanel}/>}
-        {['closet','boutique'].includes(sheet) && <Fashion key={sheet} shop={sheet==='boutique'} today={today} visit={visitLife}
+        {['closet','boutique'].includes(sheet) && <Fashion act={act} key={sheet} shop={sheet==='boutique'} today={today} visit={visitLife}
           avatar={player.avatarId} furniture={()=>open('/game/home?tab=owned')}/>}
         {sheet==='schedule' && <><Forecast today={today} visit={visitLife}/><ShiftGoal open={readStory}/><DiaryLink run={run} visit={visitLife}/><Schedule/></>}
         {Object.hasOwn(diaryPages,sheet) && <DistrictLife key={sheet} page={sheet} visit={visitLife} avatar={player.avatarId} act={act}/>}

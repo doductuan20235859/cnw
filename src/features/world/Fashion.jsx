@@ -5,6 +5,8 @@ import { yen } from '../../../shared/features/job/lotusRules.js'
 import { clothes, outfitFor, starter } from '../../../shared/features/journey/fashion.js'
 import { reserve } from '../../../shared/features/journey/rules.js'
 import { WeatherLabel } from './Climate.jsx'
+import { duration } from '../../../shared/features/journey/sleep.js'
+import { LateWarning } from './Routine.jsx'
 import { paint } from './sprite.js'
 
 function Mirror({ avatar, top, bottom }) {
@@ -18,7 +20,7 @@ function Mirror({ avatar, top, bottom }) {
   </button>
 }
 
-export default function Fashion({ shop, today, visit, avatar, furniture }) {
+export default function Fashion({ shop, today, visit, avatar, furniture, act }) {
   const s=useGameStore()
   const { run, farm, pending, fashion }=s
   const outfit=run.wardrobe??starter
@@ -42,7 +44,7 @@ export default function Fashion({ shop, today, visit, avatar, furniture }) {
     ask(false)
     if (!ok) return say('Chưa lưu được. Kiểm tra số dư và trạng thái đồng bộ.')
     if (action==='suggest') select(best.top)
-    say(action==='buy'?'Đã mua và mặc '+item.name+' · −'+yen(item.price):'Đã thay trang phục.')
+    say('Đã thay trang phục.')
   }
   return <section className="osaka-shop">
     <header><span><WeatherLabel sky={today.sky}/> · {today.temperature}°C</span><b>{yen(farm.money)}</b></header>
@@ -52,9 +54,10 @@ export default function Fashion({ shop, today, visit, avatar, furniture }) {
         <b>{item.name}</b>
         <small>{item.min} đến {item.max}°C · {ideal[item.slot]===pick?'Hợp thời tiết':wearing?'Đang mặc':'Đang thử'}</small>
         {confirm ? <>
-          <small>Sau khi mua, bạn sẽ còn {yen(farm.money-item.price)}.</small>
+          <small>Đến quầy thanh toán · {duration.shopping} phút · Còn {yen(farm.money-item.price)}</small>
+          <LateWarning run={run} minutes={duration.shopping}/>
           {farm.money-item.price<reserve(s) && <small className="jr-warn">Sẽ thiếu tiền trọ tuần này.</small>}
-          <button className="buy" disabled={!!pending} onClick={()=>apply('buy')}>Xác nhận mua và mặc</button>
+          <button className="buy" disabled={!!pending} onClick={()=>act('outfit:'+pick,'Thanh toán · '+item.name)}>Xác nhận mua và mặc</button>
           <button disabled={!!pending} onClick={()=>ask(false)}>Hủy</button>
         </> : <button className="buy" disabled={!!pending || wearing || (!owns && farm.money<item.price)}
           onClick={()=>owns?apply('wear'):ask(true)}>
@@ -80,7 +83,7 @@ export default function Fashion({ shop, today, visit, avatar, furniture }) {
     <div className="life-links">
       {canSuggest && <button disabled={!!pending} onClick={()=>apply('suggest')}><Shirt/> Phối từ đồ đã có</button>}
       {shop ? <button disabled={!!pending} onClick={()=>visit('closet','room')}>Về tủ đồ</button>
-        : <button disabled={!!pending} onClick={()=>visit('boutique','market')}><ShoppingBag/> Tiệm thời trang</button>}
+        : <button disabled={!!pending} onClick={()=>visit('boutique')}><ShoppingBag/> Tiệm thời trang</button>}
       {!shop && <button onClick={furniture}>Nội thất đã có</button>}
     </div>
     <small>Thử và thay đồ miễn phí. Trang phục chỉ đổi diện mạo.</small>

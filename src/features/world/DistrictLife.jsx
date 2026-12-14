@@ -47,7 +47,7 @@ function Journal({ run, bank, visit }) {
     <button onClick={()=>visit('future')}><BookOpen/> Ngã rẽ tương lai
       <small>{run.future?.ending?'Đọc lại kết cục':bank.sent>=2000000?'Đã đạt mốc':'Lập kế hoạch'}</small>
     </button>
-    <button onClick={()=>visit('boutique','market')}><MapPin/> Tiệm thời trang <small>Phố mua sắm</small></button>
+    <button onClick={()=>visit('boutique')}><MapPin/> Tiệm thời trang <small>Namba</small></button>
     <button onClick={()=>visit('mentor')}><Award/> {life.mentor?'Huy hiệu người hướng dẫn':'Hướng dẫn người mới'}
       <small>{goodLoads(run)}/2 ca tốt</small></button>
     <button onClick={()=>visit('weekend')}><Sparkles/> {festivals[themeFor(run.week)].title}

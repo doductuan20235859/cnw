@@ -16,7 +16,7 @@ const arrive = destination=>get().arrive(destination,get().run.seq)
 const stats = s=>[s.farm.money,s.farm.health,s.stress,s.run.left]
 const saved = ()=>JSON.parse(storage.get('xkld-simulator-demo')).state
 
-test('Old saves start at home, all 600 directed trips have continuous endpoints',()=>{
+test('Old saves start at home, all 650 directed trips have continuous endpoints',()=>{
   assert.equal(currentPlace({}),'room')
   assert.equal(currentPlace({place:'unknown'}),'room')
   for (const origin in places) for (const dest in places) {
@@ -141,15 +141,52 @@ test('One household call, entertainment cooldown and emergency recovery remain i
   assert.equal(get().run.left,20)
 })
 
-test('All 25 places have a route to their activity and back, with all jobs covered',()=>{
-  assert.equal(Object.keys(district).length,25)
-  assert.equal(new Set(Object.values(district).map(d=>d.number)).size,25)
+test('All 26 places have a route to their activity and back, with all jobs covered',()=>{
+  assert.equal(Object.keys(district).length,26)
+  assert.equal(new Set(Object.values(district).map(d=>d.number)).size,26)
   assert.deepEqual(Object.keys(workplaces).sort(),Object.keys(jobs).sort())
   for(const [id,site] of Object.entries(district)) {
     if (!site.approach) continue
     const plan=planActivity(site.action,id,get().home,site.trail.at(-2))
     assert.deepEqual(plan.at,site.approach.at(-1),id)
     assert.deepEqual(plan.back.at(-1),stands[id],id)
+  }
+})
+
+test('Fashion goes directly to the boutique, from rack to register to mirror',async()=>{
+  get().newRun(false)
+  assert.deepEqual(travelPath('room','boutique').map(s=>s.place),['room','alley','street','boutique'])
+  arrive('market')
+  const before=get()
+  assert.ok((await perform(before,'outfit:rain')).error)
+  assert.equal(get().run,before.run)
+  arrive('boutique')
+  assert.ok(checkActivity(get(),'outfit:constructor'))
+  assert.ok(checkActivity(get(),'food:6'))
+  const plan=planActivity('outfit:rain','boutique',get().home,district.boutique.approach.at(-1))
+  assert.deepEqual(plan.at,[43,45])
+  assert.deepEqual(plan.after.at(-1),[70,53])
+  assert.deepEqual(plan.back[0],plan.after.at(-1))
+  assert.ok((await perform(get(),'outfit:rain')).text)
+  assert.ok((await perform(get(),'outfit:rain')).error)
+  assert.equal(saved().farm.money,3300)
+  assert.equal(saved().run.minutes,15)
+  assert.equal(saved().run.wardrobe.top,'rain')
+  assert.equal(saved().bank.transactions.length,1)
+})
+
+test('Food orders leave the till before eating, restaurant meals are seated',()=>{
+  for (const [place,id,pose] of [['store',6,'eat'],['supermarket',6,'snack'],['diner',1,'eat']]) {
+    const {path,at,after,back}=planActivity('food:'+id,place,get().home,stands[place])
+    if (place==='diner') {
+      assert.equal(path.pose,pose)
+      assert.equal(after,undefined)
+    } else {
+      assert.equal(path.pose,'reach')
+      assert.equal(path.after.pose,pose)
+      assert.notDeepEqual(at,after.at(-1))
+      assert.deepEqual(after.at(-1),back[0])
+    }
   }
 })
 

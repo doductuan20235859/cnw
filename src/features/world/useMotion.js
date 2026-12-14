@@ -148,10 +148,10 @@ export function useMotion(closePanel, paused, reduced, overview, fps) {
       await animate(job,step.place,route,step.duration)
     }
     if (active.current !== job) return
-    // A direct shortcut to class, work, the bank or station includes the
-    // approach. A food order stops outside the queue until confirmed.
+    // A null pose stops at the entrance until the service is confirmed.
+    // Food orders also wait here, except for a guided shop conversation.
     const site=entryFor(destination)
-    const inside=onArrival && site.approach && (site.action!=='shop' || pose)
+    const inside=pose!==null && onArrival && site.approach && (site.action!=='shop' || pose)
     if (inside && !job.skip) {
       const route=navigation(destination,home).through(stands[destination],site.approach)
       if (!route) return blocked(job)
@@ -241,7 +241,7 @@ export function useMotion(closePanel, paused, reduced, overview, fps) {
     job.done = done
     const plan = planActivity(id,place,s.home,job.origin)
     if (!plan) return blocked(job)
-    const { path, approach, finish, at, eat, back } = plan
+    const { path, approach, finish, at, eat, after, back } = plan
     // Only scripted poses can enter furniture after reaching its edge.
     if (id==='walk') await commit(job)
     await animate(job,place,approach,path.duration)
@@ -251,9 +251,7 @@ export function useMotion(closePanel, paused, reduced, overview, fps) {
       await animate(job,place,[at,path.at],380)
     }
     if (active.current !== job) return
-    if (id.startsWith('food:')) await animate(job,place,[at],480,'reach','back')
-    if (active.current !== job) return
-    const deferred=path.seat || ['cook','night','clinic','pharmacy'].includes(id)
+    const deferred=after || path.seat || ['cook','night','clinic','pharmacy'].includes(id)
     if (!deferred) await commit(job)
     if (active.current !== job) return
     if (finish) await animate(job,place,finish,1600)
@@ -272,6 +270,12 @@ export function useMotion(closePanel, paused, reduced, overview, fps) {
     }
     if (deferred) await commit(job)
     if (active.current !== job) return
+    if (after) {
+      const {pose,facing}=path.after
+      job.label=pose==='look'?'Soi gương':'Dùng bữa'
+      await animate(job,place,after)
+      await animate(job,place,[after.at(-1)],1600,pose,facing)
+    }
     await animate(job,place,back)
     end(job,job.result)
   }
