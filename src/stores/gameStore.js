@@ -83,6 +83,12 @@ export const useGameStore = create(persist((set, get) => {
     game: null,
     run: fresh(),
     archives: [],
+    arrive: (place, seq) => {
+      const s = get()
+      if (!busy(s) && s.run.seq === seq && ['room', 'alley', 'park'].includes(place)) {
+        set({ run: { ...s.run, place } })
+      }
+    },
     newRun: (challenge, player) => {
       const s = get()
       const { farm, bank, study, travel, home, stress, stressState, run } = s
@@ -307,4 +313,3 @@ export const useGameStore = create(persist((set, get) => {
     run, archives, game: account ? guestGame : game, draft, profile, study, farm, home, bank, travel, stress, stressState,
   }),
 }))
-

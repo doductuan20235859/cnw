@@ -1,0 +1,275 @@
+import { useEffect, useLayoutEffect, useRef, useState, useEffectEvent } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
+import { ArrowRight, CalendarDays, DoorOpen, FastForward, Footprints, Hand, Maximize2, Minimize2, House, MapPin, Trees, X } from 'lucide-react'
+import { useGameStore } from '../../stores/gameStore.js'
+import { avatars } from '../../data/characters.js'
+import { yen } from '../job/lotusRules.js'
+import { japanesePoints } from '../study/studyProgress.js'
+import { PlayArea, Schedule } from '../journey/Journey.jsx'
+import { busy, service } from '../journey/rules.js'
+import { StressNotice } from '../stress/StressMeter.jsx'
+import RoomScene from '../home/RoomScene.jsx'
+import { RoomDialog } from '../home/HomePage.jsx'
+import Actor from './Actor.jsx'
+import { places, stands } from './paths.js'
+import { art, useMotion } from './useMotion.js'
+import { WorldContext } from './context.js'
+import './world.css'
+
+function Dialog({ title, close, exit, children, size='' }) {
+  const ref = useRef(null)
+  useEffect(()=>{
+    const dialog = ref.current
+    dialog.showModal()
+    return ()=>dialog.close()
+  },[])
+  return <dialog ref={ref} className={'map-panel '+size} aria-label={title}
+    onCancel={event=>{ event.preventDefault(); close?.() }}
+    onClick={e=>{ if (e.target===ref.current) close?.() }}>
+    <div>
+      <header className="map-title">
+        <strong>{title}</strong>
+        {exit && <button onClick={exit}>EXIT <DoorOpen size={16}/></button>}
+        {close && <button aria-label="Đóng bảng" onClick={close}><X size={20}/></button>}
+      </header>
+      <div className="map-body">{children}</div>
+    </div>
+  </dialog>
+}
+
+function Stats({ player, onClick, welcome }) {
+  const { farm, stress, study } = useGameStore()
+  return <button className="map-stats map-box" onClick={onClick} aria-label="Mở chỉ số nhân vật">
+    <img src={avatars.find(a=>a.id===player.avatarId).image} alt=""/>
+    <strong><span>{player.name}</span> · {yen(farm.money)}</strong>
+    <span className="map-meter">HP <i><b style={{width:farm.health+'%'}}/></i>{farm.health}</span>
+    <span className="map-meter">Stress <i><b style={{width:stress+'%'}}/></i>{stress}</span>
+    <small>あ　{japanesePoints(study)} / 92 Kana</small>
+    {welcome && <em aria-label="Có thư gia đình">!</em>}
+  </button>
+}
+
+function Dock({ links, open, place }) {
+  const [selected,setSelected] = useState(3)
+  function move(event) {
+    const d = event.key==='ArrowRight'?1:event.key==='ArrowLeft'?-1:0
+    if (!d) return
+    event.preventDefault()
+    event.currentTarget.children[(selected+d+links.length)%links.length].focus()
+  }
+  return <nav role="toolbar" aria-label="Chức năng" className="map-dock map-box" onKeyDown={move}>
+    {links.map(({path,title,icon:Icon},i)=><button key={path} aria-label={title}
+      tabIndex={selected===i?0:-1} onFocus={()=>setSelected(i)}
+      data-current={place==='room'?i===3:i===5} onClick={()=>open(path)}>
+      <b>{i+1}</b><Icon strokeWidth={2.4}/><span>{title}</span>
+    </button>)}
+  </nav>
+}
+
+function Destinations({ place, go }) {
+  return <div className="map-picks">
+    {Object.entries(places).filter(([id])=>id!==place).map(([id,name])=>
+      <button key={id} onClick={()=>go(id)}>
+        {id==='park'?<Trees/>:id==='room'?<House/>:<MapPin/>}
+        <span>{id==='room'?'Về phòng trọ':name}<small>{id==='alley'?'Chào hàng xóm':id==='park'?'Đi dạo dưới tán anh đào':'Nghỉ ngơi và sinh hoạt'}</small></span>
+        <ArrowRight/>
+      </button>)}
+  </div>
+}
+
+export default function World({ player, links, playerPanel, welcome, classic }) {
+  const s = useGameStore()
+  const { run, home, farm, travel } = s
+  const locked = busy(s)
+  const navigate = useNavigate()
+  const { pathname } = useLocation()
+  const [sheet, setSheet] = useState('')
+  const [detail, setDetail] = useState(null)
+  const [exit, setExit] = useState(false)
+  const [failed,setFailed] = useState('')
+  const [warning,setWarning] = useState('')
+  const route = pathname!=='/game' && pathname!=='/game/'
+  function closePanel() {
+    setSheet('')
+    setDetail(null)
+    if (route) navigate('/game',{replace:true})
+  }
+  const [overview,setOverview] = useState(false)
+  const camera = useRef(null)
+  const motion = useMotion(closePanel, route || locked || sheet || detail || exit || overview)
+  const { place, frame, go, act, skip, cancel, message, setMessage } = motion
+  const scene = frame?.place || place
+  const sprite = frame || motion.stroll
+  const [x,y] = sprite?.at || stands[scene]
+  // Preserve the whole map as one coordinate space. On tall phones the camera
+  // follows the sprite. The overview keeps every object reachable in one tap.
+  const follow = useEffectEvent(()=>{
+    const el = camera.current
+    const {clientWidth:w,clientHeight:h,scrollWidth:width,scrollHeight:height} = el
+    if (width>w) el.scrollLeft = width*x/100-w*.5
+    if (height>h) el.scrollTop = height*y/100-h*.64
+  })
+  useLayoutEffect(()=>{ follow() },[x,y,overview])
+  useEffect(()=>{
+    const resize = ()=>follow()
+    window.addEventListener('resize',resize)
+    return ()=>window.removeEventListener('resize',resize)
+  },[])
+  const away = place!=='room'
+  const panel = (route || locked) && !frame
+  const open = path => {
+    if (locked || frame) return
+    setMessage(null)
+    setSheet('')
+    navigate(path)
+  }
+
+  const shortcut = useEffectEvent(event=>{
+    if (event.repeat || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return
+    if (exit) {
+      if (event.key!=='Escape') event.stopImmediatePropagation()
+      return
+    }
+    if (document.querySelector('dialog[open]') || event.target.closest?.('input,textarea,select,[contenteditable]')) return
+    if (frame && event.key==='Escape') { cancel(); return }
+    if (panel || sheet || frame || detail) return
+    if (/^[1-6]$/.test(event.key)) {
+      event.preventDefault()
+      open(links[Number(event.key)-1].path)
+    }
+  })
+  useEffect(()=>{
+    const handle = e=>shortcut(e)
+    window.addEventListener('keydown',handle,true)
+    return ()=>window.removeEventListener('keydown',handle,true)
+  },[])
+
+  function interact(item) {
+    if (frame || locked) return
+    if (item.slot==='bed') return act('rest','Nghỉ ngơi')
+    if (['wardrobe','mirror','dining','fridge','desk','shelf','lamp','light'].includes(item.id)) {
+      motion.visit(item,()=>inspect(item))
+    } else inspect(item)
+  }
+
+  function inspect(item) {
+    if (item.id==='wardrobe') return open('/game/home?tab=owned')
+    if (item.id==='desk') return open('/game/study')
+    if (item.id==='dining' || item.id==='fridge') return setSheet('meal')
+    if (Object.hasOwn(home.lights,item.id)) return s.toggleRoomLight(item.id)
+    setDetail(item)
+  }
+
+  function askExit() {
+    cancel()
+    setWarning('')
+    setExit(true)
+  }
+  function leave() {
+    // Verify both local keys. A failed write must leave a playable session.
+    try {
+      const saved = JSON.parse(localStorage.getItem(useGameStore.persist.getOptions().name))?.state
+      const profile = JSON.parse(localStorage.getItem('xkld-lotus-player'))
+      if (JSON.stringify(profile)!==JSON.stringify(player) ||
+        ['run','archives','study','farm','home','bank','travel','stress','stressState'].some(k=>JSON.stringify(saved?.[k])!==JSON.stringify(s[k]))) {
+        throw new Error()
+      }
+    } catch {
+      setWarning('Chưa xác minh được ô lưu. Hãy tiếp tục chơi trong tab này và kiểm tra dung lượng lưu trữ.')
+      return
+    }
+    navigate('/',{replace:true})
+  }
+  const actor = <Actor avatar={player.avatarId} frame={sprite} place={scene} stand={stands[scene]} message={message}/>
+  const title = run.ending?'Kết thúc':run.closing?'Chốt tuần':run.shift?'Ca làm việc':travel.active?'Chuyến đi':
+    links.find(l=>pathname.startsWith(l.path))?.title || 'Hành trình'
+  const walkError = service(s,'walk',undefined,true).error
+  const cookError = service(s,'cook',undefined,true).error
+  const cover = failed===scene
+  const exitButton = <button className="map-box map-exit" onClick={askExit}>EXIT <DoorOpen size={16}/></button>
+  return <WorldContext.Provider value={{ act, go, closePanel, place }}>
+    <div className="lotus-app map-game" style={overview?{'--scenery':'url("'+art[scene]+'")'}:undefined}>
+      <main className="map-frame" data-overview={overview}>
+        <header className="map-head" data-moving={!!frame}>
+          <Stats player={player} welcome={welcome} onClick={()=>{if (!frame) setSheet('stats')}}/>
+          <button className="map-box map-calendar" disabled={!!frame} onClick={()=>setSheet('schedule')}>
+            <strong>{places[scene]}</strong><small><CalendarDays size={13}/> Tuần {run.week} · {run.left}/20 lượt</small>
+          </button>
+          {exitButton}
+        </header>
+        <section className="map-scene" data-moving={!!frame} aria-label={places[scene]}>
+          <div className="map-camera" ref={camera}>
+          <div className="map-art" inert={!!frame}>
+            {scene==='room' ? <RoomScene home={home} onInteract={interact}>{actor}</RoomScene> :
+              <><img key={scene} className="map-backdrop" src={art[scene]} alt={places[scene]}
+                onLoad={()=>setFailed('')} onError={()=>setFailed(scene)}/>{actor}</>}
+            {scene!=='alley' && !cover && <div className="petals" aria-hidden="true">
+              {[0,1,2,3,4,5,6,7].map(n=><i key={n} style={{'--p':n}}/>)}
+            </div>}
+          </div>
+          </div>
+          {cover && <strong className="map-missing">Không tải được cảnh. Bạn có thể về phòng.</strong>}
+          {!frame && <div className="map-local">
+            <button className="map-zoom" onClick={()=>setOverview(!overview)} aria-label={overview?'Toàn màn hình':'Xem toàn cảnh'}>{overview?<Maximize2/>:<Minimize2/>}</button>
+            {scene==='room' && <button onClick={()=>setSheet('places')}><DoorOpen/> Ra ngoài</button>}
+            {scene==='park' && !cover && <button onClick={()=>setSheet('walk')}><Footprints/> Đi bộ</button>}
+            {scene==='alley' && !cover && <button onClick={()=>act('greet','Chào hàng xóm')}><Hand/> Chào</button>}
+            {scene==='alley' && <button onClick={()=>go('park')}><Trees/> Công viên</button>}
+            {scene==='park' && <button onClick={()=>go('alley')}><MapPin/> Về ngõ</button>}
+            {away && <button onClick={()=>go('room')}><House/> Về phòng</button>}
+          </div>}
+          {message && !frame && <button role="status" className="map-message map-box" onClick={()=>setMessage(null)}>
+            {message.dialogue?.map((line,i)=><span key={i}>{i?'Gia đình':'Bạn'} · {line}</span>)}
+            {message.text}　×
+          </button>}
+        </section>
+        <footer className="map-foot">
+          {frame ? <div className="map-running map-box"><strong role="status">{frame.label}</strong>
+            {!frame.committed && <button onClick={cancel}>Hủy</button>}
+            <button onClick={skip}><FastForward size={16}/> Bỏ qua</button></div> :
+            <Dock links={links} open={open} place={place}/>}
+        </footer>
+      </main>
+      {panel && <Dialog title={title} size="large" exit={askExit} close={locked?null:closePanel}>
+        {!locked && pathname==='/game/home' && away ?
+          <div className="map-picks"><button onClick={()=>go('room')}><House/> Về phòng trọ để sinh hoạt <ArrowRight/></button></div> :
+          <div className="lotus-main">
+            {!locked && pathname==='/game/travel' && <button className="map-link" onClick={()=>{closePanel();setSheet('places')}}><MapPin size={18}/> Khu phố · Đi lại miễn phí</button>}
+            <PlayArea/>
+          </div>}
+        <StressNotice/>
+      </Dialog>}
+      {sheet && !panel && !frame && <Dialog title={{stats:'Hồ sơ',schedule:'Lịch tuần',places:'Khu phố · Miễn phí',walk:'Đi bộ công viên',meal:'Bữa ăn'}[sheet]} close={closePanel}>
+        {sheet==='stats' && playerPanel}
+        {sheet==='schedule' && <Schedule/>}
+        {sheet==='places' && <Destinations place={place} go={go}/>}
+        {sheet==='walk' && <div className="map-picks">
+          <p>Đi một vòng quanh công viên rồi nghỉ ở ghế dưới cây anh đào.</p>
+          <button disabled={!!walkError} onClick={()=>act('walk','Đi bộ công viên')}><Footprints/>
+            {walkError || 'Đi bộ · −4 HP · −'+Math.min(s.stress,12)+' Stress · 1 lượt'}</button>
+        </div>}
+        {sheet==='meal' && <div className="map-picks">
+          <button onClick={()=>open('/game/shop')}>Đi chợ <ArrowRight/></button>
+          <button disabled={!!cookError} onClick={()=>act('cook','Nấu cơm')}>Nấu cơm · {cookError || '600 ¥ · 1 lượt · +'+Math.min(100-farm.health,32)+' HP'}</button>
+        </div>}
+      </Dialog>}
+      {detail && <div className="room-page"><RoomDialog item={detail} player={player} home={home} farm={farm}
+        onClose={()=>setDetail(null)} onChange={(item,action)=>{
+          const result = s.changeFurniture(item.id,action)
+          setMessage({text:result.error || 'Đã cập nhật nội thất'})
+          setDetail(null)
+        }}/></div>}
+      {exit && <Dialog title="Thoát về menu?" close={()=>setExit(false)}>
+        <div className="map-picks">
+          <p>{run.shift?'Giữ ca hiện tại. Đồng hồ nhà máy vẫn chạy.':travel.active?
+            'Giữ chuyến đang đi. Thao tác dở trong trò chơi nhỏ có thể mất.':route?
+            'Tiến trình đã ghi sẽ được giữ lại. Bài tập, ca thử và dữ liệu chưa xác nhận có thể mất.':'Tiếp tục từ địa điểm đã đến gần nhất.'}</p>
+          {warning && <p role="alert">{warning}</p>}
+          <button onClick={()=>setExit(false)}>Tiếp tục chơi</button>
+          <button onClick={leave}>Về menu <DoorOpen/></button>
+          {!locked && !route && <button onClick={classic}>Dùng giao diện cũ</button>}
+        </div>
+      </Dialog>}
+    </div>
+  </WorldContext.Provider>
+}

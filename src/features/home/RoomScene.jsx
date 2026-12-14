@@ -35,7 +35,7 @@ const actions = {
   tv: 'Xem phong cảnh', fridge: 'Đi chợ',
 }
 
-export default function RoomScene({ home, editing, onInteract, sleeping }) {
+export default function RoomScene({ home, editing, onInteract, sleeping, children }) {
   const [hint, setHint] = useState('')
   const placed = Object.entries(home.equipped).filter(([slot]) => !slot.startsWith('travel-')).map(([,id]) => byId[id])
   return <div className="room-scene" role="group" aria-label="Không gian phòng trọ">
@@ -71,6 +71,7 @@ export default function RoomScene({ home, editing, onInteract, sleeping }) {
       </button>
     })}
     <RoomMemories equipped={home.equipped} editing={editing} />
+    {children}
     {hint && <span className="room-hint">{hint}</span>}
   </div>
 }

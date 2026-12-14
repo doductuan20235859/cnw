@@ -11,11 +11,12 @@ import { letters } from '../features/bank/bankRules.js'
 import { foodHealth } from '../features/home/homeRules.js'
 import { canConsume, foods, yen } from '../features/job/lotusRules.js'
 import { StressMeter, StressNotice } from '../features/stress/StressMeter.jsx'
-import StudyCenter from '../features/study/StudyCenter.jsx'
 import { japanesePoints } from '../features/study/studyProgress.js'
 import { useGameStore } from '../stores/gameStore.js'
 import './lotus-preview.css'
+import World from '../features/world/World.jsx'
 
+const StudyCenter = lazy(() => import('../features/study/StudyCenter.jsx'))
 const TravelPage = lazy(() => import('../features/travel/TravelPage.jsx'))
 
 const links = [
@@ -131,7 +132,7 @@ function Welcome({ player, onSave }) {
         <h1>Hành trình tại <span>Nhật Bản</span></h1>
         <p>Tạo nhân vật, bắt đầu công việc đào củ sen và học tiếng Nhật để tăng thu nhập.</p>
         {player
-          ? <div className="lotus-intro-actions"><Link className="lotus-button lotus-start" to="/game/job">Tiếp tục với {player.name} <ArrowRight size={19} /></Link><Link className="lotus-edit" to="/create-character">Chỉnh sửa nhân vật</Link></div>
+          ? <div className="lotus-intro-actions"><Link className="lotus-button lotus-start" to="/game">Tiếp tục với {player.name} <ArrowRight size={19} /></Link><Link className="lotus-edit" to="/create-character">Chỉnh sửa nhân vật</Link></div>
           : <Link className="lotus-button lotus-start" to="/create-character">Bắt đầu hành trình <ArrowRight size={19} /></Link>}
         {player && <div className="journey">
           <Link to="/new">Tạo hành trình mới ở ô khác</Link>
@@ -171,7 +172,7 @@ function CharacterSetup({ player, onSave, previous }) {
     }
     if (!player) useGameStore.getState().newRun(fields.get('mode')==='challenge',previous)
     onSave({ name, age: Number(fields.get('age')), avatarId: fields.get('avatar') })
-    navigate('/game/job')
+    navigate('/game')
   }
 
   return (
@@ -197,7 +198,7 @@ function CharacterSetup({ player, onSave, previous }) {
           </div>
         </fieldset>
         <div className="lotus-intro-actions">
-          <Link className="lotus-edit" to={player ? '/game/job' : '/'}>Quay lại</Link>
+          <Link className="lotus-edit" to={player ? '/game' : '/'}>Quay lại</Link>
           <button className="lotus-button lotus-start" type="submit">{player ? 'Lưu nhân vật' : 'Bắt đầu'} <ArrowRight size={19} /></button>
         </div>
       </form>
@@ -206,15 +207,19 @@ function CharacterSetup({ player, onSave, previous }) {
 }
 
 function GamePreview({ player, onDismiss }) {
+  const [classic, setClassic] = useState(false)
   const initializeBank = useGameStore((state) => state.initializeBank)
   const bankReady = useGameStore((state) => Boolean(state.bank))
   useEffect(() => { if (player) initializeBank() }, [player, initializeBank])
   if (!player) return <Navigate to="/create-character" replace />
   if (!bankReady) return null
+  if (!classic) return <World player={player} links={links} welcome={!!onDismiss}
+    playerPanel={<PlayerPanel player={player} onDismiss={onDismiss}/>} classic={()=>setClassic(true)}/>
   return (
       <div className="lotus-app">
         <aside className="lotus-sidebar">
           <Brand />
+          <button className="lotus-button lotus-start" onClick={()=>setClassic(false)}>Giao diện bản đồ</button>
           <nav aria-label="Các mục chơi">
             {links.map(({ path, title, detail, icon: Icon }) => (
               <NavLink key={path} to={path} end><Icon size={21} /><span><strong>{title}</strong><small>{detail}</small></span></NavLink>
@@ -259,10 +264,10 @@ export default function LotusPreview() {
           <Route path="create-character" element={<CharacterSetup player={player} onSave={savePlayer} />} />
         </Route>
         <Route path="game" element={<GamePreview player={player} onDismiss={welcome ? () => setWelcome(false) : null} />}>
-          <Route index element={<Navigate to="/game/job" replace />} />
+          <Route index element={<Work />} />
           <Route path="job" element={<Work />} />
           <Route path="shop" element={<MarketPreview />} />
-          <Route path="study/*" element={<StudyCenter />} />
+          <Route path="study/*" element={<Suspense fallback={<p>Đang mở lớp học…</p>}><StudyCenter /></Suspense>} />
           <Route path="home" element={<HomePage player={player} />} />
           <Route path="bank" element={<BankPage />} />
           <Route path="travel" element={<Suspense fallback={<p>Đang mở bản đồ…</p>}><TravelPage /></Suspense>} />

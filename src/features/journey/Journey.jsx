@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { WorldContext } from '../world/context.js'
+import { useContext, useEffect, useState } from 'react'
 import { Link, Navigate, Outlet, useLocation } from 'react-router-dom'
 import { useGameStore } from '../../stores/gameStore.js'
 import BankHistory from '../bank/BankHistory.jsx'
@@ -83,6 +84,7 @@ export function PlayArea() {
 }
 
 function Living() {
+  const world = useContext(WorldContext)
   const s = useGameStore()
   const [now,tick] = useState(Date.now)
   useEffect(()=>{
@@ -93,9 +95,12 @@ function Living() {
   return <section className="journey lotus-card">
     <h2>Sinh hoạt</h2>
     <div className="jr-grid">{Object.entries(services).map(([id,[name,price,hp,relief,turns]])=>{
+      if (world && id==='walk') return <button key={id} onClick={()=>world.go('park')}>
+        <strong>Đến công viên</strong><small>Qua ngõ dân cư · Miễn phí</small>Đến nơi mới chọn Đi bộ
+      </button>
       const {error} = service(s,id,now,true)
       const gain = Math.min(100-s.farm.health,hp)
-      return <button key={id} disabled={!!error} onClick={()=>s.journey('service',s.run.seq,{id})}>
+      return <button key={id} disabled={!!error} onClick={()=>world && ['sleep','cook'].includes(id) ? world.act(id,name) : s.journey('service',s.run.seq,{id})}>
         <strong>{name}</strong><small>{gain>0?'+':''}{gain} HP · −{Math.min(s.stress,relief)} Stress</small>
         <small>{yen(price)} · {turns} lượt</small>
         {error || (s.run.challenge && 'Sau trọ '+yen(s.farm.money-price-reserve(s)))}

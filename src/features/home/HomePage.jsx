@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { WorldContext } from '../world/context.js'
+import { useContext, useEffect, useRef, useState } from 'react'
 import { Armchair, BedDouble, BookOpen, Boxes, HeartPulse, ShoppingBag, X } from 'lucide-react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useGameStore } from '../../stores/gameStore.js'
 import { avatars } from '../../data/characters.js'
 import { japanesePoints } from '../study/studyProgress.js'
@@ -37,7 +38,7 @@ const scenes = [
   { name: 'Phố Nhật Bản', image: '/assets/japanese-city.png' },
 ]
 
-function RoomDialog({ item, home, player, farm, editing, onChange, onClose }) {
+export function RoomDialog({ item, home, player, farm, editing, onChange, onClose }) {
   const dialog = useRef(null)
   const [channel, setChannel] = useState(0)
   const study = useGameStore((state) => state.study)
@@ -90,7 +91,9 @@ export default function HomePage({ player }) {
   const rest = useGameStore((state) => state.restAtHome)
   const toggleLight = useGameStore((state) => state.toggleRoomLight)
   const navigate = useNavigate()
-  const [mode, setMode] = useState('shop')
+  const world = useContext(WorldContext)
+  const { search } = useLocation()
+  const [mode, setMode] = useState(search==='?tab=owned' ? 'owned' : 'shop')
   const [detail, setDetail] = useState(null)
   const [notice, setNotice] = useState(null)
   const room = useRef(null)
@@ -116,6 +119,7 @@ export default function HomePage({ player }) {
   }
 
   function sleep() {
+    if (world) return world.act('rest','Nghỉ ngơi')
     const result = rest()
     if (result.error) return setNotice({ text: result.error })
     setNotice({ text: '+' + (result.farm.health - farm.health) + ' sức khỏe', sleeping: true })
@@ -123,11 +127,13 @@ export default function HomePage({ player }) {
 
   function openPanel(panel) {
     setMode(panel)
+    if (world && panel === 'edit') room.current.scrollIntoView({ block: 'start' })
     if (panel === 'owned' || (panel === 'shop' && mode !== 'edit')) catalog.current.scrollIntoView({ block: 'start' })
   }
 
   function showRoom() {
     setNotice(null)
+    if (world) return world.closePanel()
     room.current.scrollIntoView({ block: 'start' })
   }
 
@@ -147,7 +153,7 @@ export default function HomePage({ player }) {
       <strong className="room-level" key={home.level}>Cấp {home.level} · {levels[home.level - 1].name}</strong>
     </header>
     <section className="lotus-card room-card" aria-label="Phòng của bạn">
-      <RoomScene home={home} editing={mode === 'edit'} onInteract={interact} sleeping={notice?.sleeping} />
+      {(!world || mode === 'edit') && <RoomScene home={home} editing={mode === 'edit'} onInteract={interact} sleeping={notice?.sleeping} />}
       <div className="room-stats">
         <div><span>Nội thất đã mua</span><strong>{count} món</strong></div>
         <div><span>Tổng giá trị</span><strong>{yen(home.value)}</strong></div>
@@ -164,6 +170,7 @@ export default function HomePage({ player }) {
       <button type="button" aria-pressed={mode === 'edit'} onClick={() => openPanel(mode === 'edit' ? 'shop' : 'edit')}><Armchair size={17} /> {mode === 'edit' ? 'Xong' : 'Trang trí phòng'}</button>
       <button type="button" aria-pressed={mode === 'owned'} onClick={() => openPanel('owned')}><Boxes size={17} /> Tủ đồ ({home.owned.length})</button>
     </div>
+    {!power && <p>Hãy mở Tủ đồ để đặt lại đệm hoặc giường.</p>}
     <RoomRecovery />
     <div ref={catalog} className="room-catalog-wrap">
       <FurnitureShop key={mode} mode={mode} home={home} money={farm.money} onChange={arrange}
