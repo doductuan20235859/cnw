@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { beforeEach, test } from 'node:test'
-import { foods, harvest, roots, tools } from '../job/lotusRules.js'
-import { lessons, directions } from '../study/data/kana.js'
-import { applyDebtStress, afterHarvest, emergencyRest, getStressEffects, relax, restRelief, workStatus } from './stressRules.js'
+import { foods, harvest, roots, tools } from '../../../shared/features/job/lotusRules.js'
+import { lessons, directions } from '../../../shared/features/study/data/kana.js'
+import { applyDebtStress, afterHarvest, emergencyRest, getStressEffects, relax, restRelief, workStatus } from '../../../shared/features/stress/stressRules.js'
 
 // Provide an isolated in-memory browser save for Zustand. Never read a player's profile.
 let serialized = null
@@ -36,7 +36,7 @@ test('Mọi ngưỡng điều chỉnh tiền công, HP và tốc độ, giữ x�
       if (stress === 100) { assert.equal(result,start); continue }
       assert.equal(result.last.type, 5)
       assert.equal(result.last.quality, 'perfect')
-      assert.equal(result.last.reward, Math.round(670*10*1.5*pay))
+      assert.equal(result.last.reward, Math.round(488*10*1.5*pay))
       assert.equal(result.last.hp,tool.hp+hp)
     }
   }
@@ -46,7 +46,7 @@ test('Đào một lần chỉ trừ một lần, hiệu ứng đầu lượt, h�
   assert.equal(get().digLotus(-1),null)
   assert.equal(get().stressState.consecutiveWorkCount,0)
   const result = get().digLotus(50)
-  assert.equal(result.reward, Math.round(500*roots[result.type].factor*1.5*1.05))
+  assert.equal(result.reward, Math.round(420*roots[result.type].factor*1.5*1.05))
   assert.equal(get().stress,21)
   assert.equal(get().digLotus(50,20),null)
   assert.equal(get().digLotus(50).stressMultiplier,1)

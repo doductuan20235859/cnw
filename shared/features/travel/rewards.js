@@ -1,5 +1,5 @@
 import { available, destinations, getActivity, levels, percent, progress, shopGift, stamps } from './destinations.js'
-import { findStars, frameAt, panScore, ratePhoto } from './games.js'
+import { stars, findStars, frameAt, panScore, ratePhoto } from './games.js'
 
 export const awards = [
   ['Chuyến đi đầu tiên', 'Kết thúc chuyến đầu tiên', t => t.history.length > 0],
@@ -77,7 +77,19 @@ export function finishActivity(previous, farm, result, now) {
       } else note += ' · Giữ ảnh cũ có điểm cao hơn hoặc bằng'
       success = selected.stars > 0
       record(a.id, selected.stars)
+      if (a.id==='view') record('gold',selected.stars)
       if (a.id === 'peak' && selected.stars >= 2) collect('card')
+      break
+    }
+    case 'special': {
+      if (!Number.isInteger(result.score) || result.score<0 || result.score>100) return
+      trip.stars = stars(result.score)
+      record('special',result.score)
+      note = result.score+' điểm · '+trip.stars+' sao'
+      if (trip.stars===3 && !local.sticker) {
+        local.sticker = place.sticker
+        note += ' · Nhãn mới '+place.sticker
+      }
       break
     }
     case 'cook': {

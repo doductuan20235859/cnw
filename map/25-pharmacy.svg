@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 480 288" width="1440" height="864" shape-rendering="crispEdges">
+  <title>Hiệu thuốc khu phố Osaka</title>
+  <defs>
+    <pattern id="tile" width="40" height="24" patternUnits="userSpaceOnUse">
+      <path fill="#c5c6ac" d="M0 0h40v24H0z"/><path fill="#ebdfc1" d="M1 1h39v23H1z"/>
+      <path fill="none" stroke="#fff6dd" d="M2 23V2h37"/><path stroke="#dbd9b7" d="M11 17h3m16-9h5"/>
+    </pattern>
+    <pattern id="packs" width="48" height="18" patternUnits="userSpaceOnUse">
+      <path fill="#79634e" d="M0 0h48v18H0z"/><path fill="#ffefd3" d="M1 4h7v11H1zm8 0h7v11H9zm10-2h9v13h-9zm10 0h9v13h-9zm12 4h6v9h-6z"/>
+      <path stroke="#e17b57" stroke-width="3" d="M1 8h7m1 0h7"/><path stroke="#61a9ae" stroke-width="5" d="M19 8h9m1 0h9"/>
+      <path stroke="#d6b757" stroke-width="3" d="M41 10h6"/><path fill="#dfad70" d="M0 15h48v3H0z"/>
+    </pattern>
+    <g id="case">
+      <path fill="#543f36" d="M0 0h104v91H0z"/><path fill="#ae7752" d="M2 2h100v86H2z"/>
+      <path fill="url(#packs)" d="M4 2h96v70H4z"/><path fill="#dca66b" d="M4 74h47v12H4zm49 0h47v12H53z"/>
+      <path stroke="#80533c" stroke-width="2" d="M39 78h7m13 0h7"/>
+    </g>
+    <g id="cross"><path fill="#fdf6d8" d="M0 0h8v7h7v8H8v7H0v-7h-7V7h7z"/></g>
+    <g id="plant">
+      <path fill="#876552" d="M0 0h26v6h-2v15H3V6H0z"/><path fill="#cf8152" d="M2 2h22v3H2zm3 5h17v12H5z"/>
+      <path fill="none" stroke="#4a8044" stroke-width="3" d="M12 0v-25M12-2L0-16m13 9 11-14"/>
+      <path fill="#669747" d="M-5-22H5v5h4v7H0v-4h-5zm20 8v-8h4v-5h13v8h-6v5zM6-33h12v15H6z"/>
+      <path fill="#aec45b" d="M-3-21h6v4h-6zm11-10h8v5H8zm13 6h9v4h-9z"/>
+    </g>
+    <g id="isle">
+      <path fill="#97745e" d="M0 0h100v74H0z"/><path fill="#f3c484" d="M2 2h96v69H2z"/>
+      <path fill="url(#packs)" d="M5 8h90v54H5z"/><path fill="#407d72" d="M2 62h96v9H2z"/>
+      <path fill="#ffebc8" d="M8 64h15v4H8zm34 0h15v4H42zm33 0h15v4H75z"/>
+    </g>
+  </defs>
+  <path fill="#f8dfac" d="M0 0h480v288H0z"/>
+  <path fill="url(#tile)" d="M0 102h480v186H0z"/>
+  <path fill="#916c4b" d="M0 0h480v6H0zm0 96h480v14H0z"/>
+  <path fill="#24675e" d="M0 8h480v8H0zm121 0h238v40H121z"/>
+  <path fill="#439581" d="M124 10h232v34H124z"/>
+  <use xlink:href="#cross" x="145" y="16"/><use xlink:href="#cross" x="327" y="16"/>
+  <text x="240" y="34" text-anchor="middle" fill="#fffcdf" font-family="sans-serif" font-size="21" font-weight="bold" letter-spacing="4">さくら薬局</text>
+  <use xlink:href="#case" x="9" y="20"/><use xlink:href="#case" x="367" y="20"/>
+  <use xlink:href="#case" transform="translate(127 51) scale(.73 .65)"/><use xlink:href="#case" transform="translate(277 51) scale(.73 .65)"/>
+  <path fill="#b86c4c" d="M226 60h28v30h-28z"/><path fill="#492f31" d="M229 61h22v4h5v19h-32V65h5z"/>
+  <path fill="#ffc996" d="M228 71h24v13h-4v5h-16v-5h-4z"/>
+  <path fill="#3a3141" d="M232 74h3v4h-3zm13 0h3v4h-3zm-8 7h6v2h-6z"/>
+  <path fill="#ed846a" d="M229 78h4v2h-4zm18 0h4v2h-4z"/>
+  <path fill="#fafff0" d="M227 59h26v6h-26zm0 29h26v4h5v11h-36V92h5z"/>
+  <path fill="#348274" d="M236 88h8v13h-8z"/>
+  <path fill="#675045" d="M121 98h238v34H121z"/><path fill="#4b9181" d="M124 101h232v28H124z"/>
+  <path fill="#c88752" d="M119 97h242v9H119z"/><path fill="#ffd597" d="M119 97h242v5H119z"/>
+  <use xlink:href="#cross" transform="translate(237 109) scale(.8)"/>
+  <path fill="#424653" d="M179 82h24v13h-24zm7 13h10v3h-10z"/><path fill="#9ed5cb" d="M181 84h20v8h-20z"/>
+  <path fill="#ea955a" d="M275 89h9v9h-9zm12 0h9v9h-9z"/><path stroke="#fff2cf" stroke-width="3" d="M275 93h9m3 0h9"/>
+  <use xlink:href="#plant" x="82" y="129"/><use xlink:href="#plant" x="372" y="129"/>
+  <path fill="#47353c" opacity=".16" d="M16 184h104v75H16zm344 0h104v75H360zM122 132h236v6H122z"/>
+  <use xlink:href="#isle" x="18" y="180"/><use xlink:href="#isle" x="362" y="180"/>
+  <path fill="#438471" d="M191 257h98v31h-98z"/><path fill="#76b492" d="M194 260h92v24h-92z"/>
+  <text x="240" y="276" font-family="monospace" font-size="12" font-weight="bold" text-anchor="middle" fill="#f7f4d8">OSAKA</text>
+</svg>

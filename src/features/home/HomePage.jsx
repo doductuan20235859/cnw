@@ -1,16 +1,17 @@
-import { useEffect, useRef, useState } from 'react'
+import { WorldContext } from '../world/context.js'
+import { useContext, useEffect, useRef, useState } from 'react'
 import { Armchair, BedDouble, BookOpen, Boxes, HeartPulse, ShoppingBag, X } from 'lucide-react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useGameStore } from '../../stores/gameStore.js'
-import { avatars } from '../../data/characters.js'
-import { japanesePoints } from '../study/studyProgress.js'
-import { yen } from '../job/lotusRules.js'
-import { cooldown, furniture, levels, restPower } from './homeRules.js'
+import { avatars } from '../../../shared/data/characters.js'
+import { japanesePoints } from '../../../shared/features/study/studyProgress.js'
+import { yen } from '../../../shared/features/job/lotusRules.js'
+import { cooldown, furniture, levels, restPower } from '../../../shared/features/home/homeRules.js'
 import RoomScene from './RoomScene.jsx'
 import FurnitureShop from './FurnitureShop.jsx'
 import RoomRecovery, { Entertainment } from '../stress/RoomRecovery.jsx'
-import { stressConfig } from '../stress/stressConfig.js'
-import { restRelief } from '../stress/stressRules.js'
+import { stressConfig } from '../../../shared/features/stress/stressConfig.js'
+import { restRelief } from '../../../shared/features/stress/stressRules.js'
 import './home.css'
 
 function RestButton({ lastRest, power, health, onRest }) {
@@ -37,7 +38,7 @@ const scenes = [
   { name: 'Phố Nhật Bản', image: '/assets/japanese-city.png' },
 ]
 
-function RoomDialog({ item, home, player, farm, editing, onChange, onClose }) {
+export function RoomDialog({ item, home, player, farm, editing, onChange, onClose }) {
   const dialog = useRef(null)
   const [channel, setChannel] = useState(0)
   const study = useGameStore((state) => state.study)
@@ -90,7 +91,9 @@ export default function HomePage({ player }) {
   const rest = useGameStore((state) => state.restAtHome)
   const toggleLight = useGameStore((state) => state.toggleRoomLight)
   const navigate = useNavigate()
-  const [mode, setMode] = useState('shop')
+  const world = useContext(WorldContext)
+  const { search } = useLocation()
+  const [mode, setMode] = useState(search==='?tab=owned' ? 'owned' : 'shop')
   const [detail, setDetail] = useState(null)
   const [notice, setNotice] = useState(null)
   const room = useRef(null)
@@ -105,8 +108,8 @@ export default function HomePage({ player }) {
     return () => clearTimeout(timer)
   }, [notice])
 
-  function arrange(item, action) {
-    const result = change(item.id, action)
+  async function arrange(item, action) {
+    const result = await change(item.id, action)
     setDetail(null)
     if (result.error) return setNotice({ text: result.error })
     const placed = action === 'store' ? 'Đã cất ' : 'Đã đặt '
@@ -115,19 +118,23 @@ export default function HomePage({ player }) {
     setNotice({ text: placed + item.name.toLowerCase() + payment, upgraded, item })
   }
 
-  function sleep() {
-    const result = rest()
+  async function sleep() {
+    if (world) return world.act('rest','Nghỉ ngơi')
+    const result = await rest()
+    if (!result) return
     if (result.error) return setNotice({ text: result.error })
     setNotice({ text: '+' + (result.farm.health - farm.health) + ' sức khỏe', sleeping: true })
   }
 
   function openPanel(panel) {
     setMode(panel)
+    if (world && panel === 'edit') room.current.scrollIntoView({ block: 'start' })
     if (panel === 'owned' || (panel === 'shop' && mode !== 'edit')) catalog.current.scrollIntoView({ block: 'start' })
   }
 
   function showRoom() {
     setNotice(null)
+    if (world) return world.closePanel()
     room.current.scrollIntoView({ block: 'start' })
   }
 
@@ -147,7 +154,7 @@ export default function HomePage({ player }) {
       <strong className="room-level" key={home.level}>Cấp {home.level} · {levels[home.level - 1].name}</strong>
     </header>
     <section className="lotus-card room-card" aria-label="Phòng của bạn">
-      <RoomScene home={home} editing={mode === 'edit'} onInteract={interact} sleeping={notice?.sleeping} />
+      {(!world || mode === 'edit') && <RoomScene home={home} editing={mode === 'edit'} onInteract={interact} sleeping={notice?.sleeping} />}
       <div className="room-stats">
         <div><span>Nội thất đã mua</span><strong>{count} món</strong></div>
         <div><span>Tổng giá trị</span><strong>{yen(home.value)}</strong></div>
@@ -164,6 +171,7 @@ export default function HomePage({ player }) {
       <button type="button" aria-pressed={mode === 'edit'} onClick={() => openPanel(mode === 'edit' ? 'shop' : 'edit')}><Armchair size={17} /> {mode === 'edit' ? 'Xong' : 'Trang trí phòng'}</button>
       <button type="button" aria-pressed={mode === 'owned'} onClick={() => openPanel('owned')}><Boxes size={17} /> Tủ đồ ({home.owned.length})</button>
     </div>
+    {!power && <p>Hãy mở Tủ đồ để đặt lại đệm hoặc giường.</p>}
     <RoomRecovery />
     <div ref={catalog} className="room-catalog-wrap">
       <FurnitureShop key={mode} mode={mode} home={home} money={farm.money} onChange={arrange}

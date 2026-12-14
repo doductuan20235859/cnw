@@ -1,76 +1,53 @@
 # XKLĐ Simulator · Hành trình đổi đời
 
-Game mô phỏng theo lượt về cuộc sống của một người lao động Việt Nam tại Osaka. Chiến dịch demo kéo dài 12 tuần và dùng dữ liệu hư cấu trong game.
+Game mô phỏng cuộc sống tại Nhật Bản với 5 nghề, 8 tuyến du lịch, học Kana, quản lý phòng trọ và ngân hàng. Chế độ Thử thách có hạn trả nợ ở tuần 50. Xem [luật chơi](mota.md).
 
-## Chạy dự án
+## Chạy fullstack
 
-```sh
-npm ci
-npm run dev
-npm run lint
-npm run build
-```
+Dùng Node.js 24 và chạy `npm ci` tại thư mục gốc. Mở hai terminal.
 
-Vite mặc định phục vụ dự án tại `http://localhost:5173/`. Chọn **Bắt đầu hành trình**, điền tên nhân vật, chọn mục tiêu, xác nhận Nhật Bản rồi chọn nghề. Vào **Menu → Bản lưu** để mở hoặc xóa bản lưu sau khi xác nhận.
+1. **Backend** – Chạy `npm run server:local` để khởi động MongoDB cục bộ cùng Express. Lần đầu cần mạng và dung lượng để tải MongoDB. Dữ liệu WiredTiger nằm trong `.mongo-local/` và được giữ khi khởi động lại. Chế độ này bỏ qua `MONGODB_URI`.
+2. **Frontend** – Chạy `npm run dev`, mở [trang chủ](http://localhost:5173/) và chọn **Đăng nhập · Lưu online → Đăng ký**. Mật khẩu tối thiểu 12 ký tự. Tạo nhân vật, chơi một ca rồi tải lại trang để kiểm tra bản lưu.
 
-### Chạy API và MongoDB
+Nếu đã có MongoDB Community hoặc Atlas, thay bước 1 bằng `npm run server`. Sao chép `.env.example` thành `.env` và đặt `MONGODB_URI` cho môi trường riêng. Mặc định là `mongodb://127.0.0.1:27017/xkld_simulator`. Không commit thông tin đăng nhập. Cổng Express mặc định là 3001, cấu hình bằng `API_PORT`. Vite chuyển tiếp `/api` khi chạy dev hoặc preview. Khi triển khai production cần chuyển tiếp cùng đường dẫn qua HTTPS và đặt `NODE_ENV=production`.
 
-Cài MongoDB Community Server và khởi động dịch vụ MongoDB. Cấu hình mặc định dùng `mongodb://127.0.0.1:27017/xkld_simulator`. Nếu cần đổi địa chỉ hoặc cổng API, sao chép `.env.example` thành `.env` rồi chỉnh giá trị. Chạy các lệnh sau trong hai terminal.
+## Phân chia mã nguồn
 
-```sh
-npm run server
-```
-
-```sh
-npm run dev
-```
-
-Kiểm tra API tại `http://127.0.0.1:3001/api/health`. Vite chuyển tiếp `/api` đến cổng API. Trong game, vào **Menu → Đăng nhập** để đăng ký hoặc mở tài khoản. Mỗi tài khoản có một bản lưu. Phiên chơi khách vẫn dùng bản lưu cục bộ riêng và có thể tiếp tục sau khi đăng xuất.
-
-## Kiến trúc
-
-| Đường dẫn | Trách nhiệm |
+| Thành phần | Trách nhiệm |
 | --- | --- |
-| `src/App.jsx` | Khai báo route bằng React Router. Route nhóm `/game` dùng chung một layout. |
-| `src/layouts/` | `SiteLayout` cho trang bên ngoài game. `GameLayout` giữ header, nhân vật, điều hướng và nhật ký khi nội dung `Outlet` thay đổi. |
-| `src/pages/` | Trang chủ, menu, các bước thiết lập nhân vật, dashboard, hướng dẫn, hồ sơ, bản lưu, cài đặt, tổng kết và trang 404. |
-| `src/features/` | Module công việc, tài chính, học tập, xã hội, cửa hàng, sinh hoạt và sự kiện. Module tài chính tải theo route và dùng Recharts. |
-| `src/components/ui/` | Button, Card, Modal và StatBar. |
-| `src/components/game/` | Thành phần dùng chung như nhân vật, thanh trạng thái, điều hướng, nhật ký và thẻ hành động. |
-| `src/stores/gameStore.js` | Zustand giữ trạng thái game, hồ sơ và dữ liệu tạo nhân vật. Middleware lưu bản demo vào `localStorage` với khóa `xkld-simulator-demo`. |
-| `src/engine/` | Hàm JavaScript xử lý kiểm tra hành động, chỉ số, giao dịch, sự kiện và tiến trình tuần. Có thể chạy các hàm này độc lập với React. |
-| `src/data/` | Cấu hình chiến dịch, mục tiêu, nghề, quốc gia, nhân vật, hành động, sự kiện và địa điểm. |
-| `src/services/api.js` | Client Axios cho đăng ký, đăng nhập, bản lưu và hành động trong game. |
-| `server/` | API Express, xác thực phiên, mô hình Mongoose và xử lý bản lưu. |
-| `src/styles/` | CSS toàn cục, màu sắc dùng chung và bố cục thích ứng. |
-| `src/utils/` | Định dạng số tiền JPY. |
-| `public/assets/` | Bản sao các ảnh đang dùng. Bộ tài nguyên gốc nằm trong `library/`. |
+| `src/` | React, Vite, giao diện, hoạt cảnh và điều hướng. Điểm vào hiện tại là `main.jsx` → `pages/LotusPreview.jsx`. |
+| `src/services/api.js`, `src/stores/journeyClient.js` | Gọi API bằng Axios, xếp hàng lệnh và cập nhật Zustand theo dữ liệu máy chủ trả về. |
+| `server/` | Express, xác thực cookie, kiểm tra quyền sở hữu và phiên bản, ghi MongoDB qua Mongoose. |
+| `shared/lotus.js`, `shared/features/` | Luật game thuần JavaScript dùng trên máy chủ và khi chơi khách. `shared/engine/` và `shared/data/` chứa engine và cấu hình chiến dịch cũ. |
 
-## Cách phát triển module
+## Dữ liệu và API
 
-1. Mở rộng module hiện có hoặc thêm thư mục `src/features/<ten-module>/` và khai báo route con trong `App.jsx`. Nếu module cần nút điều hướng, thêm cấu hình trong `data/locations.js`.
-2. Đọc dữ liệu chung bằng selector, ví dụ `useGameStore((state) => state.game.finance)`. Giữ dữ liệu tạm của biểu mẫu trong component.
-3. Định nghĩa hành động theo ID trong `data/actions.js`. Đọc lý do vô hiệu hóa qua `actionError(game, id)` và gọi `executeAction(id)` qua store khi người chơi xác nhận. Sửa tiền, AP, chỉ số hoặc thời gian trong engine để mọi module áp dụng cùng luật.
-4. Dùng component và biến CSS chung. Khi thêm ảnh, đưa tệp đã chọn vào `public/assets/` rồi tham chiếu bằng URL `/assets/...`.
-5. Kiểm tra route, chuyển đổi module, trường hợp thiếu tài nguyên, tải lại trang và `npm run build`.
+Tài khoản có nhiều hành trình. Mỗi document trong `journeys` lưu `userId`, `player`, `revision`, thời điểm cập nhật và trạng thái game gồm tuần, ca đang làm, tiền, HP, Stress, tiến độ học, phòng ở, giao dịch ngân hàng, chuyến đi, kỷ lục và kết cục. Trang chủ cho phép đổi ô. Đăng nhập lại mở ô cập nhật gần nhất. Tài khoản và phiên nằm trong `users` và `sessions`. API cũ `/api/save` dùng collection `gamesaves` độc lập.
 
-## Phạm vi bản hiện tại
+Chế độ khách vẫn lưu trong trình duyệt, kể cả bản lưu có từ trước. Đăng nhập không tự tải dữ liệu khách lên tài khoản. Đăng xuất khôi phục bản khách. Nếu kết nối bị gián đoạn lúc chơi online, tải lại để lấy trạng thái đã ghi thành công.
 
-- Một chiến dịch 12 tuần tại Osaka, ba nghề và ba mục tiêu cá nhân.
-- Sáu thẻ địa điểm, bảy màn hình nghiệp vụ, hai vật phẩm và 15 sự kiện mẫu. Bốn sự kiện cốt truyện xuất hiện ở các tuần 2, 5, 8 và 11.
-- Chế độ khách có hồ sơ và một bản lưu trong trình duyệt. Tài khoản đăng nhập dùng một bản lưu trong MongoDB.
-- Các hạng mục tiếp theo gồm hiệu chỉnh cân bằng, nhiều bản lưu theo tài khoản, thành tựu, thăng tiến nghề và chiến dịch 156 tuần.
-
-## API bản lưu
-
-| Endpoint | Công dụng |
+| Endpoint | Chức năng |
 | --- | --- |
-| `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout` | Tạo tài khoản, đăng nhập và đăng xuất. |
-| `GET /api/auth/session` | Lấy tài khoản của phiên hiện tại. |
-| `GET /api/save`, `PUT /api/save`, `DELETE /api/save` | Đọc, tạo hoặc thay thế, và xóa bản lưu của tài khoản. |
-| `POST /api/save/command` | Thực hiện hành động, tổng kết tuần hoặc xử lý sự kiện. |
+| `GET /api/health` | Kiểm tra kết nối MongoDB |
+| `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/session` | Đăng ký, đăng nhập, đăng xuất và lấy phiên |
+| `GET /api/journeys`, `GET /api/journeys/:id` | Danh sách ô và chi tiết một ô của tài khoản hiện tại |
+| `POST /api/journeys` | Tạo hành trình với `player` và `challenge` |
+| `PUT /api/journeys/:id/player`, `POST /api/journeys/:id/select` | Sửa nhân vật hoặc chuyển ô, cần `revision` |
+| `POST /api/journeys/:id/commands` | Gửi `command`, `args` và `revision`, nhận bản lưu sau hành động và kết quả |
 
-Server dùng lại `src/engine/` để tính kết quả. Các thao tác thay đổi bản lưu gửi cả `saveId` và `revision`. Nếu yêu cầu đã cũ, API trả `409` và giao diện tải lại trạng thái mới nhất. Các collection gồm `users`, `sessions` và `gamesaves`.
+Ví dụ, khi đào với lực 50 ngay đầu hành trình, frontend gửi JSON sau kèm cookie phiên và header `X-XKLD-Client: web`.
+
+```json
+{"revision":1,"command":"digLotus","args":[50,20,false,false,0]}
+```
+
+Máy chủ chọn loại củ, tính tiền công, HP, Stress và cập nhật lịch sử trong cùng lần ghi. Nếu hai tab dùng cùng phiên bản, chỉ một yêu cầu được ghi, yêu cầu còn lại nhận HTTP 409. Các trò du lịch và nhận dạng chữ viết chạy trên trình duyệt. Máy chủ kiểm tra dữ liệu kết quả và áp dụng phần thưởng, chưa xác minh lại từng thao tác trong minigame.
+
+## Kiểm thử
+
+- `npm test` chạy kiểm thử luật chơi, bản lưu khách và hoạt cảnh.
+- `npm run test:api` khởi động MongoDB tạm riêng và kiểm tra tài khoản, phân quyền, ghi đồng thời, nhiều ô lưu, đăng nhập lại và kết nối từ Zustand qua Axios. Lần đầu cần tải MongoDB nếu chưa có trong cache.
+- `npm run lint` và `npm run build` kiểm tra mã và tạo bản frontend trong `dist/`.
 
 ## Tài nguyên
 

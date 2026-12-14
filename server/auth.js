@@ -36,7 +36,7 @@ function tokenFrom(req) {
   return typeof token === 'string' && /^[a-f0-9]{64}$/.test(token) ? token : null
 }
 
-async function accountFrom(req) {
+export async function accountFrom(req) {
   const token = tokenFrom(req)
   if (!token) return null
   const session = await Session.findOne({ digest: digest(token), expiresAt: { $gt: new Date() } }).lean()

@@ -1,11 +1,14 @@
+import { useGameStore } from '../../stores/gameStore.js'
+import { reserve, target } from '../../../shared/features/journey/rules.js'
 import { useState } from 'react'
 import { ArrowUp, Check, Coins } from 'lucide-react'
-import { yen } from '../job/lotusRules.js'
-import { byId, categories, furniture } from './homeRules.js'
+import { yen } from '../../../shared/features/job/lotusRules.js'
+import { byId, categories, furniture } from '../../../shared/features/home/homeRules.js'
 import { TravelCabinet } from '../travel/Decoration.jsx'
-import { stressConfig } from '../stress/stressConfig.js'
+import { stressConfig } from '../../../shared/features/stress/stressConfig.js'
 
 export default function FurnitureShop({ home, money, mode, onChange, onRoom }) {
+  const s = useGameStore()
   const [category, setCategory] = useState('all')
   const [ownership, setOwnership] = useState('all')
   const [price, setPrice] = useState('all')
@@ -71,6 +74,7 @@ export default function FurnitureShop({ home, money, mode, onChange, onRoom }) {
           {stressConfig.rest[item.id] && <small>−{stressConfig.rest[item.id]} Stress khi nghỉ</small>}
           {stressConfig.entertainment[item.id] && <small>{stressConfig.entertainment[item.id].label} · −{stressConfig.entertainment[item.id].recovery} Stress</small>}
           {current && !active && <small>Thay {current.name.toLowerCase()}</small>}
+          {!owned && s.run.challenge && <small>Sau trọ {yen(money-item.price-reserve(s))} · Còn sau kế hoạch nợ {yen(money-item.price-reserve(s)-target(s))}</small>}
           <strong>{item.price ? yen(item.price) : 'Mặc định'}</strong>
           <button type="button" className={active ? '' : 'room-primary'} disabled={!owned && shortfall > 0}
             onClick={() => onChange(item, action)}>

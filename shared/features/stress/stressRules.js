@@ -1,3 +1,4 @@
+import { hasNewHouse, hasRepairs } from '../bank/bankRules.js'
 import { stressConfig as config } from './stressConfig.js'
 
 const clamp = value => Math.max(config.min, Math.min(config.max, value))
@@ -67,11 +68,13 @@ export function applyDebtStress(bank) {
   return config.debtPressure.find(([min]) => ratio > min)?.[1] ?? 0
 }
 
-export function afterHarvest(state, result) {
+export function afterHarvest(state, result, adjustment = 0, bonus = false) {
   const count = state.stressState.consecutiveWorkCount + 1
   const debtCount = (state.stressState.workCountForDebtPressure + 1) % config.debtInterval
   const base = config.work.find(([max]) => count <= max)[1]
-  const effects = [[base, 'Lượt đào thứ ' + count]]
+  const effects = [[base, 'Ca thứ ' + count]]
+  if (adjustment) effects.push([adjustment, 'Tính chất ca'])
+  if (bonus) effects.push([-3, 'Thưởng đa nghề'])
   if (result.quality === 'broken') effects.push([config.broken, 'Củ sen gãy'])
   if (state.farm.health < config.lowHealth) effects.push([config.lowHealthCost, 'Sức khỏe thấp'])
   if (!debtCount) effects.push([applyDebtStress(state.bank), 'Áp lực khoản nợ'])
@@ -112,6 +115,8 @@ export const remaining = (last, duration, now) => last == null ? 0 : Math.max(0,
 export function familyDialogue({ stress, bank, farm, travel }) {
   if (stress >= 61) return ['Dạo này con hơi áp lực, con muốn nghe giọng bố mẹ.', 'Con đừng cố gắng làm việc quá sức. Bố mẹ ở nhà vẫn ổn, con nhớ giữ gìn sức khỏe nhé.']
   if (farm.health < config.lowHealth) return ['Hôm nay con mệt nên về phòng sớm.', 'Ăn một bữa ngon rồi ngủ sớm nhé. Công việc để mai cũng được.']
+  if (hasNewHouse(bank?.sent)) return ['Ở nhà mới, bố mẹ quen chưa ạ?', 'Quen rồi con. Phòng con ở trên gác, mở cửa sổ là nhìn ra cánh đồng.']
+  if (hasRepairs(bank?.sent)) return ['Mái nhà mới qua trận mưa đầu tiên có ổn không mẹ?', 'Khô ráo rồi con ạ. Bố cất hết chậu hứng nước đi rồi, tối qua cả nhà ngủ ngon lắm.']
   if (bank?.sent) return ['Bố mẹ nhận được tiền con gửi chưa ạ?', 'Nhà mình nhận rồi con ạ. Con nhớ dành tiền cho bản thân nữa nhé.']
   if (bank?.debt === 0) return ['Nhà mình đã trả hết nợ rồi bố mẹ ạ!', 'Con đã vất vả nhiều rồi. Cả nhà rất tự hào về con.']
   if (travel.history.length) return ['Hôm nay con xem lại ảnh chuyến đi, con nhớ nhà quá.', 'Khi nào rảnh gửi thêm ảnh cho cả nhà xem nhé!']
@@ -132,7 +137,7 @@ export function relax(state, id, now) {
 
 export function emergencyRest(state, tool, now, complete) {
   const { locked, canWork } = workStatus(state, tool)
-  if (canWork) return
+  if (canWork && !(state.run?.challenge && state.farm.health < 20)) return
   const { emergencyUntil } = state.stressState
   if (!complete) {
     if (emergencyUntil != null) return
@@ -155,7 +160,7 @@ export function afterTravel(state, next, place) {
   if (!trip || trip.id !== previous.id || trip.relief || trip.fare !== place.fare) return {}
   const eligible = trip.completed.some(id => place.activities.some(a => a.id === id && a.kind !== 'shop'))
   const bonus = eligible && trip.badges.includes(place.title) ? config.exploredBonus : 0
-  const patch = eligible ? decreaseStress(state, config.travel[place.id] + bonus, 'Du lịch ' + place.name, resetWorkStreak()) : {}
+  const patch = eligible ? decreaseStress(state, config.travel[place.id] + bonus + (trip.stars ?? 0) * 2, 'Du lịch ' + place.name, resetWorkStreak()) : {}
   const after = patch.stress ?? state.stress
   const relief = { before: trip.stressAtDeparture ?? state.stress, recovered: state.stress - after, after, bonus, eligible }
   return { ...patch, travel: { ...next, history: [{ ...trip, relief }, ...history] } }

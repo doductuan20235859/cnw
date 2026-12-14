@@ -1,7 +1,7 @@
 import { foodHealth } from '../home/homeRules.js'
 import { stressConfig } from '../stress/stressConfig.js'
 
-export const fieldRules = { sweepMs: 1100, basePay: 500, payPerPoint: 10 }
+export const fieldRules = { sweepMs: 1100, basePay: 420, payPerPoint: 4 }
 
 export const roots = [
   { name: 'Củ sen nhỏ', image: 'small.png', rarity: 'Common', chance: 25, factor: 0.6 },
@@ -11,6 +11,10 @@ export const roots = [
   { name: 'Củ sen vàng', image: 'gold.png', rarity: 'Epic', chance: 2, factor: 5 },
   { name: 'Củ sen huyền thoại', image: 'legendary.png', rarity: 'Legendary', chance: 1, factor: 10 },
 ]
+
+// Expected payout at normal quality, rounding each possible harvest to whole yen.
+export const averageHarvest = pay => roots.reduce((sum, root) =>
+  sum + root.chance * Math.round(pay * root.factor), 0) / 100
 
 export const tools = [
   { name: 'Đào bằng tay', price: 0, hp: 8, radius: 5 },

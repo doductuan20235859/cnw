@@ -1,18 +1,13 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import * as engine from '../engine/gameEngine.js'
+import * as engine from '../../shared/engine/gameEngine.js'
 import * as api from '../services/api.js'
-import { defaultCharacter } from '../data/characters.js'
-import { gradeLesson, initialStudy, japanesePoints, recordAttempt } from '../features/study/studyProgress.js'
-import { initialFarm, harvest, equip, buyFood, foods, roots, tools } from '../features/job/lotusRules.js'
-import { byId, changeFurniture, initialHome, restAtHome } from '../features/home/homeRules.js'
-import { createBank, makePayment, recordTransaction } from '../features/bank/bankRules.js'
-import { initialTravel, travelCommand } from '../features/travel/travelRules.js'
-import { destinations } from '../features/travel/destinations.js'
-import {
-  afterHarvest, afterLesson, afterPayment, afterRest, afterTravel, decreaseStress,
-  emergencyRest, familyDialogue, relax, restoreStress, workStatus,
-} from '../features/stress/stressRules.js'
+import { defaultCharacter } from '../../shared/data/characters.js'
+import { initialLotus } from '../../shared/lotus.js'
+import { fresh } from '../../shared/features/journey/rules.js'
+import { restoreStress } from '../../shared/features/stress/stressRules.js'
+import { createBank } from '../../shared/features/bank/bankRules.js'
+import { journeyClient, persistedGuest } from './journeyClient.js'
 
 const saveState = (save) => ({
   game: save?.game ?? null,
@@ -63,108 +58,31 @@ export const useGameStore = create(persist((set, get) => {
     return true
   }
 
-  function applyWalletChange(change, type, description) {
-    const { farm, bank } = get()
-    if (change.error || (change.farm === farm && !change.home)) return
-    if (change.farm && change.farm.money !== farm.money) {
-      const ledger = recordTransaction(bank ?? createBank(farm), farm.money, change.farm.money, type, description)
-      set({ ...change, bank: ledger })
-    } else {
-      set(change)
-    }
-  }
-
   return {
     game: null,
-    study: initialStudy,
-    farm: initialFarm,
-    ...restoreStress(),
-    stressNotice: null,
-    clearStressNotice: () => set({ stressNotice: null }),
-    home: initialHome,
+    ...initialLotus(),
     bank: null,
-    travel: initialTravel,
-    travelAction: (command) => {
-      const state = get()
-      const result = travelCommand(state, command)
-      if (!result) return false
-      const { description, ...change } = result
-      if (change.travel) Object.assign(change, afterTravel(state, change.travel, destinations[state.travel.active?.place]))
-      if (description) applyWalletChange(change, 'travel', description)
-      else set(change)
-      return true
-    },
+    archives: [],
+    clearStressNotice: () => set({ stressNotice: null }),
     initializeBank: () => {
       const { bank, farm } = get()
       if (!bank) set({ bank: createBank(farm) })
     },
-    confirmPayment: ({ type, amount, revision, balance }) => {
-      const { bank, farm } = get()
-      if (!bank || revision !== bank.transactions.length || balance !== farm.money) {
-        return { error: 'Số dư đã thay đổi. Hãy kiểm tra lại giao dịch.' }
-      }
-      const result = makePayment(bank, farm, type, amount)
-      if (result.error) return result
-      const relief = afterPayment(get(), result.bank, type)
-      set({ bank: result.bank, farm: result.farm, ...relief })
-      return { ...result.receipt, stressRelief: -(relief.stressNotice?.delta ?? 0) }
-    },
-    changeFurniture: (id, action) => {
-      const { home, farm } = get()
-      const result = changeFurniture(home, farm, id, action)
-      applyWalletChange(result, 'furniture', byId[id]?.name)
-      return result
-    },
-    restAtHome: () => {
-      const state = get()
-      const result = restAtHome(state.home, state.farm, Date.now(), state.stress)
-      if (!result.error) set({ ...result, ...afterRest(state) })
-      return result
-    },
-    relaxAtHome: (id) => {
-      const state = get()
-      const change = relax(state, id, Date.now())
-      if (!change) return
-      set(change)
-      return { recovered: state.stress - change.stress, dialogue: id === 'call' ? familyDialogue(state) : null }
-    },
-    emergencyRest: (complete = false) => {
-      const state = get()
-      const change = emergencyRest(state, tools[state.farm.equipped], Date.now(), complete)
-      if (!change) return false
-      set(change)
-      return true
-    },
-    toggleRoomLight: (id) => {
-      const { home } = get()
-      if (!Object.hasOwn(home.lights, id) || home.equipped[id] !== id) return
-      set({ home: { ...home, lights: { ...home.lights, [id]: !home.lights[id] } } })
-    },
-    digLotus: (force, startingStress) => {
-      const state = get()
-      const status = workStatus(state, tools[state.farm.equipped])
-      if (!status.canWork || (startingStress != null && startingStress !== state.stress)) return null
-      const farm = harvest(state.farm, force, japanesePoints(state.study), Math.random, status)
-      if (farm === state.farm) return null
-      applyWalletChange({ farm, ...afterHarvest(state, farm.last) }, 'work', roots[farm.last.type].name)
-      return farm.last
-    },
-    equipLotusTool: (id) => applyWalletChange({ farm: equip(get().farm, id) }, 'tool', tools[id]?.name),
-    buyLotusFood: (id) => {
-      const state = get()
-      const farm = buyFood(state.farm, id, state.home, state.stress)
-      if (farm === state.farm) return
-      const food = foods[id]
-      const relief = decreaseStress(state, food.stressRecovery ?? 0, food.name)
-      applyWalletChange({ farm, ...relief }, 'food', food.name)
-      return { gained: farm.health - state.farm.health, recovered: state.stress - relief.stress }
-    },
-    openKanaLesson: (lessonId) => set(({ study }) => ({ study: { ...study, recent: lessonId } })),
-    recordKanaAnswer: (id, correct) => set(({ study }) => ({ study: recordAttempt(study, id, correct) })),
-    rememberKana: (id, remembered) => set(({ study }) => ({ study: { ...study, remembered: { ...study.remembered, [id]: remembered } } })),
-    submitKanaExam: (lessonId, answers, mode) => set((state) => {
-      const study = gradeLesson(state.study, lessonId, answers, mode)
-      return { study, ...afterLesson(state, study, lessonId) }
+    ...journeyClient(set, get, {
+      newRun: (challenge, player) => {
+        const s = get()
+        const { farm, bank, study, travel, home, stress, stressState, run } = s
+        const archives = player ? [...s.archives, { player, farm, bank, study, travel, home, stress, stressState, run }] : s.archives
+        set({ ...initialLotus(), archives, run: fresh(challenge) })
+      },
+      resumeRun: (index, player) => {
+        const s = get()
+        const { farm, bank, study, travel, home, stress, stressState, run } = s
+        const { player: restored, ...slot } = s.archives[index]
+        const archives = s.archives.map((item,i)=>i===index ? { player, farm, bank, study, travel, home, stress, stressState, run } : item)
+        set({ ...slot, archives, stressNotice: null })
+        return restored
+      },
     }),
     draft: { ...defaultCharacter },
     profile: null,
@@ -230,9 +148,8 @@ export const useGameStore = create(persist((set, get) => {
 }, {
   name: 'xkld-simulator-demo',
   version: 1,
-  merge: (saved, current) => ({ ...current, ...saved, ...restoreStress(saved) }),
-  partialize: ({ account, game, guestGame, draft, profile, study, farm, home, bank, travel, stress, stressState }) => ({
-    game: account ? guestGame : game, draft, profile, study, farm, home, bank, travel, stress, stressState,
+  merge: (saved, current) => ({ ...current, ...saved, run: saved?.run ?? fresh(), archives:saved?.archives ?? [], ...restoreStress(saved) }),
+  partialize: s => ({
+    ...persistedGuest(s), game:s.account ? s.guestGame : s.game, draft:s.draft, profile:s.profile,
   }),
 }))
-

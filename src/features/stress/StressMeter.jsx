@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Brain, Info } from 'lucide-react'
 import { useGameStore } from '../../stores/gameStore.js'
-import { formatFactor, getStressEffects } from './stressRules.js'
-import { stressConfig } from './stressConfig.js'
+import { formatFactor, getStressEffects } from '../../../shared/features/stress/stressRules.js'
+import { stressConfig } from '../../../shared/features/stress/stressConfig.js'
 import './stress.css'
 
 export function StressMeter() {
@@ -21,10 +21,10 @@ export function StressMeter() {
     </button>
     <div id="stress-tip" role="tooltip">
       <b>{stress}/100 · {isOverloaded ? 'Quá tải' : level.name}</b>
-      {isOverloaded ? <span>Tạm khóa đào đến khi Stress dưới {stressConfig.unlockBelow}.</span> :
+      {isOverloaded ? <span>Tạm khóa lao động đến khi Stress dưới {stressConfig.unlockBelow}.</span> :
         <span>Tiền công {formatFactor(level.pay)} · Tốc độ căn lực {formatFactor(level.speed)} · Tốn thêm {level.extraHp} HP/lượt</span>}
-      <span>Từ lần nghỉ gần nhất · {consecutiveWorkCount} lượt đào, {consecutiveStudyCount} bài học mới.</span>
-      {!!debt && <span>Còn {stressConfig.debtInterval - workCountForDebtPressure} lượt đào đến kỳ tính áp lực nợ.</span>}
+      <span>Từ lần nghỉ gần nhất · {consecutiveWorkCount} ca làm,  {consecutiveStudyCount} bài học mới.</span>
+      {!!debt && <span>Còn {stressConfig.debtInterval - workCountForDebtPressure} ca đến kỳ tính áp lực nợ.</span>}
       <span>Nghỉ ở phòng trọ, gọi về nhà hoặc ăn món giảm Stress để thư giãn.</span>
     </div>
   </div>

@@ -3,7 +3,7 @@ import { Navigate } from 'react-router-dom'
 import SetupSteps from '../components/game/SetupSteps.jsx'
 import Button from '../components/ui/Button.jsx'
 import Card from '../components/ui/Card.jsx'
-import { japan } from '../data/countries.js'
+import { japan } from '../../shared/data/countries.js'
 import { useGameStore } from '../stores/gameStore.js'
 
 export default function SelectCountry() {

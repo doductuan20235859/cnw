@@ -6,6 +6,7 @@ export const bankConfig = {
 }
 
 export const transactionTypes = {
+  clothes: 'Thời trang', life: 'Sinh hoạt', rent: 'Tiền trọ', multi: 'Thưởng đa nghề',
   work: 'Tiền công', food: 'Thực phẩm', tool: 'Dụng cụ', furniture: 'Nội thất',
   debt: 'Trả nợ', family: 'Gửi về gia đình', travel: 'Du lịch', bonus: 'Tiền thưởng',
 }
@@ -28,6 +29,10 @@ export const stages = [
   { amount: 1000000, title: 'Ngôi nhà mới', detail: 'Căn nhà hai tầng đã hoàn thành.', message: 'newHouse' },
   { amount: 2000000, title: 'Hành trình đổi đời', detail: 'Gia đình đã có cuộc sống ổn định lâu dài.' },
 ]
+
+export const repairStage = stages.findIndex(stage=>stage.message==='repairs')
+export const hasRepairs = sent => sent>=stages[repairStage].amount
+export const hasNewHouse = sent => sent>=stages.find(stage=>stage.message==='newHouse').amount
 
 export const letters = {
   welcome: 'Mới sang Nhật chắc còn nhiều khó khăn. Con cố gắng giữ gìn sức khỏe nhé, đừng quá lo lắng về khoản nợ.',

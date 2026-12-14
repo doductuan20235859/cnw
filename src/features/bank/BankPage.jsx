@@ -1,9 +1,10 @@
+import FamilyLetter from './FamilyLetter.jsx'
 import { useState } from 'react'
 import { ArrowRight, Award, Check, CircleDollarSign, House, LayoutDashboard, LockKeyhole, Mail, ReceiptText, Trophy } from 'lucide-react'
 import { useGameStore } from '../../stores/gameStore.js'
-import { tools, yen } from '../job/lotusRules.js'
-import { japanesePoints } from '../study/studyProgress.js'
-import { completionMessage, debtMilestones, familyStage, journeyComplete, letters, lockedMessage, stages } from './bankRules.js'
+import { tools, yen } from '../../../shared/features/job/lotusRules.js'
+import { japanesePoints } from '../../../shared/features/study/studyProgress.js'
+import { completionMessage, debtMilestones, familyStage, journeyComplete, letters, lockedMessage, stages } from '../../../shared/features/bank/bankRules.js'
 import BankHistory, { BankStats } from './BankHistory.jsx'
 import PaymentForm, { BankDialog } from './PaymentForm.jsx'
 import './bank.css'
@@ -92,6 +93,7 @@ function Receipt({ receipt, bank, farm, home, onClose, onFamily }) {
     {titles.length > 0 && <p>Chúc mừng bạn đã đạt {titles.join(' · ')}!</p>}
     {receipt.stressRelief > 0 && <strong>−{receipt.stressRelief} Stress từ các mốc vừa đạt</strong>}
     {messages.map((id) => <blockquote key={id}>{letters[id]}</blockquote>)}
+    {finished && <p>Trong Nhật ký Osaka, mở “Ngã rẽ tương lai” để chọn về nước lập nghiệp hoặc ở lại phát triển nghề.</p>}
     {finished && <JourneySummary bank={bank} farm={farm} home={home} />}
     <button className="bank-primary" onClick={paidOff ? onFamily : onClose}>
       {finished ? 'Tiếp tục chơi tự do' : paidOff ? 'Đến mục Gia đình' : 'Hoàn tất'}
@@ -154,6 +156,10 @@ export default function BankPage() {
           </li>)}</ol>
         </details>
       </>}
+      <details className="lotus-card bank-panel">
+        <summary>Ảnh và thư nhà · Sửa mái ngói</summary>
+        <FamilyLetter sent={bank.sent}/>
+      </details>
       <FamilyMessages messages={bank.messages} />
     </>}
     {tab === 'history' && <BankHistory key={filter} bank={bank} farm={farm} home={home} initialFilter={filter} />}

@@ -1,19 +1,23 @@
 # XKLĐ Simulator · Mô tả cách chơi và hướng triển khai
 
-Người chơi vào vai một lao động Việt Nam tại Nhật Bản, kiếm tiền bằng nghề đào củ sen. Học tiếng Nhật giúp tăng tiền công. Người chơi cân đối sinh hoạt, đầu tư dụng cụ và phòng trọ, trả khoản nợ xuất khẩu lao động rồi gửi tiền về giúp gia đình tại Việt Nam.
+Người chơi vào vai một lao động Việt Nam tại Nhật Bản, bắt đầu với nghề đào củ sen. Học tiếng Nhật giúp tăng tiền công và mở thêm lựa chọn nghề nghiệp. Người chơi cân đối sinh hoạt, đầu tư dụng cụ và phòng trọ, trả khoản nợ xuất khẩu lao động rồi gửi tiền về giúp gia đình tại Việt Nam.
+
+> **Bản mở rộng đã tích hợp trong game.** Mục 1–10 mô tả luật gốc. Mục 11 bổ sung chế độ Thử thách và các kết cục thua. Mục 12–14 mô tả nghề mới, hoạt động sinh hoạt và minigame du lịch cho cả hai chế độ. Mục 15 có ví dụ và tình huống kiểm thử. Tài khoản lưu nhiều hành trình qua API và MongoDB. Người chơi khách giữ bản cục bộ trên trình duyệt.
 
 ## 1. Bốn chỉ số nhân vật
 
 | Chỉ số | Ý nghĩa | Thay đổi khi |
 | --- | --- | --- |
-| **Sức khỏe** | Thể trạng của nhân vật, tối đa 100 | Giảm sau mỗi lượt đào. Tăng khi mua đồ ăn hoặc nghỉ tại phòng trọ. |
+| **Sức khỏe** | Thể trạng của nhân vật, tối đa 100 | Giảm khi làm việc. Tăng khi mua đồ ăn, nghỉ tại phòng trọ hoặc phục hồi tại phòng khám. |
 | **Tiền bạc** | Số tiền đang có, tính bằng yên Nhật | Tăng khi nhận tiền công. Giảm khi mua thực phẩm, dụng cụ, nội thất, đi du lịch, trả nợ hoặc gửi tiền về nhà. |
 | **Tiếng Nhật** | Số chữ Kana cơ bản đã thành thạo, tối đa 92 điểm | Mỗi chữ mới được xác nhận thành thạo qua bài kiểm tra cuối bài đóng góp 1 điểm. Trình độ cao hơn cho mức tiền công cao hơn. |
 | **Stress** | Mức căng thẳng từ 0 đến 100, càng thấp càng tốt | Tăng khi làm việc, chịu áp lực nợ hoặc học nhiều. Giảm khi nghỉ ngơi, giải trí, ăn một số món, đạt mốc tài chính hoặc hoàn thành chuyến đi hợp lệ. Xem mục 10. |
 
 ## 2. Sáu mục chơi
 
-### Công việc — Đào củ sen
+### Công việc — Chọn nghề và nhận ca
+
+Mở **Bảng việc làm** để so sánh tiền công dự kiến, HP tiêu hao, Stress và yêu cầu tiếng Nhật. Đào sen là lựa chọn mặc định. Bốc vác, nhà máy, giao hàng và văn phòng có luật riêng ở mục 12.
 
 - Khi vào ruộng, nhân vật tự chạy đến khóm sen và đứng chờ. Thanh lực bắt đầu chạy ngay dưới hoạt cảnh.
 - Khi đào được củ sen, người chơi nhận tiền công và mất một phần sức khỏe. Giao diện hiển thị ngay số tiền nhận được, sức khỏe đã giảm và số dư mới.
@@ -51,12 +55,12 @@ Người chơi vào vai một lao động Việt Nam tại Nhật Bản, kiếm 
 
 ## 3. Vòng lặp chơi
 
-1. **Đào củ sen** để kiếm tiền. Sức khỏe giảm sau mỗi lượt đào hoàn thành.
+1. **Chọn việc kiếm tiền** theo thể trạng, trình độ tiếng Nhật và số tiền còn thiếu trong kỳ.
 2. **Nghỉ tại phòng trọ** khi đến lượt hoặc **đi chợ** để hồi sức ngay bằng đồ ăn.
 3. **Học tiếng Nhật và vượt qua bài kiểm tra cuối bài** để thành thạo chữ mới, tăng điểm và nâng mức tiền công.
 4. **Nâng cấp phòng trọ** bằng tiền tích lũy. Giường và thiết bị làm mát giúp hồi nhiều sức hơn mỗi lần nghỉ. Tủ lạnh tăng lượng hồi sức từ thực phẩm.
 5. **Trả nợ và gửi tiền về nhà.** Sau khi trả hết nợ, tích lũy 2.000.000 ¥ tiền gửi để đạt thành tựu **Hành trình đổi đời**.
-6. **Quay lại làm việc.** Lượt đào mới dùng mức tiền công theo trình độ tiếng Nhật vừa đạt.
+6. **Xem lịch và quay lại làm việc.** Kiểm tra số lượt còn lại trước kỳ thu tiền trọ và hạn trả nợ nếu chơi Thử thách.
 
 Người chơi có thể dành một phần thu nhập để đi du lịch ngay cả khi còn nợ. Sáu mục dùng chung sức khỏe, tiền, điểm tiếng Nhật và Stress của cùng một nhân vật.
 
@@ -70,7 +74,7 @@ Người chơi có thể dành một phần thu nhập để đi du lịch ngay 
 | **Du lịch** | `src/features/travel/` quản lý điểm đến, lịch trình, hoạt động, ảnh, đồ lưu niệm và nhật ký. |
 | **Giao diện** | `src/pages/LotusPreview.jsx` hiển thị nhân vật và điều hướng giữa sáu mục chơi. |
 | **Stress** | `src/features/stress/` quản lý cấu hình, các mức hiệu suất, ngưỡng quá tải và quy tắc thay đổi Stress. |
-| **Bản lưu** | Zustand lưu `farm`, `study`, `home`, `bank`, `travel`, `stress` và `stressState` trong `localStorage` với khóa `xkld-simulator-demo`. Bản lưu cũ được bổ sung dữ liệu mặc định cho các mục còn thiếu. |
+| **Bản lưu** | Khi đăng nhập, frontend gửi hành động tới `/api/journeys/:id/commands` để backend cập nhật MongoDB và trả trạng thái cho Zustand. Chế độ khách dùng `localStorage` với khóa `xkld-simulator-demo`. Bản lưu cũ được bổ sung dữ liệu mặc định cho các mục còn thiếu. |
 
 ### Thông số khởi đầu
 
@@ -181,7 +185,7 @@ Người chơi bấm Space hoặc **Đào** để chốt lực. Nhân vật cúi
 | Vàng | Epic | 2% | 5,0 |
 | Huyền thoại | Legendary | 1% | 10,0 |
 
-Tiền công cơ bản bằng **500 + 10 × số chữ Kana đã thành thạo**. Tiền nhận bằng tiền cơ bản nhân hệ số loại củ, hệ số chất lượng và hệ số Stress lúc bắt đầu lượt, làm tròn một lần đến yên. Ví dụ, 20 điểm tiếng Nhật, củ lớn, lượt hoàn hảo và Stress 30 cho 700 × 1,5 × 1,5 × 1 = **1.575 ¥**.
+Tiền công cơ bản bằng **420 + 4 × số chữ Kana đã thành thạo**. Tiền nhận bằng tiền cơ bản nhân hệ số loại củ, hệ số chất lượng và hệ số Stress lúc bắt đầu lượt, làm tròn một lần đến yên. Ví dụ, 20 điểm tiếng Nhật, củ lớn, lượt hoàn hảo và Stress 30 cho 500 × 1,5 × 1,5 × 1 = **1.125 ¥**.
 
 | Lực khi đào bằng tay | Chất lượng | Hệ số |
 | --- | --- | ---: |
@@ -325,7 +329,7 @@ Ví dụ, với 4.500 ¥ ban đầu, người chơi có thể mua cây cảnh nh
 
 Phòng hiển thị hiệu ứng khi đặt đồ, thanh toán, hồi sức và lên cấp. Khi nghỉ, chữ **Zzz** xuất hiện trên chỗ ngủ. Quạt có cánh quay, tivi phát sáng và đèn đổi độ sáng khi bật hoặc tắt.
 
-- `src/features/home/homeRules.js` quy định giá, vị trí dùng chung, cấp phòng, mức hồi sức và thời gian chờ.
+- `shared/features/home/homeRules.js` quy định giá, vị trí dùng chung, cấp phòng, mức hồi sức và thời gian chờ.
 - `RoomScene.jsx` đặt ảnh nội thất theo vị trí cố định trên nền phòng. `FurnitureShop.jsx` quản lý danh mục và bộ lọc. `HomePage.jsx` xử lý tương tác, thông tin phòng và đồng hồ. Ảnh nằm trong `public/assets/home/`.
 - Game Store lưu danh sách sở hữu (`home.owned`), món đang đặt theo vị trí (`home.equipped`), trạng thái đèn (`home.lights`), tổng giá trị (`home.value`), cấp phòng (`home.level`) và thời điểm nghỉ thành công gần nhất (`home.lastRest`). Lượt nghỉ tiếp theo mở sau 600.000 mili giây kể từ mốc này.
 - Khi kiểm tra bản lưu, cần đối chiếu số dư và sức khỏe ở cả phòng, chợ và ruộng sen. Thử thay quạt bằng điều hòa, cất tủ lạnh, đổi giường trong lúc chờ và tải lại trang để kiểm tra hiệu ứng của từng món.
@@ -336,7 +340,7 @@ Phòng hiển thị hiệu ứng khi đặt đồ, thanh toán, hồi sức và 
 
 Vào **Ngân hàng** tại `/game/bank` để xem **Tổng quan**, **Trả nợ**, **Gia đình** và **Lịch sử giao dịch**. Mọi khoản tiền đều là yên ảo trong game. Số dư chung của nhân vật dùng cho cả sinh hoạt, đầu tư, trả nợ và gửi tiền về nhà.
 
-Khoản nợ **500.000 ¥** đại diện cho chi phí học ngoại ngữ, hồ sơ, di chuyển và các khoản chuẩn bị sang Nhật. Người chơi tự chọn lúc trả nợ. Lãi suất và phí bằng 0, thời hạn trả tùy người chơi. Nhân vật nhận trọn tiền công sau mỗi lượt đào.
+Khoản nợ **500.000 ¥** đại diện cho chi phí học ngoại ngữ, hồ sơ, di chuyển và các khoản chuẩn bị sang Nhật. Lãi suất và phí bằng 0. Chế độ Tự do cho phép trả bất kỳ lúc nào. Chế độ Thử thách có hạn trả ở mục 11. Nhân vật nhận trọn tiền công sau mỗi lượt làm việc.
 
 ### 8.2. Trả nợ
 
@@ -436,7 +440,7 @@ Hết TP sau hoạt động cuối hoặc chủ động về sẽ mở tổng k�
 
 Các sự kiện hiện có gồm mưa, cửa hàng giảm 20%, hoa anh đào và mây tan. Hai sự kiện sau chỉ xuất hiện ở Phú Sĩ. Giảm giá chỉ xuất hiện khi còn quà để mua. Ảnh chụp trong thời tiết đặc biệt được lưu riêng. Mỗi hoạt động chơi một lần mỗi chuyến. Chỉ mua quà không đủ để đóng tem. Để hoàn thành nhiệm vụ ảnh, cần chọn ảnh đạt ít nhất 1 sao hoặc mức cao hơn ghi tại nhiệm vụ.
 
-Mỗi chuyến có 40% cơ hội gặp tối đa một sự kiện phù hợp với điểm đến. Lưu sự kiện cùng chuyến để tải lại không đổi kết quả. Dùng mùa và thời tiết theo cảnh trước khi có lịch bốn mùa. Khi mở thêm điểm đến, bổ sung mini-game và các thành tựu tương ứng. Tại Hiroshima, tôn trọng lịch sử địa phương, không dùng biến cố đau thương làm thử thách. Khi chuyển sang lưu tài khoản trực tuyến, máy chủ cần kiểm tra giao dịch và phần thưởng.
+Mỗi chuyến có 40% cơ hội gặp tối đa một sự kiện phù hợp với điểm đến. Lưu sự kiện cùng chuyến để tải lại không đổi kết quả. Dùng mùa và thời tiết theo cảnh trước khi có lịch bốn mùa. Khi mở thêm điểm đến, bổ sung mini-game và các thành tựu tương ứng. Tại Hiroshima, tôn trọng lịch sử địa phương, không dùng biến cố đau thương làm thử thách. Máy chủ tính chi phí và phần thưởng cho tài khoản dựa trên kết quả minigame gửi từ trình duyệt.
 
 ## 10. Hệ thống Stress
 
@@ -482,3 +486,185 @@ Giao dịch vượt nhiều mốc nhận tổng điểm giảm của các mốc 
 Khi thiếu HP để đào hoặc đang quá tải, có thể vào **Phòng trọ → Nghỉ khẩn cấp** miễn phí. Chờ 30 giây rồi xác nhận hoàn tất. Sức khỏe được nâng lên tối thiểu 20 HP. Nếu đang quá tải, Stress hạ xuống tối đa 75. Thao tác này không cấp tiền hoặc đồ và không cần giường. Nhân vật hết cả tiền và sức khỏe vẫn có đường quay lại làm việc.
 
 Bản lưu giữ điểm, trạng thái khóa, ba bộ đếm, các mốc đã xử lý, thời điểm gọi điện, dùng thiết bị và thời hạn nghỉ khẩn cấp. Bản lưu cũ giữ nguyên dữ liệu, bắt đầu với 20 Stress và các bộ đếm mới bằng 0. Mốc tài chính cũ được đánh dấu đã xử lý. Không cộng hồi tố cho chuyến đi đã kết thúc. Sự kiện Stress ngẫu nhiên là phần mở rộng sau.
+
+## 11. Chế độ Thử thách và điều kiện thua
+
+### 11.1. Đồng hồ theo lượt
+
+Khi tạo hành trình, chọn **Tự do** hoặc **Thử thách**. Bản lưu cũ dùng Tự do, giữ nghỉ khẩn cấp và khóa lao động theo mục 10, không thu tiền trọ hay xét thua. Trong Thử thách, các luật dưới đây thay thế quy tắc phục hồi ở 0 HP, 100 Stress và thời hạn nợ của luật gốc. Chọn chế độ một lần cho mỗi hành trình.
+
+- Một tuần có **20 lượt**. Hoàn thành một lần đào hoặc một ca nghề khác tốn 1 lượt. Đi du lịch tốn 2 lượt cho cả chuyến, vẫn có 6 TP riêng. Giữ chỗ khi mua vé, tính lượt khi về kể cả về sớm. Nếu chỉ còn 1 lượt, có thể chọn **Kết tuần sớm** để bỏ lượt còn lại và thanh toán ngay.
+- Nghỉ, ăn, học, mua sắm, giao dịch ngân hàng và xem giao diện không tốn lượt. Các hoạt động mới có giá lượt riêng ở mục 13. Không tính thời gian khi thoát game. Trong chuyến đi chỉ được dùng các hoạt động của chuyến.
+- Thanh trạng thái hiển thị tuần, lượt còn lại, tiền trọ phải trả, dư nợ và hạn cuối. Mốc tham khảo là **10.000 ¥ tiền gốc mỗi tuần**. Ví dụ, đầu tuần 11 đã trả 75.000 ¥ thì chậm 25.000 ¥ so với kế hoạch, vẫn được tiếp tục chơi.
+- Hết lượt, mở **Chốt tuần** sau khi nhận thưởng và xét HP, Stress. Thu 2.000 ¥ tiền trọ mỗi tuần, kể cả tuần đầu. Dùng tiền mặt thanh toán tối đa, chuyển phần thiếu sang tuần sau. Luôn trả phần cũ trước. Không cho số dư âm. Ghi số thực thu vào lịch sử.
+- Cuối tuần 50, sau tiền trọ, mở lần thanh toán nợ cuối. Hiển thị số còn thiếu và nút **Trả tối đa**. Chỉ cho trả nợ và xem sổ, không nhận thêm ca. Nếu đủ tiền, yêu cầu tất toán để tiếp tục. Nếu thiếu, báo rõ kết quả trước khi xác nhận kết tuần. Trả hết sớm sẽ gỡ hạn nợ ngay.
+
+### 11.2. Bốn kết cục thua
+
+| Kết cục | Khi nào thua | Cảnh báo và cách tránh |
+| --- | --- | --- |
+| Kiệt sức | HP về 0 sau hành động | Dưới 20 HP, hiện chi phí thực gồm phụ phí Stress. Gợi ý ăn hoặc nghỉ trước khi nhận ca. |
+| Quá tải kéo dài | Stress chạm 100 lần thứ hai trong cùng tuần | Lần đầu khóa lao động như mục 10 và đánh dấu trên thanh Stress. Hạ xuống dưới 80 để làm tiếp. Dấu cảnh báo chỉ xóa khi sang tuần. |
+| Mất chỗ ở | Sau khi thu tiền trọ, vẫn còn tiền trọ của tuần trước chưa trả hết | Lần thiếu đầu tiên hiện số cần bù. Cho phép trả bù tại Ngân hàng bất cứ lúc nào trước lần thu kế tiếp. |
+| Quá hạn khoản vay | Kết thúc phiên thanh toán tuần 50 mà còn nợ gốc dù chỉ 1 ¥ | Nhắc ở tuần 40, 45 và 50. Trước khi mua vé hoặc đồ đắt tiền, hiện số tiền còn lại sau khi dự trù tiền trọ và mức trả gợi ý. |
+
+**Xử lý ở ngưỡng nguy hiểm.** Không nhận ca nếu HP thấp hơn chi phí. Nếu vừa đủ, hiển thị “Ca này sẽ làm bạn còn 0 HP và kết thúc hành trình” kèm lựa chọn **Về nghỉ** mặc định. Trong Thử thách cho nghỉ khẩn cấp cả khi còn 1–19 HP. Không thể dùng nghỉ khẩn cấp sau khi đã thua. Tiền mặt bằng 0 chưa phải điều kiện thua.
+
+Chỉ tính lần quá tải khi chuyển từ dưới 100 lên 100. Nếu sang tuần khi vẫn quá tải, giữ khóa tới khi dưới 80, không tự tính thêm lần mới. Trước hành động có thể gây lần thứ hai, hiển thị khoảng Stress dự kiến kể cả phạt do sai và áp lực nợ.
+
+Nếu có nhiều nguyên nhân cùng lúc, ưu tiên theo thứ tự trong bảng. Màn hình kết thúc ghi nguyên nhân, hành động cuối, các chỉ số trước và sau, số tiền còn thiếu nếu có và một gợi ý cụ thể. Khóa mọi giao dịch, cho xem lịch sử hoặc **Tạo hành trình mới** ở ô lưu khác. Khi đạt **Hành trình đổi đời**, dừng xét thua và thu trọ từ thời điểm đó, chuyển sang chơi tự do.
+
+## 12. Bảng việc làm
+
+Một ca tương đương một lượt đào. Được đổi nghề giữa hai ca mà không mất phí. Mỗi thẻ việc hiển thị điều kiện mở, ví dụ thao tác, lương thấp nhất và cao nhất theo chỉ số hiện tại. Có thể tập thử miễn phí, không nhận lương hay thay đổi chỉ số.
+
+| Nghề | Kana tối thiểu | Lương cơ sở (¥), K là điểm Kana | HP mất | Stress cộng thêm ngoài chuỗi | Điểm mạnh |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Đào sen | 0 | 420 + 4 × K | Theo dụng cụ | +1 khi gãy | Có thể kiếm nhiều nhờ củ hiếm, nâng cấp để tiết kiệm sức |
+| Bốc vác | 0 | 510 + 5 × K | 13 | +0 | Thu nhập đầu game khá ổn định, tốn sức nhất |
+| Nhà máy | 10 | 880 + 7 × K | 7 | +2 | Cân bằng sức và lương, cần tập trung |
+| Giao hàng | 20 | 820 + 8 × K | 9 | −1 | Ít căng thẳng, phù hợp khi chuỗi làm việc dài |
+| Văn phòng | 46 | 1.050 + 9 × K | 3 | +4 | Tiết kiệm HP, dễ quá tải nếu làm liên tục |
+
+Ở 0 Kana, Stress 21–40 và ca thường, đào sen chất lượng bình thường nhận trung bình **535,50 ¥** theo xác suất các loại củ, so với **510 ¥** khi bốc vác đúng 4/5. Chênh lệch khoảng 5%. Kết quả từng lượt còn tùy lực đào, loại củ và số mục tiêu hoàn thành.
+
+### 12.1. Một ca diễn ra thế nào?
+
+Ở **Bảng việc làm**, chọn **Tập thử** để xem hoạt cảnh và thử cả bốn nghề miễn phí khi chưa đủ Kana. Điều kiện Kana vẫn áp dụng cho ca có lương. Nhấn nút hoặc dùng phím số tương ứng để nhân vật chuyển kiện lên xe, điều khiển băng chuyền, chạy xe giao hàng hoặc bỏ thư vào đúng ngăn. **Bỏ qua hoạt cảnh** đưa nhân vật đến tư thế cuối, giữ nguyên điểm và không tiêu thêm lượt.
+
+Mỗi nghề mới có **5 mục tiêu**, mỗi mục tiêu đạt tính 1 điểm. Cả chuột, cảm ứng và bàn phím đều có thể chọn rồi xác nhận. Hiển thị kết quả đúng sai kèm lý do ngắn.
+
+- **Bốc vác – Xếp xe.** Năm kiện lần lượt hiện kích thước và nhãn. Chọn khoang vừa kích thước, đặt kiện nặng ở tầng dưới, tránh đè hàng dễ vỡ. Mỗi lượt có ít nhất một vị trí hợp lệ. Kiện đặt sai được chuyển sang xe phụ, không chiếm chỗ. Bố trí sẵn phương án gợi ý khi tập.
+- **Nhà máy – Kiểm hàng.** So với mẫu đầu ca, kiểm tra 5 sản phẩm chạy qua băng chuyền. Chọn **Đạt** hoặc **Loại** trong 4 giây mỗi sản phẩm dựa vào hình dáng, tem và số linh kiện. Hết giờ tính sai. Dùng ký hiệu kèm màu để phân biệt lỗi.
+- **Giao hàng – Chọn đường.** Năm chặng trên bản đồ ô vuông, mỗi chặng có ba tuyến ghi độ dài và đoạn đường đóng. Chọn tuyến ngắn nhất còn đi được. Các tuyến bằng nhau đều được điểm. Sau mỗi chặng tô đường đúng để người chơi học cách đọc bản đồ.
+- **Văn phòng – Xử lý thư.** Đọc 5 phiếu có từ khóa Kana đã học và hạn xử lý. Chọn đúng phòng ban theo bảng tra rồi đánh dấu khẩn nếu hạn là hôm nay. Đúng cả hai phần mới tính điểm. Không giới hạn giờ, cho mở bảng tra trong lúc làm.
+
+### 12.2. Tính lương và hao tổn
+
+- Đào sen giữ công thức mục 6. Với bốn nghề mới, đạt 0–1, 2–3, 4 hoặc 5 mục tiêu lần lượt nhận hệ số **0,5 / 0,85 / 1 / 1,2**. Lương bằng lương cơ sở × hệ số kết quả × hệ số Stress đầu ca, làm tròn một lần đến yên. Không quay thêm loại củ.
+- Tất cả nghề dùng phụ phí HP ở mục 10.1. Chỉ đào sen dùng tốc độ căn lực. Chuỗi lao động và bộ đếm xét nợ mỗi 10 lượt ở mục 10.2 tính chung mọi nghề. Đổi việc không xóa chuỗi. Cộng phụ phí dưới 20 HP một lần, cộng điều chỉnh nghề trong bảng một lần. Phạt gãy củ chỉ áp dụng cho đào sen.
+- Ví dụ, ca nhà máy đầu tiên ở 20 Kana, 70 HP, 30 Stress, đúng 4/5 nhận **1.020 ¥**, còn **63 HP** và **33 Stress** gồm 1 điểm chuỗi và 2 điểm nghề.
+- Trước khi bắt đầu có thể hủy miễn phí. Sau khi bắt đầu, lưu đề, tiến độ và chỉ số đầu ca. Thoát rồi vào lại tiếp tục ca đó. **Nộp sớm** tính phần chưa làm là sai và vẫn tốn đủ HP, Stress, lượt. Trong ca không chuyển sang việc khác hoặc mua đồ để thay đổi chỉ số.
+
+## 13. Sinh hoạt và quản lý tiền
+
+### 13.1. Các lựa chọn mới
+
+Các thay đổi dưới đây là giá trị trong game. HP và Stress luôn nằm trong khoảng 0–100. Hiện trước mức thay đổi thực tế, không cho mua dịch vụ khi mọi lợi ích đều đã đạt giới hạn.
+
+| Hoạt động | Tiền | HP | Stress | Giới hạn |
+| --- | ---: | ---: | ---: | --- |
+| Đi bộ ở công viên | 0 ¥ | −4 | −12 | 1 lượt, cần ít nhất 5 HP |
+| Ngủ bù | 0 ¥ | +35 | −18 | 2 lượt, đặt lại chuỗi làm việc và học, độc lập với giường |
+| Nấu cơm tại phòng | −600 ¥ | +32 | −4 | 1 lượt, cần tủ lạnh đang đặt, không cộng thêm thưởng chợ |
+| Phòng khám | −2.500 ¥ | +70 | −10 | 0 lượt, phù hợp khi cần giữ lượt cuối tuần |
+| Tắm suối nóng | −1.200 ¥ | +10 | −20 | 0 lượt, chờ 5 phút giữa hai lần |
+| Nhận ca gấp | +25% lương | −4 thêm | +6 thêm | Chọn trước ca, vẫn tốn 1 lượt, cần HP sau ca ít nhất 1 và Stress đầu ca dưới 61 |
+| Thưởng đa nghề | +1.000 ¥ | 0 | −3 | Hoàn thành tốt 3 nghề khác nhau trong tuần, nhận một lần khi đạt |
+
+Ca gấp nhân thêm 1,25 trước khi làm tròn. Ca tốt cần ít nhất 4/5 mục tiêu hoặc củ nguyên vẹn trở lên. Trong Tự do, mỗi nhóm 20 lượt đã dùng tính là một tuần cho thưởng đa nghề, không cần chốt tuần. Không tính lượt tập. Đi bộ, ngủ bù và nấu cơm đều phải còn đủ lượt trong Thử thách. Chỉ ngủ bù đặt lại chuỗi trong các hoạt động sinh hoạt mới.
+
+### 13.2. Để người chơi thấy hệ quả
+
+- **Sức khỏe** quyết định ca nào còn làm được. Khi còn 10 HP và Stress 65, bốc vác cần 15 HP, nhà máy cần 9 HP và văn phòng cần 5 HP. Bảng việc làm hiển thị con số đó kể cả khi nghề chưa mở.
+- **Stress** làm giảm lương và tăng chi phí hồi phục. Trước khi chọn ca, cho so sánh mức lương cùng kết quả ở Stress hiện tại và sau khi nghỉ. Ví dụ, lương chuẩn 1.000 ¥ còn 700 ¥ ở Stress 85. Sau khi giảm xuống 65, ca tương tự trả 850 ¥.
+- **Tiền** có thể đổi lấy thời gian. Còn 2 lượt trước hạn, người chơi có thể ngủ bù miễn phí hoặc chi tiền phục hồi để đi làm. Mỗi giao dịch hiện số dư dự kiến sau khi trừ cả tiền trọ còn thiếu và tiền trọ tuần này. Con số dự kiến có thể âm, số dư thật luôn không âm.
+- Ngân hàng bổ sung bộ lọc **Sinh hoạt**, **Tiền trọ**, **Thưởng đa nghề** và tên nghề trên dòng tiền công. Cuối tuần cho xem thu nhập trừ chi phí sinh hoạt, số đã trả nợ và phần còn có thể chi. Không tự động trừ tiền theo kế hoạch gợi ý.
+
+## 14. Một minigame đặc trưng cho mỗi điểm đến
+
+Giữ các hoạt động của ba tuyến ban đầu ở mục 9. Cả tám tuyến đã mở. Mỗi cảnh có một điểm tương tác riêng với tên trò hiển thị trước khi mua vé. Năm tuyến mở rộng có thêm hai góc chụp ảnh, quầy quà và bốn nhiệm vụ về ảnh, quà lưu niệm. Mỗi trò đặc trưng tốn **2 TP, không mất thêm yên, tối đa một lần mỗi chuyến**.
+
+| Điểm đến và trò chơi | Cách chơi | Cách tính điểm trên 100 |
+| --- | --- | --- |
+| Phú Sĩ · Chèo thuyền trên hồ | Giữ trái hoặc phải để chỉnh hướng thuyền qua 5 cổng. Quan sát mũi tên chỉ dòng nước trước mỗi cổng. | Giữa cổng +20, chạm phao +10, trượt +0 |
+| Kyoto · Dệt hoa văn | Xem mẫu vải 4 × 4 trong 8 giây rồi chọn họa tiết để điền 10 ô bị che. Cho xem lại mẫu một lần. | Mỗi ô đúng +10, xem lại trừ 10 trên tổng |
+| Osaka · Đêm Dotonbori | Gõ theo nhịp 10 biển đèn sáng dần trên hai làn trái và phải. Vòng sáng báo nhịp kể cả khi tắt âm. | Lệch tối đa 150 ms +10, đến 350 ms +5, còn lại +0. Mỗi nhịp nhận một lần bấm |
+| Tokyo · Đổi tuyến ở Shibuya | Xoay các mảnh đường ray trên lưới 4 × 4 để nối ga đầu qua 3 ga trung gian theo thứ tự đến ga cuối. Có 12 lần xoay. | Mỗi ga tiếp theo nối đúng thứ tự +20, đến đích trong 10 lần xoay thêm 20 |
+| Nara · Theo dấu hươu | Quan sát 5 chú hươu mang ký hiệu khác nhau đổi vị trí, sau đó chọn chú có ký hiệu được hỏi khi nhãn đã ẩn. Chơi 5 vòng, tăng dần số lần đổi chỗ. | Mỗi vòng đúng +20 |
+| Hiroshima · Bưu thiếp Miyajima | Ghép 5 lớp tranh từ xa đến gần, chọn vị trí núi, đảo, mặt biển, cổng và thuyền theo ảnh mẫu. | Mỗi lớp đúng thứ tự +10, đặt đúng vùng +10 |
+| Hokkaido · Lăn cầu tuyết | Giữ để lăn, thả trước khi quả cầu vượt vạch. Làm 3 khối theo kích thước mẫu rồi xếp thành người tuyết. | Mỗi khối sai lệch tối đa 10% +30, đến 20% +15, còn lại +0. Xếp đúng thứ tự thêm 10 |
+| Okinawa · Âm thanh vỏ sò | Nghe và xem chuỗi vỏ sò sáng lên, bấm lại đúng thứ tự. Năm vòng có độ dài từ 3 đến 7, mỗi vỏ có ký hiệu riêng. | Mỗi chuỗi đúng +20, sai chuyển sang vòng sau |
+
+### 14.1. Phần thưởng và chơi lại
+
+- Giới hạn điểm ở 0–100. Từ 50, 70, 85 điểm nhận lần lượt 1, 2, 3 sao. Chơi hết ván được tính là khám phá dù 0 sao. Bỏ dở mất TP và không tính khám phá. Không mất HP hoặc tăng Stress vì chơi kém.
+- Khi về, cộng thêm **2 điểm giảm Stress mỗi sao** của trò đặc trưng vào mức giảm chuyến đi ở mục 10.3. Ví dụ, chuyến Kyoto đạt 2 sao, chưa đủ 100% khám phá, giảm tối đa 34 Stress. Không cấp tiền hoặc điểm Kana.
+- Lần đầu đạt 3 sao nhận một nhãn dán hình vật phẩm của trò đó cho hộ chiếu. Lưu kỷ lục theo địa điểm, tách khỏi bốn nhiệm vụ cũ để giữ nguyên tiến độ 100%. Chuyến sau có thể thử phá kỷ lục.
+- Khi mở trò, lưu mã lượt chơi, đề và TP đã trừ. Tải lại dùng chính đề đó, không thu thêm TP. Màn Tokyo tạo từ đường đi đã nối sẵn rồi xoay ngược tối đa 10 bước để luôn có lời giải đạt 100. Với trò có nhịp hoặc chuyển động, cho tập trước khi bắt đầu tính điểm.
+
+## 15. Kiểm tra cân bằng và bản lưu
+
+### 15.1. Một tuần mẫu
+
+Giả sử chưa học Kana, làm 16 ca bốc vác đạt 4/5, chia thành 4 nhóm, mỗi nhóm 4 ca rồi đi bộ 1 lượt. Bắt đầu với 80 HP và 20 Stress. Sau mỗi lần đi bộ, ăn một phần gà quay 2.000 ¥ nếu còn nhóm tiếp theo. Không dùng ca gấp, nội thất hay nghỉ miễn phí.
+
+| Nhóm | Stress đầu các ca | Lương nhóm | HP sau đi bộ, trước ăn | Stress sau đi bộ và ăn nếu có |
+| --- | --- | ---: | ---: | ---: |
+| 1 | 20, 21, 22, 23 | 2.066 ¥ | 24 | 5 |
+| 2 | 5, 6, 8, 10 | 2.144 ¥ | 44 | 0 |
+| 3 | 0, 2, 9, 12 | 2.144 ¥ | 44 | 0 |
+| 4 | 0, 3, 6, 9 | 2.144 ¥ | 44 | 0 |
+
+Tổng lương **8.498 ¥**, trừ 6.000 ¥ tiền ăn và 2.000 ¥ tiền trọ còn **498 ¥** để trả nợ nếu giữ nguyên vốn. Nếu cả 16 ca đạt 5/5, tổng lương là **10.195 ¥**, còn **2.195 ¥** sau cùng các chi phí. Để theo kịp kế hoạch trả nợ 10.000 ¥ mỗi tuần, nên kết hợp nghỉ miễn phí, học Kana và mở thêm nghề.
+
+### 15.2. Thứ tự xử lý và tình huống biên
+
+Lưu chế độ, tuần, lượt, trọ còn thiếu theo tuần, số lần quá tải, nghề đã đạt trong tuần, ca đang làm, kỷ lục du lịch và kết cục cùng bản lưu nhân vật. Mỗi hành động có mã duy nhất. Ghi nhận chi phí, thưởng, chỉ số, bộ đếm và kết quả trong cùng lần cập nhật. Xét HP và quá tải sau toàn bộ thay đổi của hành động, trước khi chốt tuần. Lưu riêng bước chốt tuần để tải lại không thu trọ lần hai.
+
+| Tình huống | Kết quả cần đạt |
+| --- | --- |
+| 13 HP, Stress 30, bốc vác thường | Cảnh báo về 0 HP. Hủy giữ nguyên mọi chỉ số. Xác nhận và hoàn tất ca thì thua trong Thử thách |
+| Quá tải lần đầu, hạ xuống 80 rồi 79 | 80 còn khóa, 79 được làm lại. Chạm 100 lần hai cùng tuần thì thua, kể cả đã tải lại |
+| Thiếu trọ 500 ¥ tuần trước, chốt tuần này có 500 ¥ | Trả hết phần cũ, chuyển 2.000 ¥ mới sang tuần sau. Nếu chỉ có 499 ¥ thì thua |
+| Tuần 50 còn nợ 1.000 ¥, không nợ trọ cũ, có 3.000 ¥ | Thu trọ xong vẫn trả đủ. Nếu chỉ có 2.999 ¥ thì thiếu 1 ¥ và thua khi xác nhận |
+| Đổi nghề ngay trước ca thứ 10 | Vẫn tính áp lực nợ một lần. Không dùng lượt đi bộ để tăng bộ đếm lao động |
+| Đi Kyoto ở 2 lượt cuối, tải lại giữa trò rồi về | Một vé, một lần trừ 2 TP cho trò, một lần giảm Stress, trừ 2 lượt và mở chốt tuần |
+| Mở bản lưu cũ hoặc tải lại sau kết thúc | Bản cũ không bị truy thu. Bản đã thua giữ nguyên lý do và không tạo thêm thu chi |
+
+## 16. Bảng xếp hạng toàn máy chủ — Thanh phụ trách
+
+**Mục tiêu** — Người chơi mở **Bảng xếp hạng** để xem ai có điểm cao nhất trên toàn máy chủ, mình đứng thứ mấy và điểm đến từ đâu. Thanh phụ trách trọn luồng MongoDB → Express → React, kiểm thử và chuẩn bị demo. Các mục dưới đây là kế hoạch triển khai.
+
+### 16.1. Quy tắc tính điểm đề xuất
+
+Chỉ ghi điểm cho tài khoản đã đăng nhập chơi **Thử thách** và đã dùng ít nhất một lượt. Khách và chế độ Tự do được xem bảng. Mỗi tài khoản có một dòng duy nhất, lấy kỷ lục cao nhất trong tất cả hành trình của tài khoản đó. Hiển thị tên tài khoản `User.name`, dùng `userId` để phân biệt hai người trùng tên. Tên nhân vật `Journey.player.name` có thể khác giữa các bản lưu.
+
+| Thành phần | Dữ liệu từ `Journey.state` | Điểm |
+| --- | --- | ---: |
+| Tiền đang có | `farm.money` | 1 điểm mỗi 100 ¥ trọn vẹn |
+| Số ngày đã qua | `run.week`, `run.left` | 10 điểm mỗi ngày |
+| Nợ gốc đã trả | `bank.paid` | 1 điểm mỗi 100 ¥ trọn vẹn |
+| Sức khỏe | `farm.health` | 1 điểm mỗi HP |
+| Tinh thần | `stress` | 100 − Stress |
+
+Game đang dùng 20 lượt/tuần. Chỉ để xếp hạng, quy đổi một tuần thành 7 ngày theo công thức `ngày = (week - 1) × 7 + floor((20 - left) × 7 / 20)`. Tuần 1 còn 20 lượt là ngày 0. Hết tuần 1 và đầu tuần 2 đều là ngày 7. Kết tuần sớm tính cả tuần khi chuyển tuần. Thời gian ngoài đời và số lần tải trang không cộng ngày.
+
+**Ví dụ kiểm tra** — Tuần 3 còn 10 lượt tương ứng 17 ngày. Với 25.000 ¥, đã trả 40.000 ¥ nợ, 80 HP và 30 Stress, tổng điểm là `250 + 170 + 400 + 80 + 70 = 970`. Trả thêm 1.000 ¥ chuyển 10 điểm từ tiền mặt sang nợ đã trả, giúp người chơi vẫn có động lực trả nợ.
+
+Tính tổng từ **cùng một thời điểm**. Lưu cả các chỉ số lúc lập kỷ lục để người xem đối chiếu. Tiêu tiền, thua hoặc tạo hành trình mới vẫn giữ kỷ lục. Khi bằng điểm, ưu tiên người đạt trước theo giờ máy chủ, rồi theo `userId` tăng dần để thứ tự ổn định.
+
+### 16.2. Checklist triển khai cho Thanh
+
+1. [ ] **Logic điểm** — Viết hàm thuần trong `server/leaderboard.js` nhận trạng thái đã được máy chủ xử lý. Kiểm tra dữ liệu thiếu, số âm và giá trị ngoài phạm vi. Viết test cho ví dụ 970 điểm và mốc chuyển tuần trước khi nối DB.
+2. [ ] **MongoDB** — Thêm trường `best` vào schema `Journey` trong `server/models.js`, gồm `score, money, days, paid, health, stress, achievedAt`. Trong `server/journeys.js`, khi xử lý lệnh hợp lệ, chỉ thay `best` nếu điểm cao hơn. Ghi cùng lần cập nhật trạng thái có kiểm tra `revision`. Hai tab gửi cùng phiên bản chỉ được ghi thành công một lần. Với bản lưu cũ đủ điều kiện, chạy tác vụ khởi tạo một lần từ trạng thái hiện có vì không thể suy ra kỷ lục trong quá khứ.
+3. [ ] **Truy vấn** — Dùng MongoDB aggregation lọc hành trình có kỷ lục, sắp xếp theo quy tắc trên, lấy dòng tốt nhất mỗi `userId` rồi xếp hạng toàn bộ trước khi phân trang. Tra tên từ `User`. Kiểm tra kế hoạch truy vấn bằng `explain` và thử chỉ mục theo `userId, best.score, best.achievedAt`.
+4. [ ] **API** — Gắn `GET /api/leaderboard?page=1&limit=20` trong `server/app.js` trước route 404. Trả `{ items, page, limit, total, me }`. Mỗi dòng gồm `rank, name, score, money, days, paid, health, stress, isMe`. `me` là dòng của tài khoản trong phiên kể cả khi nằm ngoài trang, hoặc `null` với khách và người chưa có điểm. Trả 400 nếu page hoặc limit không phải số nguyên dương hay limit vượt 50. Chỉ trả các trường công khai đã liệt kê. Không nhận điểm hay ID tài khoản do FE gửi lên.
+5. [ ] **React** — Thêm nút ở `src/pages/LotusPreview.jsx`, gọi API qua `src/services/api.js`. Tách component bảng riêng. Làm nổi bật top 3 và dòng **Bạn**, có phân trang, nút làm mới và phần giải thích cách tính điểm. Ghi rõ **Tiền lúc lập kỷ lục** để tránh nhầm với số dư hiện tại. Có trạng thái đang tải, bảng trống, lỗi và thử lại.
+6. [ ] **Nghiệm thu** — Bổ sung kiểm thử vào `server/integration.mjs`, chạy `npm test`, `npm run test:api`, `npm run lint`, `npm run build`. Bàn giao PR kèm ảnh giao diện, dữ liệu demo giả lập, lệnh chạy và kết quả đo tải.
+
+### 16.3. Tiêu chí nghiệm thu và minh chứng chấm đồ án
+
+| Tiêu chí | Thanh cần kiểm tra hoặc chuẩn bị |
+| --- | --- |
+| Đầy đủ tính năng | Dùng hai tài khoản trùng tên, một tài khoản có hai bản lưu. Kiểm tra chỉ có hai dòng, đúng hạng khi hòa điểm, kỷ lục còn sau khi khởi động lại BE. Thử khách, Tự do, lỗi 409 và trường hợp người xem ở trang 2. |
+| Giao diện và responsive | Giữ phong cách pixel art của game. Ở 360 px dùng thẻ gọn với hạng, tên, điểm và nút mở chi tiết. Ở 768 px và 1440 px dùng bảng khi đủ chỗ. Kiểm tra tên dài, số tiền lớn, không tràn ngang, có nhãn cho top 3 ngoài màu sắc. |
+| Chịu tải | Dùng k6 trên môi trường test riêng với 1.000 tài khoản giả lập, mỗi tài khoản có nhiều hành trình. Chạy 10, 50, 100 người dùng đồng thời, mỗi mức 60 giây. Ghi số yêu cầu/giây, độ trễ p95 và tỷ lệ lỗi. Nêu cấu hình máy, số liệu thật và điểm nghẽn. |
+| Cân bằng tải | So sánh một tiến trình Express với hai tiến trình dùng chung MongoDB sau Nginx round-robin. Kiểm tra log hai tiến trình đều nhận request, phiên đăng nhập và `me` nhất quán. Nếu thêm cache, chỉ cache dữ liệu công khai, tách phần cá nhân theo phiên. |
+| Công nghệ và AI | Thanh demo cách MongoDB `$setWindowFields` và `$documentNumber` tính hạng xuyên trang. Nếu nhóm chọn tích hợp AI, thêm nút **Giải thích điểm của tôi** gọi BE để diễn giải các thành phần điểm và gợi ý hành động trong game. Chỉ gửi chỉ số cần thiết, giữ khóa API ở BE, dùng lời giải thích theo công thức khi AI lỗi. AI không quyết định thứ hạng. |
+
+### 16.4. Kịch bản thuyết trình của nhóm (15 phút)
+
+- **0–5 phút · Tổng quan** — Nhóm giới thiệu mục tiêu game, sơ đồ React → Express → MongoDB và luồng đăng nhập → nhận ca → lưu tiến trình → xem hạng. Thanh chuẩn bị sẵn hai tài khoản có điểm sát nhau để demo đổi hạng trên máy tính và điện thoại.
+- **5–10 phút · Đi sâu một tính năng** — Thanh trình bày cách xếp hạng toàn máy chủ. Dùng ví dụ 970 điểm, minh họa chọn một kỷ lục trong nhiều bản lưu, sau đó cho thấy hạng cá nhân vẫn đúng khi chuyển trang. Kết thúc bằng biểu đồ đo tải một và hai tiến trình trên cùng bộ dữ liệu.
+- **10–15 phút · Hỏi đáp** — Chuẩn bị giải thích cách xử lý tên trùng, hai tab cùng ghi, việc FE gửi điểm giả và giới hạn của phép đo tải. Phân biệt phần đã demo được với hướng mở rộng.

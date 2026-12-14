@@ -2,7 +2,7 @@ import { ArrowRight, Target } from 'lucide-react'
 import { Navigate } from 'react-router-dom'
 import SetupSteps from '../components/game/SetupSteps.jsx'
 import Button from '../components/ui/Button.jsx'
-import { goals } from '../data/initialState.js'
+import { goals } from '../../shared/data/initialState.js'
 import { useGameStore } from '../stores/gameStore.js'
 
 export default function SelectGoal() {

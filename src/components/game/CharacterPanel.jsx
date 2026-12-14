@@ -1,6 +1,6 @@
 import { Activity, BatteryCharging, BriefcaseBusiness, HeartPulse, Languages, MapPin, Smile, Users } from 'lucide-react'
-import { japan } from '../../data/countries.js'
-import { jobs } from '../../data/initialState.js'
+import { japan } from '../../../shared/data/countries.js'
+import { jobs } from '../../../shared/data/initialState.js'
 import { useGameStore } from '../../stores/gameStore.js'
 import Card from '../ui/Card.jsx'
 import StatBar from '../ui/StatBar.jsx'

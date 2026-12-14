@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react'
+import { WorldContext } from '../world/context.js'
+import { useContext, useEffect, useState } from 'react'
 import { Phone, Timer } from 'lucide-react'
 import { useGameStore } from '../../stores/gameStore.js'
-import { tools } from '../job/lotusRules.js'
-import { stressConfig as config } from './stressConfig.js'
-import { remaining, workStatus } from './stressRules.js'
+import { tools } from '../../../shared/features/job/lotusRules.js'
+import { stressConfig as config } from '../../../shared/features/stress/stressConfig.js'
+import { remaining, workStatus } from '../../../shared/features/stress/stressRules.js'
 
 function timerLabel(seconds) {
   return [Math.floor(seconds / 60), seconds % 60].map(n => String(n).padStart(2, '0')).join(':')
@@ -21,6 +22,7 @@ function useNow(until) {
 }
 
 export function Entertainment({ id, onDone }) {
+  const world = useContext(WorldContext)
   const last = useGameStore(s => s.stressState.lastEntertainmentAt)
   const relax = useGameStore(s => s.relaxAtHome)
   const stress = useGameStore(s => s.stress)
@@ -29,12 +31,14 @@ export function Entertainment({ id, onDone }) {
   const device = config.entertainment[id]
   return <>
     <button className="room-primary" disabled={!stress || !!seconds}
-      onClick={() => { if (relax(id)) onDone() }}>{device.label} · −{device.recovery} Stress</button>
+      onClick={async () => { if (world) world.act(id,device.label)
+        else if (await relax(id)) onDone() }}>{device.label} · −{device.recovery} Stress</button>
     <small>{seconds ? 'Giải trí tiếp sau '+timerLabel(seconds) : !stress ? 'Bạn đã hoàn toàn thư giãn.' : 'Các thiết bị giải trí dùng chung thời gian chờ 5 phút.'}</small>
   </>
 }
 
 export default function RoomRecovery() {
+  const world = useContext(WorldContext)
   const farm = useGameStore(s => s.farm)
   const stress = useGameStore(s => s.stress)
   const stressState = useGameStore(s => s.stressState)
@@ -43,13 +47,15 @@ export default function RoomRecovery() {
   const [conversation, setConversation] = useState(null)
   const [finished, setFinished] = useState(false)
   const { lastFamilyCallAt, emergencyUntil } = stressState
+  const low = useGameStore(s => s.run.challenge && s.farm.health < 20)
   const { canWork, locked } = workStatus({ farm, stress, stressState }, tools[farm.equipped])
   const [now, refresh] = useNow(Math.max((lastFamilyCallAt ?? 0) + config.cooldown.call, emergencyUntil ?? 0))
   const callWait = remaining(lastFamilyCallAt, config.cooldown.call, now)
   const started = emergencyUntil != null
   const wait = started ? Math.max(0, Math.ceil((emergencyUntil - now) / 1000)) : 0
-  function call() {
-    const result = relax('call')
+  async function call() {
+    if (world) return world.act('call','Gọi về nhà')
+    const result = await relax('call')
     refresh()
     if (result) setConversation(result.dialogue)
   }
@@ -66,12 +72,13 @@ export default function RoomRecovery() {
       <p><b>Bạn</b> · {conversation[0]}</p>
       <p><b>Gia đình</b> · {conversation[1]}</p>
     </blockquote>}
-    {!canWork && <div className="room-row emergency">
+    {(!canWork || low) && <div className="room-row emergency">
       <div><h2>Nghỉ khẩn cấp</h2>
         <p>Miễn phí · {config.cooldown.emergency / 1000} giây · Hồi tối thiểu {config.emergencyHealth} HP{locked && ' và hạ Stress xuống '+config.emergencyStress}.</p>
       </div>
-      <button type="button" className="room-primary" disabled={!!wait} onClick={() => {
-        if (emergencyRest(started)) setFinished(started)
+      <button type="button" className="room-primary" disabled={!!wait} onClick={async () => {
+        if (world) return world.act(started?'recover':'emergency',started?'Hồi sức':'Nghỉ khẩn cấp')
+        if (await emergencyRest(started)) setFinished(started)
         refresh()
       }}>
         <Timer size={16}/>{wait ? 'Đang nghỉ '+timerLabel(wait) : started ? 'Hoàn tất nghỉ' : 'Nghỉ khẩn cấp'}

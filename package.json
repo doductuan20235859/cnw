@@ -5,6 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "server:local": "node --env-file-if-exists=.env server/local.js",
+    "test": "node --test",
+    "test:api": "node --test server/integration.mjs",
     "server": "node --env-file-if-exists=.env server/index.js",
     "build": "vite build",
     "lint": "oxlint",
@@ -28,6 +31,7 @@
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
+    "mongodb-memory-server-core": "^12.0.0",
     "oxlint": "^1.94.0",
     "vite": "^8.4.0"
   }

@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Camera, Lightbulb } from 'lucide-react'
 import { Art, Scene, Photo } from './Artwork.jsx'
-import { levels, shopGift } from './destinations.js'
-import { cakeScore, dishes, findStars, frameAt, objects, panScore, positions, questions, ratePhoto } from './games.js'
+import { levels, shopGift } from '../../../shared/features/travel/destinations.js'
+import { cakeScore, dishes, findStars, frameAt, objects, panScore, positions, questions, ratePhoto } from '../../../shared/features/travel/games.js'
 
 function useClock(tick) {
   const [now, setNow] = useState(Date.now)
