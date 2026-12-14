@@ -20,6 +20,19 @@ const gameSave = new Schema({
   game: { type: Schema.Types.Mixed, required: true },
 }, { timestamps: true })
 
+const journey = new Schema({
+  userId: { type:Schema.Types.ObjectId, required:true, ref:'User' },
+  revision: { type:Number, default:1, required:true },
+  player: {
+    name: {type:String, required:true, maxlength:40},
+    age: {type:Number, required:true, min:18, max:65},
+    avatarId: {type:String, required:true},
+  },
+  state: { type:Schema.Types.Mixed, required:true },
+}, {timestamps:true, minimize:false})
+journey.index({userId:1,updatedAt:-1,_id:-1})
+export const Journey = model('Journey',journey)
+
 export const User = model('User', user)
 export const Session = model('Session', session)
 export const GameSave = model('GameSave', gameSave)

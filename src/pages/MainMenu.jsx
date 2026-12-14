@@ -3,7 +3,7 @@ import Button from '../components/ui/Button.jsx'
 import Card from '../components/ui/Card.jsx'
 import CharacterAvatar from '../components/game/CharacterAvatar.jsx'
 import { useGameStore } from '../stores/gameStore.js'
-import { campaign } from '../data/initialState.js'
+import { campaign } from '../../shared/data/initialState.js'
 
 export default function MainMenu() {
   const game = useGameStore((state) => state.game)

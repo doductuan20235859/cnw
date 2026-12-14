@@ -1,3 +1,8 @@
+.lotus-intro-header > div,.lotus-topline { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap }
+.lotus-intro-header .account-link { color:#fffdf6 }
+.account-link { color:#246145; font-size:.9rem; font-weight:650; text-decoration:underline; overflow-wrap:anywhere }
+.sync-notice { display:flex; align-items:center; gap:12px; flex-wrap:wrap; padding:12px 5%; background:#fff0cb; color:#704219 }
+.sync-notice button { background:#744717; color:white; padding:6px 12px; border-radius:8px }
 .lotus-app {
   --lotus-bg: #f5f1e7;
   --lotus-paper: #fffdf6;

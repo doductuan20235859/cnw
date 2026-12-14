@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { BedDouble, Shirt, UserRound } from 'lucide-react'
-import { byId } from './homeRules.js'
+import { byId } from '../../../shared/features/home/homeRules.js'
 import { RoomMemories } from '../travel/Decoration.jsx'
-import { stressConfig } from '../stress/stressConfig.js'
+import { stressConfig } from '../../../shared/features/stress/stressConfig.js'
 
 // Percentages of the room image: horizontal center, baseline, width, height, layer.
 const positions = {

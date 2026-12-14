@@ -1,4 +1,4 @@
-import { avatars } from '../../data/characters.js'
+import { avatars } from '../../../shared/data/characters.js'
 
 export default function CharacterAvatar({ avatarId, className = '' }) {
   const avatar = avatars.find(({ id }) => id === avatarId) ?? avatars[0]

@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, Check, RotateCcw, Shuffle, Volume2 } from 'lucide-react'
-import { alphabets } from '../data/kana.js'
+import { alphabets } from '../../../../shared/features/study/data/kana.js'
 import { useJapaneseAudio } from '../hooks/useJapaneseAudio.js'
 import { makeQuestions, shuffle } from '../utils/questions.js'
 import { useGameStore } from '../../../stores/gameStore.js'
@@ -70,10 +70,10 @@ export function Quiz({ letters, mode = 'quiz', lessonId, onExit }) {
     record(answer.id, value === question.answer)
   }
 
-  function advance() {
+  async function advance() {
     if (!selected) return
     if (index === questions.length - 1) {
-      if (isExam) submit(lessonId, answers)
+      if (isExam && await submit(lessonId, answers) === null) return
       setCompleted(true)
     } else {
       locked.current = false

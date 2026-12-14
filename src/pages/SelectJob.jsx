@@ -4,7 +4,7 @@ import { Navigate, useNavigate } from 'react-router-dom'
 import SetupSteps from '../components/game/SetupSteps.jsx'
 import Button from '../components/ui/Button.jsx'
 import Modal from '../components/ui/Modal.jsx'
-import { jobs } from '../data/initialState.js'
+import { jobs } from '../../shared/data/initialState.js'
 import { useGameStore } from '../stores/gameStore.js'
 import { yen } from '../utils/format.js'
 

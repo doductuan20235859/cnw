@@ -1,21 +1,22 @@
 import { ArrowRight, BookOpen, Coins, HeartPulse, House, Landmark, Languages, Map, MapPin, Shovel, ShoppingBasket, Sprout, X } from 'lucide-react'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { BrowserRouter, Link, NavLink, Navigate, Outlet, Route, Routes, useNavigate } from 'react-router-dom'
-import { avatars } from '../data/characters.js'
+import { avatars } from '../../shared/data/characters.js'
 import Work from '../features/journey/Work.jsx'
 import { Schedule, PlayArea } from '../features/journey/Journey.jsx'
-import { reserve } from '../features/journey/rules.js'
+import { reserve } from '../../shared/features/journey/rules.js'
 import HomePage from '../features/home/HomePage.jsx'
 import BankPage from '../features/bank/BankPage.jsx'
-import { letters } from '../features/bank/bankRules.js'
-import { foodHealth } from '../features/home/homeRules.js'
-import { canConsume, foods, yen } from '../features/job/lotusRules.js'
+import { letters } from '../../shared/features/bank/bankRules.js'
+import { foodHealth } from '../../shared/features/home/homeRules.js'
+import { canConsume, foods, yen } from '../../shared/features/job/lotusRules.js'
 import { StressMeter, StressNotice } from '../features/stress/StressMeter.jsx'
-import StudyCenter from '../features/study/StudyCenter.jsx'
-import { japanesePoints } from '../features/study/studyProgress.js'
+import { japanesePoints } from '../../shared/features/study/studyProgress.js'
 import { useGameStore } from '../stores/gameStore.js'
+import Account, { AccountLink, SyncNotice } from './Account.jsx'
 import './lotus-preview.css'
 
+const StudyCenter = lazy(()=>import('../features/study/StudyCenter.jsx'))
 const TravelPage = lazy(() => import('../features/travel/TravelPage.jsx'))
 
 const links = [
@@ -92,8 +93,8 @@ function MarketPreview() {
                 {stressRecovery && <><br/><span className="stress-food">−{stressRecovery} Stress</span></>}
               </p>
               <strong>{yen(price)}</strong>{!!rent && <small>Sau trọ {yen(farm.money-price-rent)}</small>}
-              <button className="lotus-button lotus-start" disabled={!canConsume(foods[id], farm.health, stress) || farm.money < price} onClick={() => {
-                const result = buy(id)
+              <button className="lotus-button lotus-start" disabled={!canConsume(foods[id], farm.health, stress) || farm.money < price} onClick={async () => {
+                const result = await buy(id)
                 if (result) setNotice({ id, ...result })
               }}><ShoppingBasket size={16} /> {!canConsume(foods[id], farm.health, stress) ? 'Đã đầy sức khỏe' : farm.money < price ? 'Thiếu tiền' : 'Mua'}</button>
             </div>
@@ -116,14 +117,14 @@ function Brand() {
 function IntroLayout() {
   return (
     <div className="lotus-app lotus-intro">
-      <header className="lotus-intro-header"><div><Brand /></div></header>
+      <header className="lotus-intro-header"><div><Brand /><AccountLink /></div></header>
       <Outlet />
     </div>
   )
 }
 
 function Welcome({ player, onSave }) {
-  const { archives, resumeRun } = useGameStore()
+  const { archives, resumeRun, cloudUser, selectCloud, pending } = useGameStore()
   return (
     <main className="lotus-welcome">
       <div className="lotus-welcome-copy">
@@ -135,7 +136,7 @@ function Welcome({ player, onSave }) {
           : <Link className="lotus-button lotus-start" to="/create-character">Bắt đầu hành trình <ArrowRight size={19} /></Link>}
         {player && <div className="journey">
           <Link to="/new">Tạo hành trình mới ở ô khác</Link>
-          {archives.map((item,i)=><button key={i} onClick={()=>onSave(resumeRun(i,player))}>Mở {item.player.name} · Tuần {item.run.week} · {item.run.ending?.reason || (item.run.challenge?'Thử thách':'Tự do')}</button>)}
+          {archives.map((item,i)=><button key={i} disabled={!!pending} onClick={()=>cloudUser ? selectCloud(i) : onSave(resumeRun(i,player))}>Mở {item.player.name} · Tuần {item.run.week} · {item.run.ending?.reason || (item.run.challenge?'Thử thách':'Tự do')}</button>)}
         </div>}
       </div>
       <img src="/assets/lotus-field.png" alt="Ruộng sen và người lao động thu hoạch củ sen tại Nhật Bản" />
@@ -161,7 +162,8 @@ function CharacterSetup({ player, onSave, previous }) {
   const navigate = useNavigate()
   const [error, setError] = useState('')
 
-  function submit(event) {
+  const {cloudUser,saveCloudPlayer,pending}=useGameStore()
+  async function submit(event) {
     event.preventDefault()
     const fields = new FormData(event.currentTarget)
     const name = String(fields.get('name')).trim()
@@ -169,8 +171,14 @@ function CharacterSetup({ player, onSave, previous }) {
       setError('Tên nhân vật cần ít nhất 2 ký tự.')
       return
     }
-    if (!player) useGameStore.getState().newRun(fields.get('mode')==='challenge',previous)
-    onSave({ name, age: Number(fields.get('age')), avatarId: fields.get('avatar') })
+    const profile={ name, age:Number(fields.get('age')), avatarId:fields.get('avatar') }
+    const challenge=fields.get('mode')==='challenge'
+    if (cloudUser) {
+      if(!await saveCloudPlayer(profile,challenge,!!player)) return
+    } else {
+      if (!player) useGameStore.getState().newRun(challenge,previous)
+      onSave(profile)
+    }
     navigate('/game/job')
   }
 
@@ -198,7 +206,7 @@ function CharacterSetup({ player, onSave, previous }) {
         </fieldset>
         <div className="lotus-intro-actions">
           <Link className="lotus-edit" to={player ? '/game/job' : '/'}>Quay lại</Link>
-          <button className="lotus-button lotus-start" type="submit">{player ? 'Lưu nhân vật' : 'Bắt đầu'} <ArrowRight size={19} /></button>
+          <button className="lotus-button lotus-start" type="submit" disabled={!!pending}>{player ? 'Lưu nhân vật' : 'Bắt đầu'} <ArrowRight size={19} /></button>
         </div>
       </form>
     </main>
@@ -222,7 +230,7 @@ function GamePreview({ player, onDismiss }) {
           </nav>
         </aside>
         <div className="lotus-content">
-          <div className="lotus-topline"><span><MapPin size={17} /> Nhật Bản</span></div>
+          <div className="lotus-topline"><span><MapPin size={17} /> Nhật Bản</span><AccountLink /></div>
           <Schedule/>
           <div className="lotus-grid">
             <main className="lotus-main">
@@ -237,7 +245,10 @@ function GamePreview({ player, onDismiss }) {
 }
 
 export default function LotusPreview() {
-  const [player, setPlayer] = useState(readPlayer)
+  const [guest, setPlayer] = useState(readPlayer)
+  const {cloudUser,cloudPlayer,cloudReady,startCloud,syncBlocked}=useGameStore()
+  useEffect(()=>{void startCloud()},[startCloud])
+  const player=cloudUser ? cloudPlayer : guest
   const [welcome, setWelcome] = useState(false)
 
   function savePlayer(profile) {
@@ -250,11 +261,15 @@ export default function LotusPreview() {
     }
   }
 
+  if (!cloudReady) return <p role="status">Đang kiểm tra phiên chơi…</p>
+  if (syncBlocked) return <SyncNotice/>
   return (
     <BrowserRouter>
+      <SyncNotice/>
       <Routes>
         <Route element={<IntroLayout />}>
           <Route index element={<Welcome player={player} onSave={savePlayer} />} />
+          <Route path="account" element={<Account />} />
           <Route path="new" element={<CharacterSetup previous={player} onSave={savePlayer} />} />
           <Route path="create-character" element={<CharacterSetup player={player} onSave={savePlayer} />} />
         </Route>
@@ -262,7 +277,7 @@ export default function LotusPreview() {
           <Route index element={<Navigate to="/game/job" replace />} />
           <Route path="job" element={<Work />} />
           <Route path="shop" element={<MarketPreview />} />
-          <Route path="study/*" element={<StudyCenter />} />
+          <Route path="study/*" element={<Suspense fallback={<p>Đang tải bài học…</p>}><StudyCenter /></Suspense>} />
           <Route path="home" element={<HomePage player={player} />} />
           <Route path="bank" element={<BankPage />} />
           <Route path="travel" element={<Suspense fallback={<p>Đang mở bản đồ…</p>}><TravelPage /></Suspense>} />

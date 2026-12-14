@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, Check, X } from 'lucide-react'
 import { useGameStore } from '../../stores/gameStore.js'
-import { yen } from '../job/lotusRules.js'
-import { reserve } from '../journey/rules.js'
-import { bankConfig, paymentError } from './bankRules.js'
+import { yen } from '../../../shared/features/job/lotusRules.js'
+import { reserve } from '../../../shared/features/journey/rules.js'
+import { bankConfig, paymentError } from '../../../shared/features/bank/bankRules.js'
 
 export function BankDialog({ title, onClose, children }) {
   const ref = useRef(null)
@@ -60,10 +60,10 @@ export default function PaymentForm({ type, bank, balance, onSuccess }) {
     setPending({ type, amount, balance, revision: bank.transactions.length })
   }
 
-  function submit() {
+  async function submit() {
     if (submitting.current) return
     submitting.current = true
-    const receipt = confirm(pending)
+    const receipt = await confirm(pending)
     setPending(null)
     if (receipt.error) {
       setFailure(receipt.error)

@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Heart } from 'lucide-react'
-import { yen } from '../job/lotusRules.js'
+import { yen } from '../../../shared/features/job/lotusRules.js'
 import { Art, Photo, Scene } from './Artwork.jsx'
-import { available, date, destinations, events, getGift, gifts, percent, progress, slots, stamps } from './destinations.js'
-import { awards } from './rewards.js'
+import { available, date, destinations, events, getGift, gifts, percent, progress, slots, stamps } from '../../../shared/features/travel/destinations.js'
+import { awards } from '../../../shared/features/travel/rewards.js'
 import { DisplayButton } from './Decoration.jsx'
 
 function best(photos) {

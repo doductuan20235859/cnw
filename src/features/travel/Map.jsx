@@ -1,9 +1,9 @@
 import { useRef, useState } from 'react'
 import { Check, TrainFront } from 'lucide-react'
-import { yen } from '../job/lotusRules.js'
-import { available, gifts, percent, places, progress, shopGift, stamps, TP } from './destinations.js'
+import { yen } from '../../../shared/features/job/lotusRules.js'
+import { available, gifts, percent, places, progress, shopGift, stamps, TP } from '../../../shared/features/travel/destinations.js'
 import { Art, Scene } from './Artwork.jsx'
-import { estimate } from './travelRules.js'
+import { estimate } from '../../../shared/features/travel/travelRules.js'
 
 function JapanMap({ selected, choose, travel }) {
   return <div className="jp-map">
@@ -49,7 +49,7 @@ export function Quests({ place, travel }) {
 }
 
 import { useGameStore } from '../../stores/gameStore.js'
-import { reserve, target } from '../journey/rules.js'
+import { reserve, target } from '../../../shared/features/journey/rules.js'
 
 function Planner({ place, balance, action, cancel, travel }) {
   const s = useGameStore()

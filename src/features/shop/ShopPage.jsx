@@ -3,7 +3,7 @@ import ActionCard from '../../components/game/ActionCard.jsx'
 import ModuleHeading from '../../components/game/ModuleHeading.jsx'
 import Button from '../../components/ui/Button.jsx'
 import Card from '../../components/ui/Card.jsx'
-import { actions } from '../../data/actions.js'
+import { actions } from '../../../shared/data/actions.js'
 import { useGameStore } from '../../stores/gameStore.js'
 
 export default function ShopPage() {

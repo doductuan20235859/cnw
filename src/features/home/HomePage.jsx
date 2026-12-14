@@ -2,15 +2,15 @@ import { useEffect, useRef, useState } from 'react'
 import { Armchair, BedDouble, BookOpen, Boxes, HeartPulse, ShoppingBag, X } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useGameStore } from '../../stores/gameStore.js'
-import { avatars } from '../../data/characters.js'
-import { japanesePoints } from '../study/studyProgress.js'
-import { yen } from '../job/lotusRules.js'
-import { cooldown, furniture, levels, restPower } from './homeRules.js'
+import { avatars } from '../../../shared/data/characters.js'
+import { japanesePoints } from '../../../shared/features/study/studyProgress.js'
+import { yen } from '../../../shared/features/job/lotusRules.js'
+import { cooldown, furniture, levels, restPower } from '../../../shared/features/home/homeRules.js'
 import RoomScene from './RoomScene.jsx'
 import FurnitureShop from './FurnitureShop.jsx'
 import RoomRecovery, { Entertainment } from '../stress/RoomRecovery.jsx'
-import { stressConfig } from '../stress/stressConfig.js'
-import { restRelief } from '../stress/stressRules.js'
+import { stressConfig } from '../../../shared/features/stress/stressConfig.js'
+import { restRelief } from '../../../shared/features/stress/stressRules.js'
 import './home.css'
 
 function RestButton({ lastRest, power, health, onRest }) {
@@ -105,8 +105,8 @@ export default function HomePage({ player }) {
     return () => clearTimeout(timer)
   }, [notice])
 
-  function arrange(item, action) {
-    const result = change(item.id, action)
+  async function arrange(item, action) {
+    const result = await change(item.id, action)
     setDetail(null)
     if (result.error) return setNotice({ text: result.error })
     const placed = action === 'store' ? 'Đã cất ' : 'Đã đặt '
@@ -115,8 +115,9 @@ export default function HomePage({ player }) {
     setNotice({ text: placed + item.name.toLowerCase() + payment, upgraded, item })
   }
 
-  function sleep() {
-    const result = rest()
+  async function sleep() {
+    const result = await rest()
+    if (!result) return
     if (result.error) return setNotice({ text: result.error })
     setNotice({ text: '+' + (result.farm.health - farm.health) + ' sức khỏe', sleeping: true })
   }

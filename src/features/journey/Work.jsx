@@ -1,11 +1,11 @@
 import { lazy, Suspense, useEffect, useEffectEvent, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useGameStore } from '../../stores/gameStore.js'
-import { averageHarvest, yen } from '../job/lotusRules.js'
-import { getStressEffects, restRelief } from '../stress/stressRules.js'
+import { averageHarvest, yen } from '../../../shared/features/job/lotusRules.js'
+import { getStressEffects, restRelief } from '../../../shared/features/stress/stressRules.js'
 import Risk from './Risk.jsx'
-import { jobs, quote } from './rules.js'
-import { answer, tasks } from './tasks.js'
+import { jobs, quote } from '../../../shared/features/journey/rules.js'
+import { answer, tasks } from '../../../shared/features/journey/tasks.js'
 import JobScene from './JobScene.jsx'
 
 const LotusWork = lazy(()=>import('../job/LotusWork.jsx'))

@@ -1,7 +1,7 @@
 import { Router } from 'express'
-import * as engine from '../src/engine/gameEngine.js'
-import { actions } from '../src/data/actions.js'
-import { actionError } from '../src/engine/actionSystem.js'
+import * as engine from '../shared/engine/gameEngine.js'
+import { actions } from '../shared/data/actions.js'
+import { actionError } from '../shared/engine/actionSystem.js'
 import { GameSave } from './models.js'
 import { requireAccount } from './auth.js'
 

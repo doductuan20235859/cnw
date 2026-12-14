@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useState } from 'react'
-import { clamp, stars } from './games.js'
+import { clamp, stars } from '../../../shared/features/travel/games.js'
 import './special.css'
 
 // Derive each board from the saved trip seed, including after a reload.

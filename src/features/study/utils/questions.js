@@ -1,4 +1,4 @@
-import { directions, lessonsByAlphabet } from '../data/kana.js'
+import { directions, lessonsByAlphabet } from '../../../../shared/features/study/data/kana.js'
 
 export function shuffle(items) {
   const shuffled = [...items]

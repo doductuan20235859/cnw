@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Phone, Timer } from 'lucide-react'
 import { useGameStore } from '../../stores/gameStore.js'
-import { tools } from '../job/lotusRules.js'
-import { stressConfig as config } from './stressConfig.js'
-import { remaining, workStatus } from './stressRules.js'
+import { tools } from '../../../shared/features/job/lotusRules.js'
+import { stressConfig as config } from '../../../shared/features/stress/stressConfig.js'
+import { remaining, workStatus } from '../../../shared/features/stress/stressRules.js'
 
 function timerLabel(seconds) {
   return [Math.floor(seconds / 60), seconds % 60].map(n => String(n).padStart(2, '0')).join(':')
@@ -29,7 +29,7 @@ export function Entertainment({ id, onDone }) {
   const device = config.entertainment[id]
   return <>
     <button className="room-primary" disabled={!stress || !!seconds}
-      onClick={() => { if (relax(id)) onDone() }}>{device.label} · −{device.recovery} Stress</button>
+      onClick={async () => { if (await relax(id)) onDone() }}>{device.label} · −{device.recovery} Stress</button>
     <small>{seconds ? 'Giải trí tiếp sau '+timerLabel(seconds) : !stress ? 'Bạn đã hoàn toàn thư giãn.' : 'Các thiết bị giải trí dùng chung thời gian chờ 5 phút.'}</small>
   </>
 }
@@ -49,8 +49,8 @@ export default function RoomRecovery() {
   const callWait = remaining(lastFamilyCallAt, config.cooldown.call, now)
   const started = emergencyUntil != null
   const wait = started ? Math.max(0, Math.ceil((emergencyUntil - now) / 1000)) : 0
-  function call() {
-    const result = relax('call')
+  async function call() {
+    const result = await relax('call')
     refresh()
     if (result) setConversation(result.dialogue)
   }
@@ -71,8 +71,8 @@ export default function RoomRecovery() {
       <div><h2>Nghỉ khẩn cấp</h2>
         <p>Miễn phí · {config.cooldown.emergency / 1000} giây · Hồi tối thiểu {config.emergencyHealth} HP{locked && ' và hạ Stress xuống '+config.emergencyStress}.</p>
       </div>
-      <button type="button" className="room-primary" disabled={!!wait} onClick={() => {
-        if (emergencyRest(started)) setFinished(started)
+      <button type="button" className="room-primary" disabled={!!wait} onClick={async () => {
+        if (await emergencyRest(started)) setFinished(started)
         refresh()
       }}>
         <Timer size={16}/>{wait ? 'Đang nghỉ '+timerLabel(wait) : started ? 'Hoàn tất nghỉ' : 'Nghỉ khẩn cấp'}

@@ -2,7 +2,7 @@
 
 Người chơi vào vai một lao động Việt Nam tại Nhật Bản, bắt đầu với nghề đào củ sen. Học tiếng Nhật giúp tăng tiền công và mở thêm lựa chọn nghề nghiệp. Người chơi cân đối sinh hoạt, đầu tư dụng cụ và phòng trọ, trả khoản nợ xuất khẩu lao động rồi gửi tiền về giúp gia đình tại Việt Nam.
 
-> **Bản mở rộng đã tích hợp trong game.** Mục 1–10 mô tả luật gốc. Mục 11 bổ sung chế độ Thử thách và các kết cục thua. Mục 12–14 mô tả nghề mới, hoạt động sinh hoạt và minigame du lịch cho cả hai chế độ. Mục 15 có ví dụ và tình huống kiểm thử. Các ô hành trình được lưu cục bộ trên trình duyệt.
+> **Bản mở rộng đã tích hợp trong game.** Mục 1–10 mô tả luật gốc. Mục 11 bổ sung chế độ Thử thách và các kết cục thua. Mục 12–14 mô tả nghề mới, hoạt động sinh hoạt và minigame du lịch cho cả hai chế độ. Mục 15 có ví dụ và tình huống kiểm thử. Tài khoản lưu nhiều hành trình qua API và MongoDB. Người chơi khách giữ bản cục bộ trên trình duyệt.
 
 ## 1. Bốn chỉ số nhân vật
 
@@ -74,7 +74,7 @@ Người chơi có thể dành một phần thu nhập để đi du lịch ngay 
 | **Du lịch** | `src/features/travel/` quản lý điểm đến, lịch trình, hoạt động, ảnh, đồ lưu niệm và nhật ký. |
 | **Giao diện** | `src/pages/LotusPreview.jsx` hiển thị nhân vật và điều hướng giữa sáu mục chơi. |
 | **Stress** | `src/features/stress/` quản lý cấu hình, các mức hiệu suất, ngưỡng quá tải và quy tắc thay đổi Stress. |
-| **Bản lưu** | Zustand lưu `farm`, `study`, `home`, `bank`, `travel`, `stress` và `stressState` trong `localStorage` với khóa `xkld-simulator-demo`. Bản lưu cũ được bổ sung dữ liệu mặc định cho các mục còn thiếu. |
+| **Bản lưu** | Khi đăng nhập, frontend gửi hành động tới `/api/journeys/:id/commands` để backend cập nhật MongoDB và trả trạng thái cho Zustand. Chế độ khách dùng `localStorage` với khóa `xkld-simulator-demo`. Bản lưu cũ được bổ sung dữ liệu mặc định cho các mục còn thiếu. |
 
 ### Thông số khởi đầu
 
@@ -329,7 +329,7 @@ Ví dụ, với 4.500 ¥ ban đầu, người chơi có thể mua cây cảnh nh
 
 Phòng hiển thị hiệu ứng khi đặt đồ, thanh toán, hồi sức và lên cấp. Khi nghỉ, chữ **Zzz** xuất hiện trên chỗ ngủ. Quạt có cánh quay, tivi phát sáng và đèn đổi độ sáng khi bật hoặc tắt.
 
-- `src/features/home/homeRules.js` quy định giá, vị trí dùng chung, cấp phòng, mức hồi sức và thời gian chờ.
+- `shared/features/home/homeRules.js` quy định giá, vị trí dùng chung, cấp phòng, mức hồi sức và thời gian chờ.
 - `RoomScene.jsx` đặt ảnh nội thất theo vị trí cố định trên nền phòng. `FurnitureShop.jsx` quản lý danh mục và bộ lọc. `HomePage.jsx` xử lý tương tác, thông tin phòng và đồng hồ. Ảnh nằm trong `public/assets/home/`.
 - Game Store lưu danh sách sở hữu (`home.owned`), món đang đặt theo vị trí (`home.equipped`), trạng thái đèn (`home.lights`), tổng giá trị (`home.value`), cấp phòng (`home.level`) và thời điểm nghỉ thành công gần nhất (`home.lastRest`). Lượt nghỉ tiếp theo mở sau 600.000 mili giây kể từ mốc này.
 - Khi kiểm tra bản lưu, cần đối chiếu số dư và sức khỏe ở cả phòng, chợ và ruộng sen. Thử thay quạt bằng điều hòa, cất tủ lạnh, đổi giường trong lúc chờ và tải lại trang để kiểm tra hiệu ứng của từng món.
@@ -440,7 +440,7 @@ Hết TP sau hoạt động cuối hoặc chủ động về sẽ mở tổng k�
 
 Các sự kiện hiện có gồm mưa, cửa hàng giảm 20%, hoa anh đào và mây tan. Hai sự kiện sau chỉ xuất hiện ở Phú Sĩ. Giảm giá chỉ xuất hiện khi còn quà để mua. Ảnh chụp trong thời tiết đặc biệt được lưu riêng. Mỗi hoạt động chơi một lần mỗi chuyến. Chỉ mua quà không đủ để đóng tem. Để hoàn thành nhiệm vụ ảnh, cần chọn ảnh đạt ít nhất 1 sao hoặc mức cao hơn ghi tại nhiệm vụ.
 
-Mỗi chuyến có 40% cơ hội gặp tối đa một sự kiện phù hợp với điểm đến. Lưu sự kiện cùng chuyến để tải lại không đổi kết quả. Dùng mùa và thời tiết theo cảnh trước khi có lịch bốn mùa. Khi mở thêm điểm đến, bổ sung mini-game và các thành tựu tương ứng. Tại Hiroshima, tôn trọng lịch sử địa phương, không dùng biến cố đau thương làm thử thách. Khi chuyển sang lưu tài khoản trực tuyến, máy chủ cần kiểm tra giao dịch và phần thưởng.
+Mỗi chuyến có 40% cơ hội gặp tối đa một sự kiện phù hợp với điểm đến. Lưu sự kiện cùng chuyến để tải lại không đổi kết quả. Dùng mùa và thời tiết theo cảnh trước khi có lịch bốn mùa. Khi mở thêm điểm đến, bổ sung mini-game và các thành tựu tương ứng. Tại Hiroshima, tôn trọng lịch sử địa phương, không dùng biến cố đau thương làm thử thách. Máy chủ tính chi phí và phần thưởng cho tài khoản dựa trên kết quả minigame gửi từ trình duyệt.
 
 ## 10. Hệ thống Stress
 

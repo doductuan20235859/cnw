@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { initialTravel, travelCommand } from './travelRules.js'
-import { destinations, getActivity, percent } from './destinations.js'
-import { cakeScore, findStars, frameAt, ratePhoto, stars } from './games.js'
+import { initialTravel, travelCommand } from '../../../shared/features/travel/travelRules.js'
+import { destinations, getActivity, percent } from '../../../shared/features/travel/destinations.js'
+import { cakeScore, findStars, frameAt, ratePhoto, stars } from '../../../shared/features/travel/games.js'
 
 function simulator(money = 200000, roll = .85) {
   let state = { farm: { money, health: 99 }, home: { equipped: { bed: 'futon' } }, travel: initialTravel }

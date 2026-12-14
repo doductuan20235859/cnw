@@ -4,7 +4,7 @@ import Button from '../components/ui/Button.jsx'
 import Card from '../components/ui/Card.jsx'
 import CharacterAvatar from '../components/game/CharacterAvatar.jsx'
 import SetupSteps from '../components/game/SetupSteps.jsx'
-import { avatars, backgrounds } from '../data/characters.js'
+import { avatars, backgrounds } from '../../shared/data/characters.js'
 import { useGameStore } from '../stores/gameStore.js'
 
 export default function CreateCharacter() {

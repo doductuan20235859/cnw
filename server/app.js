@@ -2,6 +2,7 @@ import cookieParser from 'cookie-parser'
 import express from 'express'
 import mongoose from 'mongoose'
 import { authRoutes } from './auth.js'
+import { journeys } from './journeys.js'
 import { saveRoutes } from './saves.js'
 
 export const app = express()
@@ -23,6 +24,7 @@ app.get('/api/health', (req, res) => {
 })
 app.use('/api/auth', authRoutes)
 app.use('/api/save', saveRoutes)
+app.use('/api/journeys', journeys)
 app.use('/api', (_req, res) => res.status(404).json({ message: 'Không tìm thấy API.' }))
 app.use((error, _req, res, _next) => {
   if (error.type === 'entity.parse.failed') return res.status(400).json({ message: 'Dữ liệu JSON không hợp lệ.' })

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { tasks, answer } from './tasks.js'
+import { tasks, answer } from '../../../shared/features/journey/tasks.js'
 import { paintJob } from './sceneArt.js'
 
 const sprite = {naturalWidth:64,naturalHeight:16}

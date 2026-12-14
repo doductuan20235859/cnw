@@ -1,10 +1,10 @@
 import test, { beforeEach } from 'node:test'
 import assert from 'node:assert/strict'
-import { averageHarvest, basePay } from '../job/lotusRules.js'
-import { available } from '../travel/destinations.js'
-import { kanaById } from '../study/data/kana.js'
-import { quote, service } from './rules.js'
-import { answer } from './tasks.js'
+import { averageHarvest, basePay } from '../../../shared/features/job/lotusRules.js'
+import { available } from '../../../shared/features/travel/destinations.js'
+import { kanaById } from '../../../shared/features/study/data/kana.js'
+import { quote, service } from '../../../shared/features/journey/rules.js'
+import { answer } from '../../../shared/features/journey/tasks.js'
 
 let save
 globalThis.window = { localStorage: { getItem:()=>save, setItem:(_,data)=>{ save=data } } }
