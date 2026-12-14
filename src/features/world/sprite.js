@@ -223,7 +223,7 @@ export function paint(ctx, avatar, pose, facing, beat, outfit) {
     block(16,top+16,5,9,'W')
     block(17,top+13+beat%2,4,6,'F')
     rect(20+beat%2,top+10,1,6,'C')
-  } else if (['study','lift','wash'].includes(pose)) {
+  } else if (pose==='study' || pose==='lift' || (pose==='wash' && facing!=='back')) {
     const y=top+19+beat%2
     if (pose==='study') {
       block(5,y,14,8,'G')
@@ -244,6 +244,10 @@ export function paint(ctx, avatar, pose, facing, beat, outfit) {
     }
     block(4,y+2,4,5,'F')
     block(16,y+2,4,5,'F')
+  }
+  if (pose==='wash' && facing==='back') {
+    // Face the washer and reach towards its control panel.
+    block(17,top+15-beat%2,4,6,'F')
   }
   if (pose==='pray') {
     block(6,top+19,12,5,'W')
@@ -268,7 +272,7 @@ export function paint(ctx, avatar, pose, facing, beat, outfit) {
     block(16,top+17,6,5,'W')
     block(19,top+14+beat%2,4,5,'F')
   }
-  if (pose==='eat' && facing!=='back') {
+  if ((pose==='eat' || pose==='snack') && facing!=='back') {
     const lift=[0,1,3,5,6,6,5,2][beat%8]
     block(5,top+22,14,5,'P')
     rect(7,top+22,10,1,'A')

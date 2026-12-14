@@ -1,0 +1,31 @@
+.map-local .mission-open {
+  background:#27493f; color:#fff1ca; border-color:#261a19;
+  box-shadow:inset 0 -3px #16332e; text-align:left;
+}
+.map-local .mission-open:hover { background:#366455; }
+.mission-open small { display:block; color:#ffda84; margin-top:3px; }
+.mission-log { display:grid; gap:12px; color:#45281d; }
+.mission-log header, .mission-log li, .mission-current button {
+  display:flex; align-items:center; gap:10px;
+}
+.mission-log header { justify-content:space-between; }
+.mission-log progress { display:block; width:100%; height:10px; accent-color:#327357; }
+.mission-current { padding:16px; border:2px solid #af703f; background:#fff3d8; box-shadow:0 3px #d7ad77; }
+.mission-current small { color:#855125; font-weight:bold; letter-spacing:.08em; }
+.mission-current h2 { margin:6px 0; font-size:1.25rem; line-height:1.3; }
+.mission-current p { margin:6px 0 12px; line-height:1.45; }
+.mission-current button {
+  width:100%; justify-content:center; padding:10px; margin-top:10px; min-height:42px;
+  color:white; background:#275847; border:2px solid #293229; box-shadow:0 3px #182e25;
+  font-weight:bold; cursor:pointer;
+}
+.mission-current button+button { color:#45281d; background:#ffda84; }
+.mission-current button:hover { filter:brightness(1.12); }
+.mission-log ol { list-style:none; padding:0; margin:0; }
+.mission-log li { padding:6px 8px; border-bottom:1px dashed #ccac7c; }
+.mission-log li span { display:grid; place-items:center; font-size:13px; width:24px; height:24px; border:1px solid #99704d; }
+.mission-log li[data-done=true] span { background:#28624e; color:white; }
+.mission-log li[aria-current=step] { background:#ffda84; font-weight:bold; }
+@media (max-width:740px),(max-height:560px) {
+  .mission-open small { display:none; }
+}

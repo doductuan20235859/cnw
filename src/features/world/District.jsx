@@ -1,7 +1,7 @@
 import { duration } from '../../../shared/features/journey/sleep.js'
 import { LateWarning } from './Routine.jsx'
 import { useEffect, useState } from 'react'
-import { ArrowRight, BookOpen, BriefcaseBusiness, HeartPulse, House, Landmark, MapPin, Utensils } from 'lucide-react'
+import { ArrowRight, BookOpen, BriefcaseBusiness, HeartPulse, House, Landmark, MapPin, ShoppingBag, Utensils } from 'lucide-react'
 import { useGameStore } from '../../stores/gameStore.js'
 import { foodHealth } from '../../../shared/features/home/homeRules.js'
 import { foods, yen } from '../../../shared/features/job/lotusRules.js'
@@ -10,7 +10,7 @@ import { checkActivity } from './paths.js'
 import { district, places } from '../../../shared/features/journey/district.js'
 
 const groups = {
-  'Tất cả':MapPin, 'Gần nhà':House, 'Ăn uống':Utensils, 'Sức khỏe':HeartPulse,
+  'Tất cả':MapPin, 'Gần nhà':House, 'Ăn uống':Utensils, 'Mua sắm':ShoppingBag, 'Sức khỏe':HeartPulse,
   'Học tập':BookOpen, 'Công việc':BriefcaseBusiness, 'Tài chính':Landmark,
 }
 
@@ -52,7 +52,7 @@ export function ConfirmAction({id,act}) {
   return <div className="map-picks">
     <strong>{places[s.run.place]} · {name}</strong>
     {food && <img className="atlas-meal" src={'/assets/'+food.image} alt=""/>}
-    <p>{food && 'Ăn ngay tại chỗ · '}{minutes?minutes+' phút':turns+' lượt'}{weekly.includes(id) && ' · Một lần mỗi tuần'}</p>
+    <p>{food && (s.run.place==='supermarket'?'Thanh toán rồi ăn gần cửa ra · ':'Ăn ngay tại chỗ · ')}{minutes?minutes+' phút':turns+' lượt'}{weekly.includes(id) && ' · Một lần mỗi tuần'}</p>
     <p>{gain>0 && '+'}{gain} HP · −{Math.min(s.stress,relief)} Stress</p>
     {['clinic','pharmacy'].includes(id) && <p>{s.run.sleep?.ill?'Hồi phục khỏi bệnh thiếu ngủ.':id==='pharmacy'?'Chỉ dùng gói hồi phục khi nhân vật bị ốm.':'Khám và hồi phục sức khỏe.'}</p>}
     <LateWarning run={s.run} turns={turns} minutes={minutes}/>

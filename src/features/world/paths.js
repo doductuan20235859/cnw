@@ -1,3 +1,4 @@
+import { clothes } from '../../../shared/features/journey/fashion.js'
 import { compilePath } from './walkTrack.js'
 import { district, places, stands, servicesAt, vendorFor } from '../../../shared/features/journey/district.js'
 import { foods, canConsume } from '../../../shared/features/job/lotusRules.js'
@@ -18,7 +19,12 @@ const devices = { radio:[56,67], console:[68,67], tv:[62,66], smalltv:[62,66], f
 export function activityPath(id, home, place) {
   if (place && !['room','alley','park'].includes(place)) {
     const scene=district[place]
-    return {points:[stands[place],...scene.approach],pose:scene.pose,hold:1600}
+    if (id.startsWith('outfit:') && place==='boutique') return {
+      points:scene.checkout,pose:'reach',facing:'back',hold:850,
+      after:{points:scene.mirror,pose:'look',facing:'right'},
+    }
+    return {points:[stands[place],...scene.approach],pose:scene.pose,facing:scene.facing,
+      hold:scene.meal?650:1600,after:id.startsWith('food:') ? scene.meal : undefined}
   }
   if (id === 'walk') return { points: parkLoop, duration: 5450, pose:'sit', finish:bench, hold:1200 }
   if (id === 'greet') return { points:[stands.alley,[47,69]], pose:'wave', hold:1450 }
@@ -38,6 +44,14 @@ export function activityPath(id, home, place) {
 
 export function checkActivity(s, id, now = Date.now()) {
   if (busy(s)) return 'Hãy hoàn thành việc đang làm.'
+  if (id.startsWith('outfit:')) {
+    const key=id.slice(7)
+    if (s.run.place!=='boutique') return 'Hãy tới tiệm thời trang.'
+    if (!Object.hasOwn(clothes,key) || !clothes[key].price) return 'Không có trang phục này.'
+    if (s.run.wardrobe?.owned.includes(key)) return 'Trang phục đã có trong tủ.'
+    if (s.farm.money<clothes[key].price) return 'Thiếu tiền'
+    return
+  }
   if (id.startsWith('food:')) {
     const index=Number(id.slice(5)), food=foods[index]
     if (!food || !Number.isInteger(index)) return 'Món không có trong thực đơn.'
@@ -60,6 +74,11 @@ export function checkActivity(s, id, now = Date.now()) {
 export async function perform(s, id) {
   const error = checkActivity(s,id)
   if (error) return { error }
+  if (id.startsWith('outfit:')) {
+    const key=id.slice(7)
+    if (!await s.fashion('buy',s.run.seq,key)) return null
+    return {text:'Đã mua và mặc '+clothes[key].name}
+  }
   if (id.startsWith('food:')) return s.buyLotusFood(Number(id.slice(5)))
   if (id === 'rest') return s.restAtHome()
   if (id === 'call' || Object.hasOwn(devices,id)) return s.relaxAtHome(id)
@@ -93,7 +112,9 @@ export function planActivity(id,place,home,origin) {
   if (path.finish && !finish) return null
   const at = finish?.at(-1) || approach.at(-1)
   const eat = id==='cook' ? grid.route(at,[56,71]) : null
-  const back = grid.route(eat?.at(-1) || at,stands[place])
+  const after = path.after && grid.through(at,path.after.points)
+  if (path.after && !after) return null
+  const back = grid.route(after?.at(-1) || eat?.at(-1) || at,stands[place])
   if (!back || (id==='cook' && !eat)) return null
-  return { path, approach, finish, at, eat, back }
+  return { path, approach, finish, at, eat, after, back }
 }

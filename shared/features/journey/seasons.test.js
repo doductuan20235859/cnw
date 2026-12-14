@@ -49,10 +49,14 @@ test('Phối theo nhiệt độ, mưa và đồ đã có',()=>{
   assert.deepEqual(outfitFor({temperature:8,sky:'rain'},starter.owned),{top:'basic',bottom:'regular'})
 })
 
-test('Mua tại phố mua sắm, chống lặp, không tự mua gợi ý và giữ trang phục từng ô',()=>{
+test('Chỉ mua tại tiệm thời trang, chống lặp, không tự mua gợi ý và giữ trang phục từng ô',()=>{
   const g=game()
   assert.equal(g.dress('buy','rain'),false)
   g.go('market')
+  const beforeMarket=g.get()
+  assert.equal(g.dress('buy','rain'),false)
+  assert.equal(g.get(),beforeMarket)
+  g.go('boutique')
   const before=g.get()
   assert.equal(g.dress('buy','constructor'),false)
   assert.equal(g.dress('wear','rain'),false)
@@ -73,13 +77,13 @@ test('Mua tại phố mua sắm, chống lặp, không tự mua gợi ý và gi�
   restored.dress('suggest','today')
   assert.equal(restored.get().farm.money,balance)
   assert.equal(game().get().run.wardrobe,undefined)
-  g.go('market')
+  g.go('boutique')
   assert.equal(g.dress('buy','parka'),false)
 })
 
 test('Ảnh bên sông giữ lại đúng bộ đang mặc lúc chụp',()=>{
   const s=initialLotus()
-  Object.assign(s.run,{place:'market',left:3})
+  Object.assign(s.run,{place:'boutique',left:3})
   const g=game(s)
   assert.ok(g.dress('buy','rain'))
   g.go('river')
@@ -92,7 +96,7 @@ test('Ảnh bên sông giữ lại đúng bộ đang mặc lúc chụp',()=>{
 test('Đang bận không đổi trang phục hoặc kết cục',()=>{
   for(const lock of [{shift:{}},{closing:true},{ending:{}}]) {
     const s=initialLotus()
-    Object.assign(s.run,lock,{place:'market'})
+    Object.assign(s.run,lock,{place:'boutique'})
     const g=game(s)
     assert.equal(g.dress('buy','knit'),false)
     assert.equal(g.decide('goal','roots'),false)

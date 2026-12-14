@@ -20,23 +20,27 @@ export function journeyClient(set,get,local) {
   let tail = Promise.resolve()
   let generation = 0
 
-  function fail(error) {
+  function fail(error, phase='command') {
     const status=error.response?.status
     const message=api.apiError(error)
-    const blocked=!status || status===401 || status===409 || status>=500
+    // A failed login is a form error. A failed slot fetch must never
+    // expose an empty game as the player's account.
+    const blocked=get().syncBlocked || phase==='session' || get().sessionLoading ||
+      (!!get().cloudUser && (!status || [401,404,409].includes(status) || status>=500))
     if (blocked) generation++
-    set({syncError:message, syncBlocked:blocked && !!get().cloudUser})
+    set({syncError:message,syncBlocked:blocked,sessionLoading:false,
+      expired:blocked && status===401})
     return message
   }
 
-  async function accountAction(fn) {
+  async function accountAction(fn,phase) {
     if (get().pending) return false
     set({pending:1, syncError:''})
     try {
       await fn()
       return true
     } catch(error) {
-      fail(error)
+      fail(error,phase)
       return false
     } finally {
       set({pending:0,cloudReady:true})
@@ -45,15 +49,24 @@ export function journeyClient(set,get,local) {
 
   async function connect(user) {
     const guestSnapshot=persistedGuest(get())
-    set({...current(null),archives:[],guestSnapshot,cloudUser:user})
+    set({sessionLoading:true,guestSnapshot})
     const slots=await api.listJourneys()
     const save=slots.length ? await api.getJourney(slots[0].id) : null
-    set({...current(save),archives:slots.slice(1),syncBlocked:false})
+    set({...current(save),cloudUser:user,archives:slots.slice(1),sessionLoading:false,syncBlocked:false,expired:false})
   }
 
   function leave() {
-    const guest=get().guestSnapshot
-    set({...current(null),...guest,guestSnapshot:null,cloudUser:null,syncBlocked:false,syncError:''})
+    const guest=persistedGuest(get())
+    set({...current(null),...guest,guestSnapshot:null,cloudUser:null,syncBlocked:false,sessionLoading:false,expired:false,syncError:''})
+  }
+
+  function restoreSession() {
+    return accountAction(async()=>{
+      const user=await api.getSession()
+      if (user) await connect(user)
+      else if (get().cloudUser) leave()
+      else set({syncBlocked:false,expired:false})
+    },'session')
   }
 
   // Serialize commands, including the last study answer and exam submission.
@@ -61,7 +74,7 @@ export function journeyClient(set,get,local) {
     const ticket=generation
     const failure=()=>['changeFurniture','restAtHome','confirmPayment'].includes(command)
       ? {error:get().syncError || 'Chưa lưu được hành động.'} : null
-    if(get().syncBlocked || !get().cloudVersion) return Promise.resolve(failure())
+    if(get().sessionLoading || get().syncBlocked || !get().cloudVersion) return Promise.resolve(failure())
     set(s=>({pending:s.pending+1,syncError:''}))
     const send=async()=>{
       try {
@@ -88,10 +101,12 @@ export function journeyClient(set,get,local) {
     ...handlers,...local,
     cloudReady:false, cloudUser:null, cloudPlayer:null, cloudVersion:null,
     syncError:'', syncBlocked:false, pending:0, guestSnapshot:null,
-    startCloud:()=>boot ??= accountAction(async()=>{
-      const user=await api.getSession()
-      if(user) await connect(user)
-    }),
+    sessionLoading:false, expired:false,
+    startCloud:()=>boot ??= restoreSession(),
+    retryCloud:restoreSession,
+    returnToIntro:()=>{
+      if (!get().cloudUser && !get().pending) leave()
+    },
     loginCloud:(credentials,register)=>accountAction(async()=>{
       const user=await (register ? api.register : api.signIn)(credentials)
       await connect(user)
@@ -102,6 +117,7 @@ export function journeyClient(set,get,local) {
     }),
     saveCloudPlayer:(player,challenge,edit)=>accountAction(async()=>{
       const s=get()
+      if (!s.cloudUser || s.syncBlocked || (edit && !s.cloudVersion)) throw new Error('Missing active slot')
       const save=edit ? await api.editPlayer(s.cloudVersion,player) : await api.createJourney(player,challenge)
       const previous=s.cloudVersion && { ...s.cloudVersion,player:s.cloudPlayer,run:s.run }
       set({...current(save),archives:!edit && previous ? [previous,...s.archives] : s.archives})

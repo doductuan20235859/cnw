@@ -63,7 +63,7 @@ export function Forecast({ today, visit }) {
     <p>{ahead?'Gợi ý buổi sáng':'Gợi ý lúc này'} · {clothes[advice.top].name} + {clothes[advice.bottom].name}</p>
     <div className="life-links">
       <button onClick={()=>visit('closet','room')}><Shirt/> Tủ đồ</button>
-      <button onClick={()=>visit('boutique','market')}><ShoppingBag/> Tiệm thời trang</button>
+      <button onClick={()=>visit('boutique')}><ShoppingBag/> Tiệm thời trang</button>
     </div>
     <details><summary>Xem lịch tháng</summary>
       <Month today={today}/>

@@ -37,7 +37,7 @@ export function outfitFor(weather, ids=Object.keys(clothes)) {
 export function dress(s,action,seq,id) {
   const {run,farm}=s
   const room=(run.place??'room')==='room'
-  const shop=run.place==='market'
+  const shop=run.place==='boutique'
   if (busy(s) || seq!==run.seq || (!room && !shop)) return
   const wardrobe=run.wardrobe??starter
   function wear(change) {
