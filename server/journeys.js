@@ -3,6 +3,7 @@ import { avatars } from '../shared/data/characters.js'
 import { initialLotus, lotusActions, lotusState } from '../shared/lotus.js'
 import { kanaById, lessonById } from '../shared/features/study/data/kana.js'
 import { requireAccount } from './auth.js'
+import { nextBest } from './leaderboard.js'
 import { Journey } from './models.js'
 
 export const journeys = Router()
@@ -109,5 +110,9 @@ journeys.post('/:id/commands', async (req,res)=>{
   },()=>state)
   const result=actions[command](...args)
   if(state===doc.state) return res.status(422).json({message:result?.error || 'Hành động không phù hợp với trạng thái hiện tại.'})
-  return commit(req,res,{state:lotusState(state)},{result,notice:state.stressNotice})
+  const savedState = lotusState(state)
+  const patch = { state: savedState }
+  const updatedBest = nextBest(doc.best, savedState, new Date(), { wasChallenge: Boolean(doc.state?.run?.challenge) })
+  if (updatedBest && updatedBest !== doc.best) patch.best = updatedBest
+  return commit(req,res,patch,{result,notice:state.stressNotice})
 })

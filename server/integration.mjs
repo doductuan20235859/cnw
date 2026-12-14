@@ -6,6 +6,7 @@ import mongoose from 'mongoose'
 import axios from 'axios'
 import { MongoMemoryServer } from 'mongodb-memory-server-core'
 import { app } from './app.js'
+import { backfillLeaderboard, buildLeaderboardPipeline } from './leaderboard.js'
 import { Journey, Session, User } from './models.js'
 
 test('Express + MongoDB · tài khoản, hành trình, giao dịch đồng thời và tải lại',async t=>{
@@ -157,4 +158,122 @@ test('Express + MongoDB · tài khoản, hành trình, giao dịch đồng thờ
   assert.equal(savedTrip.state.travel.history[0].stars,3)
   assert.equal(savedTrip.state.travel.progress.fuji.scores.special,90)
   assert.equal(savedTrip.state.bank.transactions.length,1)
+})
+
+test('Leaderboard · xếp hạng toàn máy chủ, trùng tên, nhiều bản lưu, hòa điểm, phân trang và backfill', async (t) => {
+  const db = await MongoMemoryServer.create()
+  t.after(async () => { await mongoose.disconnect(); await db.stop() })
+  await mongoose.connect(db.getUri('leaderboard_tests'))
+  await Promise.all([User.init(), Session.init(), Journey.init()])
+  const server = app.listen(0, '127.0.0.1')
+  await once(server, 'listening')
+  t.after(() => server.close())
+  const root = 'http://127.0.0.1:' + server.address().port + '/api'
+
+  function client() {
+    let cookie = ''
+    return async (path, method = 'GET', body, status = 200) => {
+      const response = await fetch(root + path, {
+        method,
+        headers: { cookie, 'X-XKLD-Client': 'web', 'Content-Type': 'application/json' },
+        body: body && JSON.stringify(body),
+      })
+      const session = response.headers.get('set-cookie')
+      if (session) cookie = session.split(';')[0]
+      const result = response.status === 204 ? {} : await response.json()
+      if (status === null) return { status: response.status, ...result }
+      assert.equal(response.status, status, path + ' ' + (result.message ?? response.status))
+      return result
+    }
+  }
+
+  const guest = client(), u1 = client(), u2 = client(), u3 = client()
+  const player = { name: 'Nhân vật A', age: 23, avatarId: 'minh' }
+  const pw = randomUUID()
+
+  // Hai tài khoản trùng tên 'Trùng Tên' và một tài khoản thứ 3 để kiểm tra phân trang.
+  await u1('/auth/register', 'POST', { name: 'Trùng Tên', email: 'dup1@example.test', password: pw }, 201)
+  await u2('/auth/register', 'POST', { name: 'Trùng Tên', email: 'dup2@example.test', password: pw }, 201)
+  await u3('/auth/register', 'POST', { name: 'Người Thứ Ba', email: 'third@example.test', password: pw }, 201)
+
+  // Khách xem bảng rỗng & kiểm tra tham số sai trả 400.
+  const emptyBoard = await guest('/leaderboard')
+  assert.deepEqual(emptyBoard, { items: [], page: 1, limit: 20, total: 0, me: null })
+  await guest('/leaderboard?page=0', 'GET', null, 400)
+  await guest('/leaderboard?limit=51', 'GET', null, 400)
+  await guest('/leaderboard?page=abc', 'GET', null, 400)
+
+  // Chế độ Tự do và hành trình Thử thách chưa đi lượt nào không được ghi điểm.
+  const freeRun = (await u1('/journeys', 'POST', { player, challenge: false }, 201)).save
+  await u1('/journeys/' + freeRun.id + '/commands', 'POST', { command: 'digLotus', args: [50, 20, false, false, 0], revision: 1 })
+  const zeroTurn = (await u1('/journeys', 'POST', { player, challenge: true }, 201)).save
+  assert.equal((await guest('/leaderboard')).total, 0)
+
+  // Tài khoản 1 đi 1 lượt ở hành trình Thử thách đầu tiên -> ghi kỷ lục.
+  const play1 = await u1('/journeys/' + zeroTurn.id + '/commands', 'POST', { command: 'digLotus', args: [50, 20, false, false, 0], revision: 1 })
+  const doc1 = await Journey.findById(zeroTurn.id).lean()
+  assert.ok(doc1.best && doc1.best.score > 0)
+  const peakScore = doc1.best.score
+
+  // Tiêu tiền mua nội thất làm giảm điểm hiện tại nhưng không được làm giảm kỷ lục best.
+  await u1('/journeys/' + zeroTurn.id + '/commands', 'POST', { command: 'changeFurniture', args: ['folding', 'buy'], revision: play1.save.revision })
+  const afterSpend = await Journey.findById(zeroTurn.id).lean()
+  assert.equal(afterSpend.best.score, peakScore)
+
+  // Tài khoản 1 tạo hành trình Thử thách thứ 2 với điểm cao hơn -> bảng vẫn chỉ có 1 dòng cho u1.
+  const secondRun = (await u1('/journeys', 'POST', { player: { ...player, name: 'Nhân vật B' }, challenge: true }, 201)).save
+  const tEarly = new Date('2026-12-14T01:00:00Z')
+  const tLate = new Date('2026-12-14T02:00:00Z')
+  await Journey.updateOne({ _id: secondRun.id }, {
+    $set: { best: { score: 970, money: 25000, days: 17, paid: 40000, health: 80, stress: 30, achievedAt: tEarly } },
+  })
+
+  // Tài khoản 2 (trùng tên với u1) đạt đúng 970 điểm nhưng muộn hơn -> xếp sau u1.
+  const u2Run = (await u2('/journeys', 'POST', { player, challenge: true }, 201)).save
+  await Journey.updateOne({ _id: u2Run.id }, {
+    $set: { best: { score: 970, money: 25000, days: 17, paid: 40000, health: 80, stress: 30, achievedAt: tLate } },
+  })
+
+  // Tài khoản 3 có bản lưu cũ chưa có best -> kiểm tra backfillLeaderboard.
+  const u3Run = (await u3('/journeys', 'POST', { player, challenge: true }, 201)).save
+  await Journey.updateOne({ _id: u3Run.id }, {
+    $set: { 'state.run.week': 2, 'state.run.left': 10, 'state.farm.money': 5000, 'state.bank.paid': 10000, 'state.farm.health': 70, 'state.stress': 20 },
+  })
+  const bf = await backfillLeaderboard(Journey)
+  assert.equal(bf.updated, 1)
+  // Chạy backfill lần 2 là idempotent.
+  assert.equal((await backfillLeaderboard(Journey)).updated, 0)
+
+  // Kiểm tra bảng xếp hạng: 3 tài khoản (u1 có 2 hành trình nhưng chỉ 1 dòng), u1 hạng 1, u2 hạng 2, u3 hạng 3.
+  const page1ForU3 = await u3('/leaderboard?page=1&limit=2')
+  assert.equal(page1ForU3.total, 3)
+  assert.equal(page1ForU3.items.length, 2)
+  assert.equal(page1ForU3.items[0].rank, 1)
+  assert.equal(page1ForU3.items[0].name, 'Trùng Tên')
+  assert.equal(page1ForU3.items[1].rank, 2)
+  assert.equal(page1ForU3.items[1].name, 'Trùng Tên')
+  // u3 nằm ở trang 2 nhưng me vẫn trả đúng hạng 3 ngay khi xem trang 1.
+  assert.equal(page1ForU3.me.rank, 3)
+  assert.equal(page1ForU3.me.isMe, true)
+  assert.equal(page1ForU3.me.name, 'Người Thứ Ba')
+
+  // Chỉ trả các trường công khai đã quy định.
+  const allowedKeys = ['rank', 'name', 'score', 'money', 'days', 'paid', 'health', 'stress', 'isMe'].sort()
+  assert.deepEqual(Object.keys(page1ForU3.items[0]).sort(), allowedKeys)
+
+  // u1 xem trang 1 thấy isMe đúng ở hạng 1, không lẫn với u2 trùng tên ở hạng 2.
+  const page1ForU1 = await u1('/leaderboard?page=1&limit=2')
+  assert.equal(page1ForU1.items[0].isMe, true)
+  assert.equal(page1ForU1.items[1].isMe, false)
+  assert.equal(page1ForU1.me.rank, 1)
+
+  // Trang 2 hiển thị u3.
+  const page2ForGuest = await guest('/leaderboard?page=2&limit=2')
+  assert.equal(page2ForGuest.items.length, 1)
+  assert.equal(page2ForGuest.items[0].rank, 3)
+  assert.equal(page2ForGuest.me, null)
+
+  // Kiểm tra explain plan trên MongoDB chạy thành công với index.
+  const plan = await Journey.aggregate(buildLeaderboardPipeline({ page: 1, limit: 20 })).explain('executionStats')
+  assert.ok(plan)
 })

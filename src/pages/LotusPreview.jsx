@@ -1,4 +1,4 @@
-import { ArrowRight, BookOpen, Coins, HeartPulse, House, Landmark, Languages, Map, MapPin, Shovel, ShoppingBasket, Sprout, X } from 'lucide-react'
+import { ArrowRight, BookOpen, Coins, HeartPulse, House, Landmark, Languages, Map, MapPin, Shovel, ShoppingBasket, Sprout, Trophy, X } from 'lucide-react'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { BrowserRouter, Link, NavLink, Navigate, Outlet, Route, Routes, useNavigate } from 'react-router-dom'
 import { avatars } from '../../shared/data/characters.js'
@@ -18,6 +18,7 @@ import './lotus-preview.css'
 
 const StudyCenter = lazy(()=>import('../features/study/StudyCenter.jsx'))
 const TravelPage = lazy(() => import('../features/travel/TravelPage.jsx'))
+const LeaderboardPage = lazy(() => import('../features/leaderboard/LeaderboardPage.jsx'))
 
 const links = [
   { path: '/game/job', title: 'Công việc', detail: 'Bảng việc làm', icon: Shovel },
@@ -26,6 +27,7 @@ const links = [
   { path: '/game/home', title: 'Phòng trọ', detail: 'Nghỉ ngơi và trang trí', icon: House },
   { path: '/game/bank', title: 'Ngân hàng', detail: 'Trả nợ và gửi tiền', icon: Landmark },
   { path: '/game/travel', title: 'Du lịch', detail: 'Khám phá Nhật Bản', icon: Map },
+  { path: '/game/leaderboard', title: 'Xếp hạng', detail: 'Bảng điểm toàn máy chủ', icon: Trophy },
 ]
 
 function PlayerPanel({ player, onDismiss }) {
@@ -117,7 +119,15 @@ function Brand() {
 function IntroLayout() {
   return (
     <div className="lotus-app lotus-intro">
-      <header className="lotus-intro-header"><div><Brand /><AccountLink /></div></header>
+      <header className="lotus-intro-header">
+        <div>
+          <Brand />
+          <div className="lb-header-links">
+            <Link className="lb-nav-link" to="/leaderboard"><Trophy size={16} /> Bảng xếp hạng</Link>
+            <AccountLink />
+          </div>
+        </div>
+      </header>
       <Outlet />
     </div>
   )
@@ -270,6 +280,7 @@ export default function LotusPreview() {
         <Route element={<IntroLayout />}>
           <Route index element={<Welcome player={player} onSave={savePlayer} />} />
           <Route path="account" element={<Account />} />
+          <Route path="leaderboard" element={<Suspense fallback={<p role="status">Đang tải bảng xếp hạng…</p>}><LeaderboardPage standalone /></Suspense>} />
           <Route path="new" element={<CharacterSetup previous={player} onSave={savePlayer} />} />
           <Route path="create-character" element={<CharacterSetup player={player} onSave={savePlayer} />} />
         </Route>
@@ -281,6 +292,7 @@ export default function LotusPreview() {
           <Route path="home" element={<HomePage player={player} />} />
           <Route path="bank" element={<BankPage />} />
           <Route path="travel" element={<Suspense fallback={<p>Đang mở bản đồ…</p>}><TravelPage /></Suspense>} />
+          <Route path="leaderboard" element={<Suspense fallback={<p role="status">Đang tải bảng xếp hạng…</p>}><LeaderboardPage /></Suspense>} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

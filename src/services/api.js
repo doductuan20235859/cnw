@@ -23,6 +23,9 @@ export const selectJourney = async ({id,revision}) => (await api.post('/journeys
 export const play = async ({id,revision},command,args) =>
   (await api.post('/journeys/'+id+'/commands',{revision,command,args})).data
 
+export const getLeaderboard = async (page = 1, limit = 20) =>
+  (await api.get('/leaderboard', { params: { page, limit } })).data
+
 export function apiError(error) {
   const message = error.response?.data?.message
   if (typeof message === 'string') return message

@@ -1,5 +1,7 @@
 .lotus-intro-header > div,.lotus-topline { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap }
 .lotus-intro-header .account-link { color:#fffdf6 }
+.lb-header-links { display:flex; align-items:center; gap:14px; flex-wrap:wrap }
+.lb-nav-link { display:inline-flex; align-items:center; gap:6px; font-size:.9rem; font-weight:650; color:#fffdf6; text-decoration:underline; text-underline-offset:3px }
 .account-link { color:#246145; font-size:.9rem; font-weight:650; text-decoration:underline; overflow-wrap:anywhere }
 .sync-notice { display:flex; align-items:center; gap:12px; flex-wrap:wrap; padding:12px 5%; background:#fff0cb; color:#704219 }
 .sync-notice button { background:#744717; color:white; padding:6px 12px; border-radius:8px }
@@ -136,7 +138,7 @@
   .lotus-welcome { grid-template-columns: 1fr; }
   .lotus-app { grid-template-columns: minmax(0, 1fr); }
   .lotus-sidebar { padding: 13px 13px 9px; }
-  .lotus-sidebar nav { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; margin-top: 12px; }
+  .lotus-sidebar nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin-top: 12px; }
   .lotus-sidebar nav a { justify-content: center; gap: 5px; padding: 6px 2px; font-size: .81rem; text-align: center; }
   .lotus-sidebar nav svg { width: 16px; }
   .lotus-sidebar nav a { flex-direction: column; font-size: clamp(.69rem, 3vw, .81rem); }
