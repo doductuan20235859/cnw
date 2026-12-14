@@ -1,3 +1,4 @@
+import { FirstShift, ShiftCard, ShiftGoal, ShiftMarker } from './FirstShift.jsx'
 import { ConfirmAction, Destinations } from './District.jsx'
 import { district, servicesAt, vendorFor } from '../../../shared/features/journey/district.js'
 import { interactionPoint } from './navigation.js'
@@ -162,6 +163,20 @@ export default function World({ player, links, playerPanel, welcome, classic }) 
     closePanel()
     confirm()
   }
+  function readStory() {
+    setMessage(null)
+    setSheet('story')
+  }
+  function visitStory(destination) {
+    const arrive = destination==='depot' ? ()=>open('/game/job?job=load') : readStory
+    if (place===destination) return motion.enter(arrive)
+    go(destination,arrive)
+  }
+  function storyHome() {
+    if (place!=='room') return go('room',readStory)
+    closePanel()
+    readStory()
+  }
   function returnFromTrip(close) {
     function unpack() {
       close()
@@ -262,7 +277,7 @@ export default function World({ player, links, playerPanel, welcome, classic }) 
   const cookError = service(s,'cook',undefined,true).error
   const cover = failed===scene
   const exitButton = <button className="map-box map-exit" onClick={askExit}>EXIT <DoorOpen size={16}/></button>
-  return <WorldContext.Provider value={{ act, go, closePanel, place, order, returnFromTrip }}>
+  return <WorldContext.Provider value={{ act, go, closePanel, place, order, returnFromTrip, storyHome }}>
     <div className="lotus-app map-game" style={overview?{'--scenery':'url("'+art[scene]+'")'}:undefined}>
       <main className="map-frame" data-overview={overview} data-reduced={reduced}>
         <header className="map-head" data-moving={!!frame}>
@@ -276,7 +291,10 @@ export default function World({ player, links, playerPanel, welcome, classic }) 
           <div className="map-camera">
           <div className="map-art" onClick={walkOnMap} style={{'--actor-width':site.approach?site.scale+'cqh':undefined}} inert={!!frame} data-reduced={reduced}
             data-light={run.left<=4?'evening':run.left<=9?'late':'day'}>
-            {scene==='room' ? <RoomScene home={home} onInteract={interact}>{actor}</RoomScene> :
+            {scene==='room' ? <RoomScene home={home} onInteract={interact}>
+              {run.firstShift?.card==='wall' && <ShiftCard open={readStory}/>}
+              {actor}
+            </RoomScene> :
               <><img key={scene} className="map-backdrop" draggable={false} src={art[scene]} alt={places[scene]}
                 onLoad={()=>setFailed('')} onError={()=>setFailed(scene)}/>
                 {['alley','park'].includes(scene) && !cover && <Outside fps={fps} place={scene} greeting={sprite?.pose==='wave'} paused={paused || overview} reduced={reduced}/>}
@@ -292,9 +310,10 @@ export default function World({ player, links, playerPanel, welcome, classic }) 
           {!frame && <div className="map-local">
             <button className="map-zoom" onClick={()=>setOverview(!overview)} aria-label={overview?'Toàn màn hình':'Xem toàn cảnh'}>{overview?<Maximize2/>:<Minimize2/>}</button>
             {reduced && <button onClick={()=>{setOverview(false);setReduced(false)}}><Footprints/> Bật chuyển động</button>}
+            <ShiftMarker place={scene} story={run.firstShift} open={readStory}/>
             {scene==='room' && <button onClick={()=>setSheet('places')}><DoorOpen/> Ra ngoài</button>}
             {scene==='park' && !cover && <button onClick={()=>setSheet('walk')}><Footprints/> Đi bộ</button>}
-            {scene==='alley' && !cover && <button onClick={()=>act('greet','Chào hàng xóm')}><Hand/> Chào</button>}
+            {scene==='alley' && !cover && <button onClick={()=>run.firstShift?.accepted ? visitStory('alley') : act('greet','Chào hàng xóm')}><Hand/> Chào</button>}
             {scene==='alley' && <button onClick={()=>go('park')}><Trees/> Công viên</button>}
             {scene==='park' && <button onClick={()=>go('alley')}><MapPin/> Về ngõ</button>}
             {site.approach && !cover && <button className="map-action" onClick={localAction}><Hand/> {site.button}</button>}
@@ -324,11 +343,12 @@ export default function World({ player, links, playerPanel, welcome, classic }) 
         <StressNotice/>
       </Dialog>}
       {sheet && !panel && !frame && <Dialog size={sheet==='places'?'atlas-panel':''} title={{
-        memories:'Kỷ niệm du lịch',order:'Xác nhận món',service:site.button,learn:'Học tiếng Nhật',station:'Du lịch',budget:'Ngân sách',stats:'Hồ sơ',schedule:'Lịch tuần',places:'Khu phố · Miễn phí',walk:'Đi bộ công viên',meal:'Bữa ăn'}[sheet]} close={closePanel}>
+        story:'Ca đầu tiên ở Osaka',memories:'Kỷ niệm du lịch',order:'Xác nhận món',service:site.button,learn:'Học tiếng Nhật',station:'Du lịch',budget:'Ngân sách',stats:'Hồ sơ',schedule:'Lịch tuần',places:'Khu phố · Miễn phí',walk:'Đi bộ công viên',meal:'Bữa ăn'}[sheet]} close={closePanel}>
         {sheet==='stats' && <>{playerPanel}
           <Preferences fps={fps} setFps={setFps} reduced={reduced} setReduced={setReduced} {...sound}/>
         </>}
-        {sheet==='schedule' && <Schedule/>}
+        {sheet==='schedule' && <><ShiftGoal open={readStory}/><Schedule/></>}
+        {sheet==='story' && <FirstShift visit={visitStory} home={storyHome} close={closePanel}/>}
         {sheet==='places' && <Destinations place={place} go={go}/>}
         {sheet==='memories' && <div className="room-page"><TravelCabinet/></div>}
         {sheet==='order' && <ConfirmAction id={'food:'+food} act={act}/>}

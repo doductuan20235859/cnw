@@ -158,6 +158,40 @@ test('Express + MongoDB · tài khoản, hành trình, giao dịch đồng thờ
   assert.equal(savedTrip.state.travel.history[0].stars,3)
   assert.equal(savedTrip.state.travel.progress.fuji.scores.special,90)
   assert.equal(savedTrip.state.bank.transactions.length,1)
+
+  // Replay the invitation through the public API and a new session.
+  let slot=(await b('/journeys','POST',create,201)).save
+  const endpoint='/journeys/'+slot.id
+  async function storyCommand(command,action,data) {
+    const args=[action,slot.state.run.seq]
+    if (data) args.push(data)
+    slot=(await b(endpoint+'/commands','POST',{revision:slot.revision,command,args})).save
+  }
+  await storyCommand('firstShift','pin')
+  await storyCommand('arrive','alley')
+  await storyCommand('firstShift','japanese')
+  await storyCommand('arrive','depot')
+  await storyCommand('journey','start',{id:'load'})
+  for(let i=0;i<5;i++) {
+    const choice=slot.state.run.shift.tasks[i].valid.indexOf(true)
+    await storyCommand('journey','answer',{choice})
+    await storyCommand('journey',i===4?'submit':'continue')
+  }
+  const paid=slot.state
+  assert.equal(paid.run.firstShift.result.wage,paid.run.receipt.wage)
+  assert.equal(paid.run.left,19)
+  await storyCommand('arrive','room')
+  const claim={revision:slot.revision,command:'firstShift',args:['wall',slot.state.run.seq]}
+  await storyCommand('firstShift','wall')
+  await b(endpoint+'/commands','POST',claim,409)
+  await b(endpoint+'/commands','POST',{...claim,revision:slot.revision,args:['journal',slot.state.run.seq]},422)
+  await b('/auth/logout','POST',{},204)
+  await b('/auth/login','POST',{...credentials,email:'two@example.test'})
+  const restored=(await b(endpoint)).save.state
+  assert.equal(restored.run.firstShift.card,'wall')
+  assert.equal(restored.run.firstShift.tip,'japanese')
+  assert.deepEqual(restored.bank,paid.bank)
+  assert.equal((await a(path)).save.state.run.firstShift,undefined)
 })
 
 test('Leaderboard · xếp hạng toàn máy chủ, trùng tên, nhiều bản lưu, hòa điểm, phân trang và backfill', async (t) => {

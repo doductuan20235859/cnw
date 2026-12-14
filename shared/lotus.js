@@ -1,3 +1,4 @@
+import { firstShiftAction, finishFirstShift } from './features/journey/firstShift.js'
 import { district } from './features/journey/district.js'
 import { advance, busy, closeWeek, fresh, jobs, quote, service, settleJob } from './features/journey/rules.js'
 import { answer, tasks } from './features/journey/tasks.js'
@@ -46,6 +47,12 @@ export function lotusActions(set, get) {
   const updateStudy = fn => { if (!busy(get())) set(fn) }
 
   return {
+    firstShift: (action, seq) => {
+      const patch = firstShiftAction(get(), action, seq)
+      if (!patch) return false
+      set(patch)
+      return true
+    },
     arrive: (place, seq) => {
       const s = get()
       if (busy(s) || s.run.seq !== seq || !Object.hasOwn(district,place)) return false
@@ -63,7 +70,7 @@ export function lotusActions(set, get) {
       if (run.shift) {
         const shift = run.shift
         if (action === 'submit') {
-          set(settleJob(s, shift.id, shift.rush, shift.score))
+          set(finishFirstShift(run, settleJob(s, shift.id, shift.rush, shift.score)))
           return
         }
         const updated = action === 'answer' ? answer(shift, data.choice, Date.now())

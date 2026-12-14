@@ -73,6 +73,7 @@ journeys.put('/:id/player', async (req,res)=>{
 })
 
 const checks = {
+  firstShift: args=>args.length===2 && string(args[0]) && integer(args[1]),
   arrive: ([place,seq])=>string(place) && integer(seq),
   journey: ([action,seq,data={}])=>['start','answer','continue','submit','service','end','next'].includes(action)
     && integer(seq) && record(data) && (data.id===undefined || string(data.id))

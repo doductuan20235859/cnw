@@ -1,3 +1,4 @@
+import { DepotHelp, ShiftReturn } from '../world/FirstShift.jsx'
 import { WorldContext } from '../world/context.js'
 import { workplaces, places } from '../../../shared/features/journey/district.js'
 import { useContext, lazy, Suspense, useEffect, useEffectEvent, useRef, useState } from 'react'
@@ -31,6 +32,11 @@ export function Shift({trial,exit}) {
   }
   const section = useRef(null)
   useEffect(()=>{
+    const panel = section.current.closest('.map-panel')
+    if (panel) {
+      if (index===0) panel.scrollTop = 0
+      return
+    }
     const bounds = section.current.getBoundingClientRect()
     if (bounds.top<0 || bounds.bottom>window.innerHeight) section.current.scrollIntoView({block:'start'})
   },[index])
@@ -67,6 +73,7 @@ export function Shift({trial,exit}) {
       }}>{practice?'Thoát tập thử':'Nộp sớm'}</button>}
     </header>
     <p>{jobs[id][6]}</p>
+    {id==='load' && index===0 && s.run.firstShift?.accepted && <DepotHelp/>}
     <JobScene shift={shift} key={index}/>
     {id==='factory' && !feedback && <Clock key={deadline} deadline={deadline}/>}
     <div><h2>{task.title}</h2>{task.detail && <p>{task.detail}</p>}</div>
@@ -93,6 +100,15 @@ export default function Work() {
   const [trial,train] = useState(null)
   const [pending,warn] = useState(null)
   const [lotus,open] = useState(false)
+  function practice(id) {
+    train({id,tasks:tasks(id,s.study),index:0,score:0,deadline:Date.now()+4000})
+  }
+  const board = useRef(null)
+  // The same map dialog survives a shift. Bring the receipt back into view.
+  useEffect(()=>{
+    const panel = board.current?.closest('.map-panel')
+    if (panel) panel.scrollTop = 0
+  },[trial,lotus])
   const r = s.run.receipt
   if (trial) return <Shift trial={trial} exit={()=>train(null)}/>
   if (lotus) return <>
@@ -100,11 +116,12 @@ export default function Work() {
       {rush && <b>Ca gấp · +25% lương · thêm 4 HP và 6 Stress</b>}</section>
     <Suspense fallback={<p>Đang mở ruộng…</p>}><LotusWork rush={rush}/></Suspense>
   </>
-  return <section className="journey">
+  return <section className="journey" ref={board}>
     <h1>Bảng việc làm</h1>
     {pending && <Risk quote={quote(s,pending,rush)} health={s.farm.health} stress={s.stress}
       cancel={()=>warn(null)} confirm={()=>s.journey('start',s.run.seq,{id:pending,rush,confirmed:true})}/>}
     {r && <p className="calendar" role="status">{r.name} · {r.name.startsWith('Đào')?'':r.score+'/5 · '}+{yen(r.wage)} · −{r.hp} HP · {r.delta>=0?'+':''}{r.delta} Stress {r.bonus && ' · Thưởng đa nghề +1.000 ¥'}</p>}
+    {world?.place==='depot' && <ShiftReturn story={s.run.firstShift} home={world.storyHome} practice={()=>practice('load')}/>}
     <p>Ca tốt ở 3 nghề trong tuần được 1.000 ¥ và giảm 3 Stress. Cần đúng 4/5 hoặc đào củ nguyên vẹn trở lên.</p>
     <label><input type="checkbox" checked={rush} onChange={e=>toggle(e.target.checked)}/> Ca gấp · +25% lương · thêm 4 HP và 6 Stress</label>
     <div className="jr-grid">{Object.entries(jobs).sort((a,b)=>priority(b)-priority(a)).map(([id,[name,min,base,rate,,,hint]])=>{
@@ -129,7 +146,7 @@ export default function Work() {
             if (q.danger) return warn(id)
             s.journey('start',s.run.seq,{id,rush})
           }}>{!field && q.error || (away?'Tới '+places[site]:field?'Vào ruộng':'Nhận ca')}</button>
-          {!field && <button onClick={()=>train({id,tasks:tasks(id,s.study),index:0,score:0,deadline:Date.now()+4000})}>Tập thử</button>}
+          {!field && <button onClick={()=>practice(id)}>Tập thử</button>}
           {(q.error || q.danger) && <Link to="/game/home">Về nghỉ</Link>}
         </div>
       </article>
